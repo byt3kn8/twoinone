@@ -1,0 +1,13 @@
+# Terraform
+infra/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.example.tfvars
+crash.log
+
+# Secrets never go in git
+.env
+*.jks
+*.keystore
+key.properties
