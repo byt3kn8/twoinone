@@ -1,0 +1,44 @@
+variable "resource_group_name" {
+  description = "Resource group made by bootstrap.sh. The pipeline identity can only change this group."
+  type        = string
+  default     = "rg-twoinone"
+}
+
+variable "location" {
+  description = "Azure region. South Africa North is the closest region to Kenya."
+  type        = string
+  default     = "southafricanorth"
+}
+
+variable "deployer_name" {
+  description = "Display name of the pipeline's app registration. It becomes the Postgres Entra admin (the migrator)."
+  type        = string
+  default     = "twoinone-github"
+}
+
+variable "monthly_budget" {
+  description = "Monthly budget in your Azure billing currency (AUD if your account is Australian). About KES 3,000 is roughly AUD 35 or USD 23."
+  type        = number
+  default     = 35
+}
+
+variable "budget_start_date" {
+  description = "First day of the first budget month, in RFC 3339 format."
+  type        = string
+  default     = "2026-12-01T00:00:00Z"
+}
+
+variable "budget_alert_email" {
+  description = "Where budget alerts go. Set as a GitHub Actions variable, not in code."
+  type        = string
+}
+
+variable "tags" {
+  description = "Tags on every resource."
+  type        = map(string)
+  default = {
+    project    = "twoinone"
+    phase      = "1-pilot"
+    managed_by = "terraform"
+  }
+}
