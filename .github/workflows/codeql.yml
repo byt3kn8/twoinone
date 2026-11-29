@@ -26,7 +26,7 @@ jobs:
       security-events: write # upload results to the Security tab
       actions: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       # Code scanning is free on public repos only. On a private repo
       # without GitHub Code Security, skip the upload instead of failing.
       - uses: github/codeql-action/init@v4
