@@ -11,9 +11,14 @@ variable "location" {
 }
 
 variable "deployer_name" {
-  description = "Display name of the pipeline's app registration. It becomes the Postgres Entra admin (the migrator)."
+  description = "Display name of the prod (apply) app registration. It becomes the Postgres Entra admin (the migrator)."
   type        = string
-  default     = "twoinone-github"
+  default     = "twoinone-github-apply"
+}
+
+variable "deployer_object_id" {
+  description = "Object id of the prod (apply) service principal. bootstrap.sh prints it; set as the AZURE_DEPLOYER_OBJECT_ID GitHub variable."
+  type        = string
 }
 
 variable "monthly_budget" {

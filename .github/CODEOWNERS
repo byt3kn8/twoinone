@@ -1,0 +1,14 @@
+# Who must review what. Today that is just Orem. When a second developer
+# joins, add them here and turn on "require code owner review" in
+# .github/rulesets/main.json, so security-sensitive files always get Orem.
+
+*                         @byt3kn8
+
+# Security-sensitive paths, listed so ownership stays clear as the team grows.
+/.github/                 @byt3kn8
+/infra/                   @byt3kn8
+/scripts/                 @byt3kn8
+/app/lib/data/            @byt3kn8
+/app/android/             @byt3kn8
+/SECURITY.md              @byt3kn8
+/docs/threat-model.md     @byt3kn8

@@ -5,11 +5,14 @@
 # It creates the few things Terraform cannot create for itself:
 #   1. rg-twoinone           the resource group Terraform manages
 #   2. rg-twoinone-tfstate   a storage account for Terraform state
-#   3. twoinone-github       an app registration GitHub Actions signs in as,
-#                            with OIDC federated credentials (no secrets)
+#   3. two app registrations GitHub Actions signs in as, with OIDC
+#      federated credentials (no secrets):
+#        twoinone-github-plan   GitHub env "dev":  read-only, for PR plans
+#        twoinone-github-apply  GitHub env "prod": Contributor, for applies
 #
-# Least privilege: the pipeline gets Contributor on rg-twoinone only, and
-# blob access on the state container only. It cannot touch anything else.
+# Least privilege: the apply identity gets Contributor on rg-twoinone only,
+# and blob access on the state container only. The plan identity can only
+# read. Neither can assign roles or touch anything else.
 
 set -euo pipefail
 
@@ -17,7 +20,8 @@ REPO="byt3kn8/twoinone"
 LOCATION="southafricanorth"
 RG="rg-twoinone"
 STATE_RG="rg-twoinone-tfstate"
-APP_NAME="twoinone-github"
+PLAN_APP="twoinone-github-plan"
+APPLY_APP="twoinone-github-apply"
 
 SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
 TENANT_ID="$(az account show --query tenantId -o tsv)"
@@ -45,48 +49,69 @@ az storage account blob-service-properties update -n "$STATE_SA" -g "$STATE_RG" 
   --enable-versioning true --enable-delete-retention true --delete-retention-days 14 -o none
 az storage container-rm create -n tfstate --storage-account "$STATE_SA" -g "$STATE_RG" -o none
 
-# 3. App registration for GitHub Actions
-APP_ID="$(az ad app list --display-name "$APP_NAME" --query '[0].appId' -o tsv)"
-if [ -z "$APP_ID" ]; then
-  APP_ID="$(az ad app create --display-name "$APP_NAME" --query appId -o tsv)"
-fi
-SP_ID="$(az ad sp list --filter "appId eq '$APP_ID'" --query '[0].id' -o tsv)"
-if [ -z "$SP_ID" ]; then
-  SP_ID="$(az ad sp create --id "$APP_ID" --query id -o tsv)"
-fi
-
-add_cred() { # name subject
-  if ! az ad app federated-credential list --id "$APP_ID" --query "[?name=='$1']" -o tsv | grep -q .; then
-    az ad app federated-credential create --id "$APP_ID" --parameters "{
-      \"name\": \"$1\",
+# 3. App registrations. Each one trusts exactly one OIDC "subject", so only
+#    jobs in that GitHub environment can sign in as it.
+ensure_app() { # display-name -> prints appId
+  local id
+  id="$(az ad app list --display-name "$1" --query '[0].appId' -o tsv)"
+  if [ -z "$id" ]; then
+    id="$(az ad app create --display-name "$1" --query appId -o tsv)"
+  fi
+  echo "$id"
+}
+ensure_sp() { # appId -> prints the service principal's object id
+  local id
+  id="$(az ad sp list --filter "appId eq '$1'" --query '[0].id' -o tsv)"
+  if [ -z "$id" ]; then
+    id="$(az ad sp create --id "$1" --query id -o tsv)"
+  fi
+  echo "$id"
+}
+add_cred() { # appId name subject
+  if ! az ad app federated-credential list --id "$1" --query "[?name=='$2']" -o tsv | grep -q .; then
+    az ad app federated-credential create --id "$1" --parameters "{
+      \"name\": \"$2\",
       \"issuer\": \"https://token.actions.githubusercontent.com\",
-      \"subject\": \"$2\",
+      \"subject\": \"$3\",
       \"audiences\": [\"api://AzureADTokenExchange\"]
     }" -o none
   fi
 }
-add_cred "github-pr"         "repo:${REPO}:pull_request"
-add_cred "github-production" "repo:${REPO}:environment:production"
+assign() { # principal-object-id role scope
+  az role assignment create --assignee-object-id "$1" --assignee-principal-type ServicePrincipal \
+    --role "$2" --scope "$3" -o none
+}
 
-# Role assignments, each scoped as narrowly as possible.
-az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-type ServicePrincipal \
-  --role Contributor --scope "/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RG" -o none
-az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-type ServicePrincipal \
-  --role "Storage Blob Data Contributor" \
-  --scope "/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$STATE_RG/providers/Microsoft.Storage/storageAccounts/$STATE_SA/blobServices/default/containers/tfstate" -o none
+RG_SCOPE="/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RG"
+STATE_SCOPE="/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$STATE_RG/providers/Microsoft.Storage/storageAccounts/$STATE_SA/blobServices/default/containers/tfstate"
+
+PLAN_APP_ID="$(ensure_app "$PLAN_APP")"
+PLAN_SP_ID="$(ensure_sp "$PLAN_APP_ID")"
+add_cred "$PLAN_APP_ID" "github-env-dev" "repo:${REPO}:environment:dev"
+assign "$PLAN_SP_ID" "Reader" "$RG_SCOPE"
+assign "$PLAN_SP_ID" "Storage Blob Data Reader" "$STATE_SCOPE"
+
+APPLY_APP_ID="$(ensure_app "$APPLY_APP")"
+APPLY_SP_ID="$(ensure_sp "$APPLY_APP_ID")"
+add_cred "$APPLY_APP_ID" "github-env-prod" "repo:${REPO}:environment:prod"
+assign "$APPLY_SP_ID" "Contributor" "$RG_SCOPE"
+assign "$APPLY_SP_ID" "Storage Blob Data Contributor" "$STATE_SCOPE"
 
 cat <<EOF
 
-Done. Add these as GitHub Actions *variables* (Settings > Secrets and
-variables > Actions > Variables). They are ids, not secrets:
+Done. Now, on your laptop (not Cloud Shell), in the repo folder, run the
+lines below. They are ids, not secrets, so they go in as GitHub variables.
+Run scripts/github-settings.sh first, so the dev and prod environments exist.
 
-  AZURE_CLIENT_ID        $APP_ID
-  AZURE_TENANT_ID        $TENANT_ID
-  AZURE_SUBSCRIPTION_ID  $SUBSCRIPTION_ID
-  TFSTATE_RG             $STATE_RG
-  TFSTATE_ACCOUNT        $STATE_SA
-  BUDGET_ALERT_EMAIL     (the email that should get cost alerts)
+  # Shared by both environments
+  gh variable set AZURE_TENANT_ID          --body "$TENANT_ID"
+  gh variable set AZURE_SUBSCRIPTION_ID    --body "$SUBSCRIPTION_ID"
+  gh variable set TFSTATE_RG               --body "$STATE_RG"
+  gh variable set TFSTATE_ACCOUNT          --body "$STATE_SA"
+  gh variable set AZURE_DEPLOYER_OBJECT_ID --body "$APPLY_SP_ID"
+  gh variable set BUDGET_ALERT_EMAIL       --body "<your email>"
 
-Then create a GitHub environment called "production" with yourself as a
-required reviewer, so every apply waits for your approval.
+  # One identity per environment
+  gh variable set AZURE_CLIENT_ID --env dev  --body "$PLAN_APP_ID"
+  gh variable set AZURE_CLIENT_ID --env prod --body "$APPLY_APP_ID"
 EOF

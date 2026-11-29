@@ -4,8 +4,10 @@ on:
   push:
     branches: [main]
     paths: ["app/**", ".github/workflows/app.yml"]
+  # No path filter on pull_request. "App checks" is a required check, so it
+  # must report on every PR. The first step works out whether app files
+  # changed, and the other steps only run if they did.
   pull_request:
-    paths: ["app/**", ".github/workflows/app.yml"]
 
 permissions:
   contents: read
@@ -16,6 +18,7 @@ concurrency:
 
 jobs:
   build:
+    name: App checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -23,36 +26,61 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Did app files change?
+        working-directory: .
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" != "pull_request" ] || \
+             git diff --name-only "origin/$BASE_REF...HEAD" \
+               | grep -qE '^(app/|\.github/workflows/app\.yml$)'; then
+            echo "RUN_APP=true" >> "$GITHUB_ENV"
+          else
+            echo "No app changes. Skipping the build, check passes."
+            echo "RUN_APP=false" >> "$GITHUB_ENV"
+          fi
 
       - uses: actions/setup-java@v5
+        if: env.RUN_APP == 'true'
         with:
           distribution: temurin
           java-version: "17"
 
       - uses: subosito/flutter-action@v2
+        if: env.RUN_APP == 'true'
         with:
           flutter-version: "3.50.1"
           channel: stable
           cache: true
 
       - name: Get packages
+        if: env.RUN_APP == 'true'
         run: flutter pub get
 
       - name: Check generated database code is up to date
+        if: env.RUN_APP == 'true'
         run: |
           dart run build_runner build --delete-conflicting-outputs
           git diff --exit-code -- lib/ || (echo "Run 'dart run build_runner build' and commit the result." && exit 1)
 
       - name: Analyze
+        if: env.RUN_APP == 'true'
         run: flutter analyze
 
       - name: Test
+        if: env.RUN_APP == 'true'
         run: flutter test
 
       - name: Build APK
+        if: env.RUN_APP == 'true'
         run: flutter build apk --release
 
       - name: Upload APK
+        if: env.RUN_APP == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: twoinone-apk-${{ github.sha }}

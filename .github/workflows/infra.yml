@@ -1,11 +1,18 @@
 name: Infra
 
+# Two GitHub environments, two Azure identities:
+#   dev  -> "Plan" on PRs. Read-only identity (Reader). No approval needed.
+#   prod -> "Apply" on merge to main. Contributor identity. Waits for Orem's
+#           approval, and only the main branch may deploy to it.
+# Each environment holds its own AZURE_CLIENT_ID variable, so a PR can never
+# get the identity that is allowed to change Azure.
+
 on:
   push:
     branches: [main]
     paths: ["infra/**", ".github/workflows/infra.yml"]
+  # No path filter on pull_request: "Infra checks" is a required check.
   pull_request:
-    paths: ["infra/**", ".github/workflows/infra.yml"]
 
 permissions:
   contents: read
@@ -17,29 +24,48 @@ concurrency:
 env:
   TF_IN_AUTOMATION: "true"
   TF_VERSION: "1.17.2"
-  ARM_USE_OIDC: "true"
-  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-  TF_VAR_budget_alert_email: ${{ vars.BUDGET_ALERT_EMAIL }}
 
 jobs:
   check:
-    name: Format, validate, Checkov
+    name: Infra checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
     defaults:
       run:
         working-directory: infra
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Did infra files change?
+        id: diff
+        working-directory: .
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" != "pull_request" ] || \
+             git diff --name-only "origin/$BASE_REF...HEAD" \
+               | grep -qE '^(infra/|\.github/workflows/infra\.yml$)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No infra changes. Skipping, check passes."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: hashicorp/setup-terraform@v3
+        if: steps.diff.outputs.changed == 'true'
         with:
           terraform_version: ${{ env.TF_VERSION }}
-      - run: terraform fmt -check -recursive
-      - run: terraform init -backend=false -input=false
-      - run: terraform validate
+      - if: steps.diff.outputs.changed == 'true'
+        run: terraform fmt -check -recursive
+      - if: steps.diff.outputs.changed == 'true'
+        run: terraform init -backend=false -input=false
+      - if: steps.diff.outputs.changed == 'true'
+        run: terraform validate
       - name: Checkov
+        if: steps.diff.outputs.changed == 'true'
         uses: bridgecrewio/checkov-action@v12
         with:
           directory: infra
@@ -47,15 +73,27 @@ jobs:
           quiet: true
 
   plan:
-    name: Plan
+    name: Plan (dev)
     needs: check
-    # Runs once bootstrap.sh is done and the Azure variables are set.
-    if: github.event_name == 'pull_request' && vars.AZURE_CLIENT_ID != ''
+    # Only for PRs from this repo (never forks), once bootstrap.sh is done.
+    if: >-
+      github.event_name == 'pull_request' &&
+      needs.check.outputs.changed == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      vars.AZURE_TENANT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment: dev
     permissions:
       contents: read
       id-token: write # lets GitHub hand Azure a short-lived OIDC token
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }} # dev's read-only identity
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_budget_alert_email: ${{ vars.BUDGET_ALERT_EMAIL }}
+      TF_VAR_deployer_object_id: ${{ vars.AZURE_DEPLOYER_OBJECT_ID }}
     defaults:
       run:
         working-directory: infra
@@ -71,20 +109,28 @@ jobs:
           -backend-config="storage_account_name=${{ vars.TFSTATE_ACCOUNT }}"
           -backend-config="container_name=tfstate"
           -backend-config="key=twoinone.tfstate"
-      - run: terraform plan -input=false -lock-timeout=5m
+      # -lock=false: the plan identity can only read state, not lock it.
+      - run: terraform plan -input=false -lock=false
 
   apply:
-    name: Apply
+    name: Apply (prod)
     needs: check
-    if: github.event_name == 'push' && vars.AZURE_CLIENT_ID != ''
+    if: github.event_name == 'push' && vars.AZURE_TENANT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # The "production" environment has you as a required reviewer, so this
-    # job waits for your approval in GitHub before it changes Azure.
-    environment: production
+    # The "prod" environment has Orem as a required reviewer and only allows
+    # the main branch, so this job waits for approval before it changes Azure.
+    environment: prod
     permissions:
       contents: read
       id-token: write
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }} # prod's Contributor identity
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_budget_alert_email: ${{ vars.BUDGET_ALERT_EMAIL }}
+      TF_VAR_deployer_object_id: ${{ vars.AZURE_DEPLOYER_OBJECT_ID }}
     defaults:
       run:
         working-directory: infra
