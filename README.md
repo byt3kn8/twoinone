@@ -15,6 +15,7 @@ Kenyan poultry farmers, starting with a 500-bird pilot.
 ## Run the app locally
 
 You need Flutter 3.50 and Android Studio (for the emulator and Android SDK).
+Full setup, including the NDK version: [docs/dev-setup.md](docs/dev-setup.md).
 
 ```bash
 cd app
@@ -31,12 +32,13 @@ dart run build_runner build --delete-conflicting-outputs
 
 ## Infrastructure
 
-1. Run `infra/bootstrap/bootstrap.sh` once in Azure Cloud Shell.
-2. Add the variables it prints to GitHub (Settings > Secrets and variables > Actions > Variables).
-3. Create a GitHub environment called `production` with yourself as a required reviewer.
+1. Run `scripts/github-settings.sh` on your laptop (creates the `dev` and `prod` environments, the ruleset and security settings).
+2. Run `infra/bootstrap/bootstrap.sh` once in Azure Cloud Shell.
+3. Run the `gh variable set` lines it prints, on your laptop.
 
-After that, a PR that touches `infra/` shows a Terraform plan, and a merge to
-`main` applies it after you approve.
+After that, a PR that touches `infra/` shows a Terraform plan (read-only
+`dev` identity), and a merge to `main` applies it after you approve the
+`prod` deployment.
 
 Check locally without Azure:
 
@@ -46,8 +48,16 @@ terraform init -backend=false
 terraform validate
 ```
 
-## CI
+## How changes reach main
 
-- **App**: analyze, test, build an APK (download it from the run's Artifacts).
-- **Infra**: fmt, validate, Checkov; plan on PR, apply on merge with approval.
-- **Security**: Gitleaks secret scan on every push; Dependabot weekly.
+Branch, PR, green checks, squash merge. Direct pushes to `main` are blocked.
+See [docs/sdlc.md](docs/sdlc.md) for every guardrail, and
+[docs/definition-of-done.md](docs/definition-of-done.md).
+Found a security problem? See [SECURITY.md](SECURITY.md).
+
+## CI (required checks)
+
+- **App checks**: analyze, test, build an APK (download it from the run's Artifacts).
+- **Infra checks**: fmt, validate, Checkov. Then plan on PR (`dev`), apply on merge (`prod`, needs approval).
+- **Gitleaks**: secret scan on every push and weekly. Dependabot weekly.
+- **CodeQL (actions)**: scans the workflows themselves. CodeQL has no Dart support (see docs/sdlc.md).

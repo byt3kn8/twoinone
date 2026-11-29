@@ -22,10 +22,12 @@ Trust boundaries: the phone, the internet, Azure, GitHub.
 | STRIDE | Threat | Control | Status |
 |---|---|---|---|
 | **S**poofing | Someone signs in as Mama | Entra External ID email codes, OIDC + PKCE, refresh token in Android Keystore | Sprint 4 |
-| **S**poofing | Fake pipeline deploys to Azure | OIDC federated credentials bound to this repo's PRs and `production` environment; no stored secrets | Sprint 1 ✅ |
+| **S**poofing | Fake pipeline deploys to Azure | OIDC federated credentials bound to this repo's `dev` and `prod` environments; no stored secrets | Sprint 1 ✅ |
+| **S**poofing | Someone pushes commits as Orem | Signed commits; ruleset can require them on `main` | Guide ✅, enforce when keys set up |
 | **T**ampering | Records edited on a stolen phone | SQLCipher database, 256-bit random key in Keystore; optional PIN | Key ✅ Sprint 1, PIN later |
 | **T**ampering | A retried push duplicates or overwrites records | Idempotent `change_id`, append-only entries, server-ordered `server_version`, losers kept in `sync_conflicts` | Schema ✅, API Sprint 4 |
-| **T**ampering | Infra changed outside code | Terraform only via pipeline; apply needs approval; state in Entra-only storage with versioning | Sprint 1 ✅ |
+| **T**ampering | Infra changed outside code | Terraform only via pipeline; apply needs approval in `prod`, from `main` only; state in Entra-only storage with versioning | Sprint 1 ✅ |
+| **T**ampering | Unreviewed or failing code reaches `main` | Ruleset: PR required, required checks, no force push or delete, squash only | Guardrails PR |
 | **R**epudiation | "I did not log that" | `updated_by` and `device_id` on every row; server logs in App Insights | Schema ✅ |
 | **I**nformation disclosure | Lost phone exposes data | Encrypted DB; Android backup off (`allowBackup=false`) | Sprint 1 ✅ |
 | **I**nformation disclosure | Database reachable from internet | Entra-only auth (no passwords), TLS 1.2+, no firewall rules yet; RLS by `farm_id` in Sprint 4 | Sprint 1 ✅ partial |
@@ -34,6 +36,8 @@ Trust boundaries: the phone, the internet, Azure, GitHub.
 | **D**enial of service | Cost blow-up or log flood | Budget alert (~KES 3,000/month), Log Analytics 0.5 GB/day cap | Sprint 1 ✅ |
 | **D**enial of service | No signal at the farm | Offline-first: phone works with no network | By design |
 | **E**levation of privilege | Pipeline does more than deploy | Contributor on one resource group only; cannot assign roles | Sprint 1 ✅ |
+| **E**levation of privilege | A PR gets the deploy identity | PR plans use a separate Reader identity (`dev`); Contributor identity only trusts `prod` | Guardrails PR |
+| **E**levation of privilege | Workflow injection | CodeQL for Actions; minimal `permissions:`; no fork PRs get Azure tokens | Guardrails PR |
 | **E**levation of privilege | Worker sees another farm's data (Phase 2) | `farm_members` roles checked by API + Postgres RLS as a second wall | Sprint 4 |
 | **E**levation of privilege | Vulnerable dependency | Dependabot weekly; Trivy on API image (Sprint 4); OWASP ZAP baseline (Sprint 6) | Dependabot ✅ |
 
@@ -43,7 +47,8 @@ Trust boundaries: the phone, the internet, Azure, GitHub.
   Mitigated by Entra-only auth, no firewall rules, and Key Vault public access off.
 - No geo-redundant backups. 7-day point-in-time restore only.
 - No certificate pinning yet.
-- One pipeline identity for plan and apply. Fork PRs cannot get its token.
+- CodeQL cannot scan Dart. Covered by lints, Dependabot and review (docs/sdlc.md).
+- With one developer, PRs need 0 approvals. Add a reviewer requirement when a second person joins.
 - Hosting in South Africa is a cross-border transfer. **Check with a Kenyan
   data protection lawyer before Phase 2**, together with ODPC registration.
 

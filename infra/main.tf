@@ -96,13 +96,14 @@ resource "azurerm_postgresql_flexible_server" "main" {
   }
 }
 
-# The pipeline identity is the Entra admin. It runs migrations (the
-# "migrator" role). The API gets its own least-privilege role in Sprint 4.
+# The prod (apply) pipeline identity is the Entra admin. Its object id comes
+# in as a variable, so the read-only dev identity sees the same plan.
+# It runs migrations (the "migrator" role). The API gets its own least-privilege role in Sprint 4.
 resource "azurerm_postgresql_flexible_server_active_directory_administrator" "deployer" {
   server_name         = azurerm_postgresql_flexible_server.main.name
   resource_group_name = data.azurerm_resource_group.main.name
   tenant_id           = data.azurerm_client_config.current.tenant_id
-  object_id           = data.azurerm_client_config.current.object_id
+  object_id           = var.deployer_object_id
   principal_name      = var.deployer_name
   principal_type      = "ServicePrincipal"
 }
