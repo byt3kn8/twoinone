@@ -17,6 +17,11 @@
 set -euo pipefail
 
 REPO="byt3kn8/twoinone"
+# GitHub puts this in the OIDC token's "sub" claim. It includes the owner and
+# repo *ids* (not just names), so if the repo is ever renamed or deleted and
+# someone re-creates a repo with the same name, their tokens will not match.
+# Find the ids with: curl -s https://api.github.com/repos/byt3kn8/twoinone
+OIDC_REPO="repo:byt3kn8@62249915/twoinone@1476057185"
 LOCATION="southafricanorth"
 RG="rg-twoinone"
 STATE_RG="rg-twoinone-tfstate"
@@ -67,14 +72,20 @@ ensure_sp() { # appId -> prints the service principal's object id
   fi
   echo "$id"
 }
-add_cred() { # appId name subject
-  if ! az ad app federated-credential list --id "$1" --query "[?name=='$2']" -o tsv | grep -q .; then
-    az ad app federated-credential create --id "$1" --parameters "{
+add_cred() { # appId name subject  (creates, or fixes the subject if it changed)
+  local params current
+  params="{
       \"name\": \"$2\",
       \"issuer\": \"https://token.actions.githubusercontent.com\",
       \"subject\": \"$3\",
       \"audiences\": [\"api://AzureADTokenExchange\"]
-    }" -o none
+    }"
+  current="$(az ad app federated-credential list --id "$1" --query "[?name=='$2'].subject | [0]" -o tsv)"
+  if [ -z "$current" ]; then
+    az ad app federated-credential create --id "$1" --parameters "$params" -o none
+  elif [ "$current" != "$3" ]; then
+    echo "Updating $2 subject to $3"
+    az ad app federated-credential update --id "$1" --federated-credential-id "$2" --parameters "$params" -o none
   fi
 }
 assign() { # principal-object-id role scope
@@ -87,13 +98,13 @@ STATE_SCOPE="/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$STATE_RG/providers/
 
 PLAN_APP_ID="$(ensure_app "$PLAN_APP")"
 PLAN_SP_ID="$(ensure_sp "$PLAN_APP_ID")"
-add_cred "$PLAN_APP_ID" "github-env-dev" "repo:${REPO}:environment:dev"
+add_cred "$PLAN_APP_ID" "github-env-dev" "${OIDC_REPO}:environment:dev"
 assign "$PLAN_SP_ID" "Reader" "$RG_SCOPE"
 assign "$PLAN_SP_ID" "Storage Blob Data Reader" "$STATE_SCOPE"
 
 APPLY_APP_ID="$(ensure_app "$APPLY_APP")"
 APPLY_SP_ID="$(ensure_sp "$APPLY_APP_ID")"
-add_cred "$APPLY_APP_ID" "github-env-prod" "repo:${REPO}:environment:prod"
+add_cred "$APPLY_APP_ID" "github-env-prod" "${OIDC_REPO}:environment:prod"
 assign "$APPLY_SP_ID" "Contributor" "$RG_SCOPE"
 assign "$APPLY_SP_ID" "Storage Blob Data Contributor" "$STATE_SCOPE"
 

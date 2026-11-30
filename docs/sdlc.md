@@ -45,7 +45,7 @@ it with:
 | Branches allowed | any PR from this repo (not forks) | `main` only |
 
 The Azure side trusts a token only if its subject is
-`repo:byt3kn8/twoinone:environment:prod`. GitHub only issues that token to a
+`repo:byt3kn8@62249915/twoinone@1476057185:environment:prod` (owner and repo ids, so a renamed or re-created repo can't match). GitHub only issues that token to a
 job that passed the prod approval. So a PR, even a malicious one, can at
 most read.
 
