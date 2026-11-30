@@ -48,6 +48,11 @@ Trust boundaries: the phone, the internet, Azure, GitHub.
 - No geo-redundant backups. 7-day point-in-time restore only.
 - No certificate pinning yet.
 - CodeQL cannot scan Dart. Covered by lints, Dependabot and review (docs/sdlc.md).
+- The plan identity can write the Terraform state container (needed to lock
+  state and create it on first run). Someone who can push a branch to this
+  repo could tamper with state, and the next apply could act on it. Only
+  Orem can push; forks never get Azure tokens; blob versioning keeps 14 days
+  of history. Revisit if more people get write access.
 - With one developer, PRs need 0 approvals. Add a reviewer requirement when a second person joins.
 - Hosting in South Africa is a cross-border transfer. **Check with a Kenyan
   data protection lawyer before Phase 2**, together with ODPC registration.

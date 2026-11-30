@@ -7,12 +7,14 @@
 #   2. rg-twoinone-tfstate   a storage account for Terraform state
 #   3. two app registrations GitHub Actions signs in as, with OIDC
 #      federated credentials (no secrets):
-#        twoinone-github-plan   GitHub env "dev":  read-only, for PR plans
+#        twoinone-github-plan   GitHub env "dev":  Reader on Azure, for PR plans
 #        twoinone-github-apply  GitHub env "prod": Contributor, for applies
 #
 # Least privilege: the apply identity gets Contributor on rg-twoinone only,
 # and blob access on the state container only. The plan identity can only
-# read. Neither can assign roles or touch anything else.
+# read Azure, but it can write the state container: Terraform must lock
+# state (a blob lease, which is a write) and create the empty state file on
+# the very first run. Neither can assign roles or touch anything else.
 
 set -euo pipefail
 
@@ -100,7 +102,9 @@ PLAN_APP_ID="$(ensure_app "$PLAN_APP")"
 PLAN_SP_ID="$(ensure_sp "$PLAN_APP_ID")"
 add_cred "$PLAN_APP_ID" "github-env-dev" "${OIDC_REPO}:environment:dev"
 assign "$PLAN_SP_ID" "Reader" "$RG_SCOPE"
-assign "$PLAN_SP_ID" "Storage Blob Data Reader" "$STATE_SCOPE"
+# Blob write on the state container only: needed to lock state and create
+# it on first run. Trade-off recorded in docs/threat-model.md.
+assign "$PLAN_SP_ID" "Storage Blob Data Contributor" "$STATE_SCOPE"
 
 APPLY_APP_ID="$(ensure_app "$APPLY_APP")"
 APPLY_SP_ID="$(ensure_sp "$APPLY_APP_ID")"

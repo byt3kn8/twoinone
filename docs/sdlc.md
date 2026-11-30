@@ -40,7 +40,7 @@ it with:
 |---|---|---|
 | Used by | `Plan (dev)` on PRs | `Apply (prod)` on merge to main |
 | Azure app | `twoinone-github-plan` | `twoinone-github-apply` |
-| Azure rights | Reader on rg-twoinone, read state | Contributor on rg-twoinone, write state |
+| Azure rights | Reader on rg-twoinone, read and lock state | Contributor on rg-twoinone, write state |
 | Approval | none | Orem must approve |
 | Branches allowed | any PR from this repo (not forks) | `main` only |
 
