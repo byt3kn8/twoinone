@@ -1,4 +1,4 @@
-# Sprint 1: empty foundations for Twoinone v0.1.
+# Sprint 1: empty foundations for Twoinone v0.1 (first real plan: Azure bootstrap done 2026-11-30).
 # Resource group (made by bootstrap), Key Vault, Postgres, Container Apps
 # environment, logs and a budget. No app is deployed yet (that is Sprint 4).
 
