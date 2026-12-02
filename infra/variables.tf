@@ -13,7 +13,9 @@ variable "location" {
 variable "postgres_location" {
   description = "Region for the Postgres server only. Same as location unless that region has no capacity for our size (it failed in South Africa North on 2026-12-02). Moving data to another region is a cross-border transfer under the Kenya DPA."
   type        = string
-  default     = "southafricanorth"
+  # South Africa North failed twice with RegionalAllocationFailed (2026-12-02).
+  # UAE North is the closest region offering B1ms to this subscription.
+  default = "uaenorth"
 }
 
 variable "deployer_name" {
