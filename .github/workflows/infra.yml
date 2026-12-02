@@ -1,7 +1,7 @@
 name: Infra
 
 # Two GitHub environments, two Azure identities:
-#   dev  -> "Plan" on PRs. Read-only identity (Reader). No approval needed.
+#   dev  -> "Plan" on PRs. Identity can read Azure (Reader) and lock state. No approval needed.
 #   prod -> "Apply" on merge to main. Contributor identity. Waits for Orem's
 #           approval, and only the main branch may deploy to it.
 # Each environment holds its own AZURE_CLIENT_ID variable, so a PR can never
@@ -109,8 +109,7 @@ jobs:
           -backend-config="storage_account_name=${{ vars.TFSTATE_ACCOUNT }}"
           -backend-config="container_name=tfstate"
           -backend-config="key=twoinone.tfstate"
-      # -lock=false: the plan identity can only read state, not lock it.
-      - run: terraform plan -input=false -lock=false
+      - run: terraform plan -input=false -lock-timeout=5m
 
   apply:
     name: Apply (prod)

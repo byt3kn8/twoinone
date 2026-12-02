@@ -40,12 +40,12 @@ it with:
 |---|---|---|
 | Used by | `Plan (dev)` on PRs | `Apply (prod)` on merge to main |
 | Azure app | `twoinone-github-plan` | `twoinone-github-apply` |
-| Azure rights | Reader on rg-twoinone, read state | Contributor on rg-twoinone, write state |
+| Azure rights | Reader on rg-twoinone, read and lock state | Contributor on rg-twoinone, write state |
 | Approval | none | Orem must approve |
 | Branches allowed | any PR from this repo (not forks) | `main` only |
 
 The Azure side trusts a token only if its subject is
-`repo:byt3kn8/twoinone:environment:prod`. GitHub only issues that token to a
+`repo:byt3kn8@62249915/twoinone@1476057185:environment:prod` (owner and repo ids, so a renamed or re-created repo can't match). GitHub only issues that token to a
 job that passed the prod approval. So a PR, even a malicious one, can at
 most read.
 
