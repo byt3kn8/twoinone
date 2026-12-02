@@ -10,6 +10,12 @@ variable "location" {
   default     = "southafricanorth"
 }
 
+variable "postgres_location" {
+  description = "Region for the Postgres server only. Same as location unless that region has no capacity for our size (it failed in South Africa North on 2026-12-02). Moving data to another region is a cross-border transfer under the Kenya DPA."
+  type        = string
+  default     = "southafricanorth"
+}
+
 variable "deployer_name" {
   description = "Display name of the prod (apply) app registration. It becomes the Postgres Entra admin (the migrator)."
   type        = string

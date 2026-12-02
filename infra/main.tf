@@ -67,7 +67,7 @@ resource "azurerm_postgresql_flexible_server" "main" {
   #checkov:skip=CKV_AZURE_68:No VNet in v0.1 to keep cost down. Public endpoint has no firewall rules, so nothing can connect yet; Sprint 4 adds access.
   #checkov:skip=CKV2_AZURE_57:Private endpoint needs a VNet, deferred to Phase 2 for cost. No firewall rules and Entra-only sign-in until then.
   name                = "psql-twoinone-${local.suffix}"
-  location            = var.location
+  location            = var.postgres_location
   resource_group_name = data.azurerm_resource_group.main.name
   version             = "16"
 
