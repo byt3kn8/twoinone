@@ -66,7 +66,9 @@ resource "azurerm_postgresql_flexible_server" "main" {
   #checkov:skip=CKV_AZURE_136:Geo-redundant backup roughly doubles backup cost; 7-day local point-in-time restore is enough for the pilot.
   #checkov:skip=CKV_AZURE_68:No VNet in v0.1 to keep cost down. Public endpoint has no firewall rules, so nothing can connect yet; Sprint 4 adds access.
   #checkov:skip=CKV2_AZURE_57:Private endpoint needs a VNet, deferred to Phase 2 for cost. No firewall rules and Entra-only sign-in until then.
-  name                = "psql-twoinone-${local.suffix}"
+  # Region code in the name: Azure kept the old name reserved in South
+  # Africa North after the failed create, so the server needs a new one.
+  name                = "psql-twoinone-uaen-${local.suffix}"
   location            = var.postgres_location
   resource_group_name = data.azurerm_resource_group.main.name
   version             = "16"
