@@ -124,20 +124,11 @@ class $FarmsTable extends Farms with TableInfo<$FarmsTable, Farm> {
   late final GeneratedColumn<String> county = GeneratedColumn<String>(
     'county',
     aliasedName,
-    true,
+    false,
     additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 40),
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-  );
-  static const VerificationMeta _wardMeta = const VerificationMeta('ward');
-  @override
-  late final GeneratedColumn<String> ward = GeneratedColumn<String>(
-    'ward',
-    aliasedName,
-    true,
-    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 40),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
+    defaultValue: const Constant('Nakuru'),
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -152,7 +143,6 @@ class $FarmsTable extends Farms with TableInfo<$FarmsTable, Farm> {
     deviceId,
     name,
     county,
-    ward,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -239,12 +229,6 @@ class $FarmsTable extends Farms with TableInfo<$FarmsTable, Farm> {
         county.isAcceptableOrUnknown(data['county']!, _countyMeta),
       );
     }
-    if (data.containsKey('ward')) {
-      context.handle(
-        _wardMeta,
-        ward.isAcceptableOrUnknown(data['ward']!, _wardMeta),
-      );
-    }
     return context;
   }
 
@@ -297,11 +281,7 @@ class $FarmsTable extends Farms with TableInfo<$FarmsTable, Farm> {
       county: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}county'],
-      ),
-      ward: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}ward'],
-      ),
+      )!,
     );
   }
 
@@ -335,8 +315,7 @@ class Farm extends DataClass implements Insertable<Farm> {
   final String? updatedBy;
   final String? deviceId;
   final String name;
-  final String? county;
-  final String? ward;
+  final String county;
   const Farm({
     required this.id,
     required this.farmId,
@@ -348,8 +327,7 @@ class Farm extends DataClass implements Insertable<Farm> {
     this.updatedBy,
     this.deviceId,
     required this.name,
-    this.county,
-    this.ward,
+    required this.county,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -374,12 +352,7 @@ class Farm extends DataClass implements Insertable<Farm> {
       map['device_id'] = Variable<String>(deviceId);
     }
     map['name'] = Variable<String>(name);
-    if (!nullToAbsent || county != null) {
-      map['county'] = Variable<String>(county);
-    }
-    if (!nullToAbsent || ward != null) {
-      map['ward'] = Variable<String>(ward);
-    }
+    map['county'] = Variable<String>(county);
     return map;
   }
 
@@ -405,10 +378,7 @@ class Farm extends DataClass implements Insertable<Farm> {
           ? const Value.absent()
           : Value(deviceId),
       name: Value(name),
-      county: county == null && nullToAbsent
-          ? const Value.absent()
-          : Value(county),
-      ward: ward == null && nullToAbsent ? const Value.absent() : Value(ward),
+      county: Value(county),
     );
   }
 
@@ -428,8 +398,7 @@ class Farm extends DataClass implements Insertable<Farm> {
       updatedBy: serializer.fromJson<String?>(json['updatedBy']),
       deviceId: serializer.fromJson<String?>(json['deviceId']),
       name: serializer.fromJson<String>(json['name']),
-      county: serializer.fromJson<String?>(json['county']),
-      ward: serializer.fromJson<String?>(json['ward']),
+      county: serializer.fromJson<String>(json['county']),
     );
   }
   @override
@@ -446,8 +415,7 @@ class Farm extends DataClass implements Insertable<Farm> {
       'updatedBy': serializer.toJson<String?>(updatedBy),
       'deviceId': serializer.toJson<String?>(deviceId),
       'name': serializer.toJson<String>(name),
-      'county': serializer.toJson<String?>(county),
-      'ward': serializer.toJson<String?>(ward),
+      'county': serializer.toJson<String>(county),
     };
   }
 
@@ -462,8 +430,7 @@ class Farm extends DataClass implements Insertable<Farm> {
     Value<String?> updatedBy = const Value.absent(),
     Value<String?> deviceId = const Value.absent(),
     String? name,
-    Value<String?> county = const Value.absent(),
-    Value<String?> ward = const Value.absent(),
+    String? county,
   }) => Farm(
     id: id ?? this.id,
     farmId: farmId ?? this.farmId,
@@ -477,8 +444,7 @@ class Farm extends DataClass implements Insertable<Farm> {
     updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
     deviceId: deviceId.present ? deviceId.value : this.deviceId,
     name: name ?? this.name,
-    county: county.present ? county.value : this.county,
-    ward: ward.present ? ward.value : this.ward,
+    county: county ?? this.county,
   );
   Farm copyWithCompanion(FarmsCompanion data) {
     return Farm(
@@ -497,7 +463,6 @@ class Farm extends DataClass implements Insertable<Farm> {
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
       name: data.name.present ? data.name.value : this.name,
       county: data.county.present ? data.county.value : this.county,
-      ward: data.ward.present ? data.ward.value : this.ward,
     );
   }
 
@@ -514,8 +479,7 @@ class Farm extends DataClass implements Insertable<Farm> {
           ..write('updatedBy: $updatedBy, ')
           ..write('deviceId: $deviceId, ')
           ..write('name: $name, ')
-          ..write('county: $county, ')
-          ..write('ward: $ward')
+          ..write('county: $county')
           ..write(')'))
         .toString();
   }
@@ -533,7 +497,6 @@ class Farm extends DataClass implements Insertable<Farm> {
     deviceId,
     name,
     county,
-    ward,
   );
   @override
   bool operator ==(Object other) =>
@@ -549,8 +512,7 @@ class Farm extends DataClass implements Insertable<Farm> {
           other.updatedBy == this.updatedBy &&
           other.deviceId == this.deviceId &&
           other.name == this.name &&
-          other.county == this.county &&
-          other.ward == this.ward);
+          other.county == this.county);
 }
 
 class FarmsCompanion extends UpdateCompanion<Farm> {
@@ -564,8 +526,7 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
   final Value<String?> updatedBy;
   final Value<String?> deviceId;
   final Value<String> name;
-  final Value<String?> county;
-  final Value<String?> ward;
+  final Value<String> county;
   final Value<int> rowid;
   const FarmsCompanion({
     this.id = const Value.absent(),
@@ -579,7 +540,6 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
     this.deviceId = const Value.absent(),
     this.name = const Value.absent(),
     this.county = const Value.absent(),
-    this.ward = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FarmsCompanion.insert({
@@ -594,7 +554,6 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
     this.deviceId = const Value.absent(),
     required String name,
     this.county = const Value.absent(),
-    this.ward = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : farmId = Value(farmId),
        name = Value(name);
@@ -610,7 +569,6 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
     Expression<String>? deviceId,
     Expression<String>? name,
     Expression<String>? county,
-    Expression<String>? ward,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -625,7 +583,6 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
       if (deviceId != null) 'device_id': deviceId,
       if (name != null) 'name': name,
       if (county != null) 'county': county,
-      if (ward != null) 'ward': ward,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -641,8 +598,7 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
     Value<String?>? updatedBy,
     Value<String?>? deviceId,
     Value<String>? name,
-    Value<String?>? county,
-    Value<String?>? ward,
+    Value<String>? county,
     Value<int>? rowid,
   }) {
     return FarmsCompanion(
@@ -657,7 +613,6 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
       deviceId: deviceId ?? this.deviceId,
       name: name ?? this.name,
       county: county ?? this.county,
-      ward: ward ?? this.ward,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -698,9 +653,6 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
     if (county.present) {
       map['county'] = Variable<String>(county.value);
     }
-    if (ward.present) {
-      map['ward'] = Variable<String>(ward.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -721,18 +673,18 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
           ..write('deviceId: $deviceId, ')
           ..write('name: $name, ')
           ..write('county: $county, ')
-          ..write('ward: $ward, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
 }
 
-class $FlocksTable extends Flocks with TableInfo<$FlocksTable, Flock> {
+class $FarmMembersTable extends FarmMembers
+    with TableInfo<$FarmMembersTable, FarmMember> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $FlocksTable(this.attachedDatabase, [this._alias]);
+  $FarmMembersTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -751,6 +703,9 @@ class $FlocksTable extends Flocks with TableInfo<$FlocksTable, Flock> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES farms (id)',
+    ),
   );
   static const VerificationMeta _serverVersionMeta = const VerificationMeta(
     'serverVersion',
@@ -831,83 +786,52 @@ class $FlocksTable extends Flocks with TableInfo<$FlocksTable, Flock> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
     aliasedName,
     false,
     additionalChecks: GeneratedColumn.checkTextLength(
       minTextLength: 1,
-      maxTextLength: 80,
+      maxTextLength: 60,
     ),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
   @override
-  late final GeneratedColumnWithTypeConverter<BirdType, String> birdType =
+  late final GeneratedColumnWithTypeConverter<MemberRole, String> role =
       GeneratedColumn<String>(
-        'bird_type',
+        'role',
         aliasedName,
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: true,
-      ).withConverter<BirdType>($FlocksTable.$converterbirdType);
-  static const VerificationMeta _breedMeta = const VerificationMeta('breed');
+      ).withConverter<MemberRole>($FarmMembersTable.$converterrole);
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
   @override
-  late final GeneratedColumn<String> breed = GeneratedColumn<String>(
-    'breed',
-    aliasedName,
-    true,
-    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 60),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _hatcheryMeta = const VerificationMeta(
-    'hatchery',
-  );
-  @override
-  late final GeneratedColumn<String> hatchery = GeneratedColumn<String>(
-    'hatchery',
-    aliasedName,
-    true,
-    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 80),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _startDateMeta = const VerificationMeta(
-    'startDate',
-  );
-  @override
-  late final GeneratedColumn<DateTime> startDate = GeneratedColumn<DateTime>(
-    'start_date',
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
     aliasedName,
     false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
   );
-  static const VerificationMeta _chicksPlacedMeta = const VerificationMeta(
-    'chicksPlaced',
-  );
-  @override
-  late final GeneratedColumn<int> chicksPlaced = GeneratedColumn<int>(
-    'chicks_placed',
-    aliasedName,
-    false,
-    check: () => ComparableExpr(chicksPlaced).isBiggerThanValue(0),
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<FlockStatus, String> status =
-      GeneratedColumn<String>(
-        'status',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: Constant(FlockStatus.active.name),
-      ).withConverter<FlockStatus>($FlocksTable.$converterstatus);
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -919,22 +843,800 @@ class $FlocksTable extends Flocks with TableInfo<$FlocksTable, Flock> {
     deletedAt,
     updatedBy,
     deviceId,
-    name,
-    birdType,
-    breed,
-    hatchery,
-    startDate,
-    chicksPlaced,
-    status,
+    userId,
+    displayName,
+    role,
+    active,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'flocks';
+  static const String $name = 'farm_members';
   @override
   VerificationContext validateIntegrity(
-    Insertable<Flock> instance, {
+    Insertable<FarmMember> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('farm_id')) {
+      context.handle(
+        _farmIdMeta,
+        farmId.isAcceptableOrUnknown(data['farm_id']!, _farmIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_farmIdMeta);
+    }
+    if (data.containsKey('server_version')) {
+      context.handle(
+        _serverVersionMeta,
+        serverVersion.isAcceptableOrUnknown(
+          data['server_version']!,
+          _serverVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('base_version')) {
+      context.handle(
+        _baseVersionMeta,
+        baseVersion.isAcceptableOrUnknown(
+          data['base_version']!,
+          _baseVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('updated_by')) {
+      context.handle(
+        _updatedByMeta,
+        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FarmMember map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FarmMember(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      farmId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}farm_id'],
+      )!,
+      serverVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_version'],
+      ),
+      baseVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}base_version'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      updatedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_by'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      role: $FarmMembersTable.$converterrole.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}role'],
+        )!,
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+    );
+  }
+
+  @override
+  $FarmMembersTable createAlias(String alias) {
+    return $FarmMembersTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<MemberRole, String, String> $converterrole =
+      const EnumNameConverter<MemberRole>(MemberRole.values);
+}
+
+class FarmMember extends DataClass implements Insertable<FarmMember> {
+  /// UUIDv7 made on the phone, so records can be created offline.
+  final String id;
+
+  /// Same farmId as SyncColumns, plus a foreign key to Farms.
+  final String farmId;
+
+  /// Stamped by the server on each write. Null until the row first syncs.
+  final int? serverVersion;
+
+  /// The serverVersion the phone last saw when it edited this row.
+  final int? baseVersion;
+
+  /// Phone clock times, for display only. Never used to order changes.
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  /// Soft delete (tombstone), so deletes sync too.
+  final DateTime? deletedAt;
+
+  /// Who changed it and on which phone, for audit.
+  final String? updatedBy;
+  final String? deviceId;
+
+  /// Entra user id. Null until the person signs in for the first time.
+  final String? userId;
+
+  /// The farmer's real name, as they want it shown.
+  final String displayName;
+  final MemberRole role;
+  final bool active;
+  const FarmMember({
+    required this.id,
+    required this.farmId,
+    this.serverVersion,
+    this.baseVersion,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    this.updatedBy,
+    this.deviceId,
+    this.userId,
+    required this.displayName,
+    required this.role,
+    required this.active,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['farm_id'] = Variable<String>(farmId);
+    if (!nullToAbsent || serverVersion != null) {
+      map['server_version'] = Variable<int>(serverVersion);
+    }
+    if (!nullToAbsent || baseVersion != null) {
+      map['base_version'] = Variable<int>(baseVersion);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || updatedBy != null) {
+      map['updated_by'] = Variable<String>(updatedBy);
+    }
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    map['display_name'] = Variable<String>(displayName);
+    {
+      map['role'] = Variable<String>(
+        $FarmMembersTable.$converterrole.toSql(role),
+      );
+    }
+    map['active'] = Variable<bool>(active);
+    return map;
+  }
+
+  FarmMembersCompanion toCompanion(bool nullToAbsent) {
+    return FarmMembersCompanion(
+      id: Value(id),
+      farmId: Value(farmId),
+      serverVersion: serverVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverVersion),
+      baseVersion: baseVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseVersion),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      updatedBy: updatedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedBy),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      displayName: Value(displayName),
+      role: Value(role),
+      active: Value(active),
+    );
+  }
+
+  factory FarmMember.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FarmMember(
+      id: serializer.fromJson<String>(json['id']),
+      farmId: serializer.fromJson<String>(json['farmId']),
+      serverVersion: serializer.fromJson<int?>(json['serverVersion']),
+      baseVersion: serializer.fromJson<int?>(json['baseVersion']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      updatedBy: serializer.fromJson<String?>(json['updatedBy']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      role: $FarmMembersTable.$converterrole.fromJson(
+        serializer.fromJson<String>(json['role']),
+      ),
+      active: serializer.fromJson<bool>(json['active']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'farmId': serializer.toJson<String>(farmId),
+      'serverVersion': serializer.toJson<int?>(serverVersion),
+      'baseVersion': serializer.toJson<int?>(baseVersion),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'updatedBy': serializer.toJson<String?>(updatedBy),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'userId': serializer.toJson<String?>(userId),
+      'displayName': serializer.toJson<String>(displayName),
+      'role': serializer.toJson<String>(
+        $FarmMembersTable.$converterrole.toJson(role),
+      ),
+      'active': serializer.toJson<bool>(active),
+    };
+  }
+
+  FarmMember copyWith({
+    String? id,
+    String? farmId,
+    Value<int?> serverVersion = const Value.absent(),
+    Value<int?> baseVersion = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    Value<String?> updatedBy = const Value.absent(),
+    Value<String?> deviceId = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    String? displayName,
+    MemberRole? role,
+    bool? active,
+  }) => FarmMember(
+    id: id ?? this.id,
+    farmId: farmId ?? this.farmId,
+    serverVersion: serverVersion.present
+        ? serverVersion.value
+        : this.serverVersion,
+    baseVersion: baseVersion.present ? baseVersion.value : this.baseVersion,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    userId: userId.present ? userId.value : this.userId,
+    displayName: displayName ?? this.displayName,
+    role: role ?? this.role,
+    active: active ?? this.active,
+  );
+  FarmMember copyWithCompanion(FarmMembersCompanion data) {
+    return FarmMember(
+      id: data.id.present ? data.id.value : this.id,
+      farmId: data.farmId.present ? data.farmId.value : this.farmId,
+      serverVersion: data.serverVersion.present
+          ? data.serverVersion.value
+          : this.serverVersion,
+      baseVersion: data.baseVersion.present
+          ? data.baseVersion.value
+          : this.baseVersion,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      role: data.role.present ? data.role.value : this.role,
+      active: data.active.present ? data.active.value : this.active,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FarmMember(')
+          ..write('id: $id, ')
+          ..write('farmId: $farmId, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('baseVersion: $baseVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('userId: $userId, ')
+          ..write('displayName: $displayName, ')
+          ..write('role: $role, ')
+          ..write('active: $active')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    farmId,
+    serverVersion,
+    baseVersion,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    updatedBy,
+    deviceId,
+    userId,
+    displayName,
+    role,
+    active,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FarmMember &&
+          other.id == this.id &&
+          other.farmId == this.farmId &&
+          other.serverVersion == this.serverVersion &&
+          other.baseVersion == this.baseVersion &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.updatedBy == this.updatedBy &&
+          other.deviceId == this.deviceId &&
+          other.userId == this.userId &&
+          other.displayName == this.displayName &&
+          other.role == this.role &&
+          other.active == this.active);
+}
+
+class FarmMembersCompanion extends UpdateCompanion<FarmMember> {
+  final Value<String> id;
+  final Value<String> farmId;
+  final Value<int?> serverVersion;
+  final Value<int?> baseVersion;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String?> updatedBy;
+  final Value<String?> deviceId;
+  final Value<String?> userId;
+  final Value<String> displayName;
+  final Value<MemberRole> role;
+  final Value<bool> active;
+  final Value<int> rowid;
+  const FarmMembersCompanion({
+    this.id = const Value.absent(),
+    this.farmId = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.baseVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.role = const Value.absent(),
+    this.active = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FarmMembersCompanion.insert({
+    this.id = const Value.absent(),
+    required String farmId,
+    this.serverVersion = const Value.absent(),
+    this.baseVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.userId = const Value.absent(),
+    required String displayName,
+    required MemberRole role,
+    this.active = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : farmId = Value(farmId),
+       displayName = Value(displayName),
+       role = Value(role);
+  static Insertable<FarmMember> custom({
+    Expression<String>? id,
+    Expression<String>? farmId,
+    Expression<int>? serverVersion,
+    Expression<int>? baseVersion,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? updatedBy,
+    Expression<String>? deviceId,
+    Expression<String>? userId,
+    Expression<String>? displayName,
+    Expression<String>? role,
+    Expression<bool>? active,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (farmId != null) 'farm_id': farmId,
+      if (serverVersion != null) 'server_version': serverVersion,
+      if (baseVersion != null) 'base_version': baseVersion,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (updatedBy != null) 'updated_by': updatedBy,
+      if (deviceId != null) 'device_id': deviceId,
+      if (userId != null) 'user_id': userId,
+      if (displayName != null) 'display_name': displayName,
+      if (role != null) 'role': role,
+      if (active != null) 'active': active,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FarmMembersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? farmId,
+    Value<int?>? serverVersion,
+    Value<int?>? baseVersion,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String?>? updatedBy,
+    Value<String?>? deviceId,
+    Value<String?>? userId,
+    Value<String>? displayName,
+    Value<MemberRole>? role,
+    Value<bool>? active,
+    Value<int>? rowid,
+  }) {
+    return FarmMembersCompanion(
+      id: id ?? this.id,
+      farmId: farmId ?? this.farmId,
+      serverVersion: serverVersion ?? this.serverVersion,
+      baseVersion: baseVersion ?? this.baseVersion,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      updatedBy: updatedBy ?? this.updatedBy,
+      deviceId: deviceId ?? this.deviceId,
+      userId: userId ?? this.userId,
+      displayName: displayName ?? this.displayName,
+      role: role ?? this.role,
+      active: active ?? this.active,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (farmId.present) {
+      map['farm_id'] = Variable<String>(farmId.value);
+    }
+    if (serverVersion.present) {
+      map['server_version'] = Variable<int>(serverVersion.value);
+    }
+    if (baseVersion.present) {
+      map['base_version'] = Variable<int>(baseVersion.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (updatedBy.present) {
+      map['updated_by'] = Variable<String>(updatedBy.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(
+        $FarmMembersTable.$converterrole.toSql(role.value),
+      );
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FarmMembersCompanion(')
+          ..write('id: $id, ')
+          ..write('farmId: $farmId, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('baseVersion: $baseVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('userId: $userId, ')
+          ..write('displayName: $displayName, ')
+          ..write('role: $role, ')
+          ..write('active: $active, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $EnterprisesTable extends Enterprises
+    with TableInfo<$EnterprisesTable, Enterprise> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EnterprisesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _farmIdMeta = const VerificationMeta('farmId');
+  @override
+  late final GeneratedColumn<String> farmId = GeneratedColumn<String>(
+    'farm_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES farms (id)',
+    ),
+  );
+  static const VerificationMeta _serverVersionMeta = const VerificationMeta(
+    'serverVersion',
+  );
+  @override
+  late final GeneratedColumn<int> serverVersion = GeneratedColumn<int>(
+    'server_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _baseVersionMeta = const VerificationMeta(
+    'baseVersion',
+  );
+  @override
+  late final GeneratedColumn<int> baseVersion = GeneratedColumn<int>(
+    'base_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta(
+    'updatedBy',
+  );
+  @override
+  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
+    'updated_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<EnterpriseType, String> type =
+      GeneratedColumn<String>(
+        'type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<EnterpriseType>($EnterprisesTable.$convertertype);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 60,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    farmId,
+    serverVersion,
+    baseVersion,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    updatedBy,
+    deviceId,
+    type,
+    name,
+    active,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'enterprises';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Enterprise> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -1006,17 +1708,1701 @@ class $FlocksTable extends Flocks with TableInfo<$FlocksTable, Flock> {
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
-    if (data.containsKey('breed')) {
+    if (data.containsKey('active')) {
       context.handle(
-        _breedMeta,
-        breed.isAcceptableOrUnknown(data['breed']!, _breedMeta),
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
       );
     }
-    if (data.containsKey('hatchery')) {
-      context.handle(
-        _hatcheryMeta,
-        hatchery.isAcceptableOrUnknown(data['hatchery']!, _hatcheryMeta),
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Enterprise map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Enterprise(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      farmId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}farm_id'],
+      )!,
+      serverVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_version'],
+      ),
+      baseVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}base_version'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      updatedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_by'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      type: $EnterprisesTable.$convertertype.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}type'],
+        )!,
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+    );
+  }
+
+  @override
+  $EnterprisesTable createAlias(String alias) {
+    return $EnterprisesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<EnterpriseType, String, String> $convertertype =
+      const EnumNameConverter<EnterpriseType>(EnterpriseType.values);
+}
+
+class Enterprise extends DataClass implements Insertable<Enterprise> {
+  /// UUIDv7 made on the phone, so records can be created offline.
+  final String id;
+  final String farmId;
+
+  /// Stamped by the server on each write. Null until the row first syncs.
+  final int? serverVersion;
+
+  /// The serverVersion the phone last saw when it edited this row.
+  final int? baseVersion;
+
+  /// Phone clock times, for display only. Never used to order changes.
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  /// Soft delete (tombstone), so deletes sync too.
+  final DateTime? deletedAt;
+
+  /// Who changed it and on which phone, for audit.
+  final String? updatedBy;
+  final String? deviceId;
+  final EnterpriseType type;
+  final String name;
+  final bool active;
+  const Enterprise({
+    required this.id,
+    required this.farmId,
+    this.serverVersion,
+    this.baseVersion,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    this.updatedBy,
+    this.deviceId,
+    required this.type,
+    required this.name,
+    required this.active,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['farm_id'] = Variable<String>(farmId);
+    if (!nullToAbsent || serverVersion != null) {
+      map['server_version'] = Variable<int>(serverVersion);
+    }
+    if (!nullToAbsent || baseVersion != null) {
+      map['base_version'] = Variable<int>(baseVersion);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || updatedBy != null) {
+      map['updated_by'] = Variable<String>(updatedBy);
+    }
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    {
+      map['type'] = Variable<String>(
+        $EnterprisesTable.$convertertype.toSql(type),
       );
+    }
+    map['name'] = Variable<String>(name);
+    map['active'] = Variable<bool>(active);
+    return map;
+  }
+
+  EnterprisesCompanion toCompanion(bool nullToAbsent) {
+    return EnterprisesCompanion(
+      id: Value(id),
+      farmId: Value(farmId),
+      serverVersion: serverVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverVersion),
+      baseVersion: baseVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseVersion),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      updatedBy: updatedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedBy),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      type: Value(type),
+      name: Value(name),
+      active: Value(active),
+    );
+  }
+
+  factory Enterprise.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Enterprise(
+      id: serializer.fromJson<String>(json['id']),
+      farmId: serializer.fromJson<String>(json['farmId']),
+      serverVersion: serializer.fromJson<int?>(json['serverVersion']),
+      baseVersion: serializer.fromJson<int?>(json['baseVersion']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      updatedBy: serializer.fromJson<String?>(json['updatedBy']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      type: $EnterprisesTable.$convertertype.fromJson(
+        serializer.fromJson<String>(json['type']),
+      ),
+      name: serializer.fromJson<String>(json['name']),
+      active: serializer.fromJson<bool>(json['active']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'farmId': serializer.toJson<String>(farmId),
+      'serverVersion': serializer.toJson<int?>(serverVersion),
+      'baseVersion': serializer.toJson<int?>(baseVersion),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'updatedBy': serializer.toJson<String?>(updatedBy),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'type': serializer.toJson<String>(
+        $EnterprisesTable.$convertertype.toJson(type),
+      ),
+      'name': serializer.toJson<String>(name),
+      'active': serializer.toJson<bool>(active),
+    };
+  }
+
+  Enterprise copyWith({
+    String? id,
+    String? farmId,
+    Value<int?> serverVersion = const Value.absent(),
+    Value<int?> baseVersion = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    Value<String?> updatedBy = const Value.absent(),
+    Value<String?> deviceId = const Value.absent(),
+    EnterpriseType? type,
+    String? name,
+    bool? active,
+  }) => Enterprise(
+    id: id ?? this.id,
+    farmId: farmId ?? this.farmId,
+    serverVersion: serverVersion.present
+        ? serverVersion.value
+        : this.serverVersion,
+    baseVersion: baseVersion.present ? baseVersion.value : this.baseVersion,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    type: type ?? this.type,
+    name: name ?? this.name,
+    active: active ?? this.active,
+  );
+  Enterprise copyWithCompanion(EnterprisesCompanion data) {
+    return Enterprise(
+      id: data.id.present ? data.id.value : this.id,
+      farmId: data.farmId.present ? data.farmId.value : this.farmId,
+      serverVersion: data.serverVersion.present
+          ? data.serverVersion.value
+          : this.serverVersion,
+      baseVersion: data.baseVersion.present
+          ? data.baseVersion.value
+          : this.baseVersion,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      type: data.type.present ? data.type.value : this.type,
+      name: data.name.present ? data.name.value : this.name,
+      active: data.active.present ? data.active.value : this.active,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Enterprise(')
+          ..write('id: $id, ')
+          ..write('farmId: $farmId, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('baseVersion: $baseVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('type: $type, ')
+          ..write('name: $name, ')
+          ..write('active: $active')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    farmId,
+    serverVersion,
+    baseVersion,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    updatedBy,
+    deviceId,
+    type,
+    name,
+    active,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Enterprise &&
+          other.id == this.id &&
+          other.farmId == this.farmId &&
+          other.serverVersion == this.serverVersion &&
+          other.baseVersion == this.baseVersion &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.updatedBy == this.updatedBy &&
+          other.deviceId == this.deviceId &&
+          other.type == this.type &&
+          other.name == this.name &&
+          other.active == this.active);
+}
+
+class EnterprisesCompanion extends UpdateCompanion<Enterprise> {
+  final Value<String> id;
+  final Value<String> farmId;
+  final Value<int?> serverVersion;
+  final Value<int?> baseVersion;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String?> updatedBy;
+  final Value<String?> deviceId;
+  final Value<EnterpriseType> type;
+  final Value<String> name;
+  final Value<bool> active;
+  final Value<int> rowid;
+  const EnterprisesCompanion({
+    this.id = const Value.absent(),
+    this.farmId = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.baseVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.type = const Value.absent(),
+    this.name = const Value.absent(),
+    this.active = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EnterprisesCompanion.insert({
+    this.id = const Value.absent(),
+    required String farmId,
+    this.serverVersion = const Value.absent(),
+    this.baseVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    required EnterpriseType type,
+    required String name,
+    this.active = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : farmId = Value(farmId),
+       type = Value(type),
+       name = Value(name);
+  static Insertable<Enterprise> custom({
+    Expression<String>? id,
+    Expression<String>? farmId,
+    Expression<int>? serverVersion,
+    Expression<int>? baseVersion,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? updatedBy,
+    Expression<String>? deviceId,
+    Expression<String>? type,
+    Expression<String>? name,
+    Expression<bool>? active,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (farmId != null) 'farm_id': farmId,
+      if (serverVersion != null) 'server_version': serverVersion,
+      if (baseVersion != null) 'base_version': baseVersion,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (updatedBy != null) 'updated_by': updatedBy,
+      if (deviceId != null) 'device_id': deviceId,
+      if (type != null) 'type': type,
+      if (name != null) 'name': name,
+      if (active != null) 'active': active,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EnterprisesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? farmId,
+    Value<int?>? serverVersion,
+    Value<int?>? baseVersion,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String?>? updatedBy,
+    Value<String?>? deviceId,
+    Value<EnterpriseType>? type,
+    Value<String>? name,
+    Value<bool>? active,
+    Value<int>? rowid,
+  }) {
+    return EnterprisesCompanion(
+      id: id ?? this.id,
+      farmId: farmId ?? this.farmId,
+      serverVersion: serverVersion ?? this.serverVersion,
+      baseVersion: baseVersion ?? this.baseVersion,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      updatedBy: updatedBy ?? this.updatedBy,
+      deviceId: deviceId ?? this.deviceId,
+      type: type ?? this.type,
+      name: name ?? this.name,
+      active: active ?? this.active,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (farmId.present) {
+      map['farm_id'] = Variable<String>(farmId.value);
+    }
+    if (serverVersion.present) {
+      map['server_version'] = Variable<int>(serverVersion.value);
+    }
+    if (baseVersion.present) {
+      map['base_version'] = Variable<int>(baseVersion.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (updatedBy.present) {
+      map['updated_by'] = Variable<String>(updatedBy.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(
+        $EnterprisesTable.$convertertype.toSql(type.value),
+      );
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EnterprisesCompanion(')
+          ..write('id: $id, ')
+          ..write('farmId: $farmId, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('baseVersion: $baseVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('type: $type, ')
+          ..write('name: $name, ')
+          ..write('active: $active, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ConsentsTable extends Consents with TableInfo<$ConsentsTable, Consent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ConsentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _farmIdMeta = const VerificationMeta('farmId');
+  @override
+  late final GeneratedColumn<String> farmId = GeneratedColumn<String>(
+    'farm_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverVersionMeta = const VerificationMeta(
+    'serverVersion',
+  );
+  @override
+  late final GeneratedColumn<int> serverVersion = GeneratedColumn<int>(
+    'server_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _baseVersionMeta = const VerificationMeta(
+    'baseVersion',
+  );
+  @override
+  late final GeneratedColumn<int> baseVersion = GeneratedColumn<int>(
+    'base_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta(
+    'updatedBy',
+  );
+  @override
+  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
+    'updated_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DocType, String> docType =
+      GeneratedColumn<String>(
+        'doc_type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<DocType>($ConsentsTable.$converterdocType);
+  static const VerificationMeta _docVersionMeta = const VerificationMeta(
+    'docVersion',
+  );
+  @override
+  late final GeneratedColumn<String> docVersion = GeneratedColumn<String>(
+    'doc_version',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 20,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _acceptedAtMeta = const VerificationMeta(
+    'acceptedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> acceptedAt = GeneratedColumn<DateTime>(
+    'accepted_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _withdrawnAtMeta = const VerificationMeta(
+    'withdrawnAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> withdrawnAt = GeneratedColumn<DateTime>(
+    'withdrawn_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    farmId,
+    serverVersion,
+    baseVersion,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    updatedBy,
+    deviceId,
+    userId,
+    docType,
+    docVersion,
+    acceptedAt,
+    withdrawnAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'consents';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Consent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('farm_id')) {
+      context.handle(
+        _farmIdMeta,
+        farmId.isAcceptableOrUnknown(data['farm_id']!, _farmIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_farmIdMeta);
+    }
+    if (data.containsKey('server_version')) {
+      context.handle(
+        _serverVersionMeta,
+        serverVersion.isAcceptableOrUnknown(
+          data['server_version']!,
+          _serverVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('base_version')) {
+      context.handle(
+        _baseVersionMeta,
+        baseVersion.isAcceptableOrUnknown(
+          data['base_version']!,
+          _baseVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('updated_by')) {
+      context.handle(
+        _updatedByMeta,
+        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('doc_version')) {
+      context.handle(
+        _docVersionMeta,
+        docVersion.isAcceptableOrUnknown(data['doc_version']!, _docVersionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_docVersionMeta);
+    }
+    if (data.containsKey('accepted_at')) {
+      context.handle(
+        _acceptedAtMeta,
+        acceptedAt.isAcceptableOrUnknown(data['accepted_at']!, _acceptedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_acceptedAtMeta);
+    }
+    if (data.containsKey('withdrawn_at')) {
+      context.handle(
+        _withdrawnAtMeta,
+        withdrawnAt.isAcceptableOrUnknown(
+          data['withdrawn_at']!,
+          _withdrawnAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Consent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Consent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      farmId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}farm_id'],
+      )!,
+      serverVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_version'],
+      ),
+      baseVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}base_version'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      updatedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_by'],
+      ),
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      docType: $ConsentsTable.$converterdocType.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}doc_type'],
+        )!,
+      ),
+      docVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}doc_version'],
+      )!,
+      acceptedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}accepted_at'],
+      )!,
+      withdrawnAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}withdrawn_at'],
+      ),
+    );
+  }
+
+  @override
+  $ConsentsTable createAlias(String alias) {
+    return $ConsentsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<DocType, String, String> $converterdocType =
+      const EnumNameConverter<DocType>(DocType.values);
+}
+
+class Consent extends DataClass implements Insertable<Consent> {
+  /// UUIDv7 made on the phone, so records can be created offline.
+  final String id;
+
+  /// The farm this row belongs to. Drives access control on the server.
+  final String farmId;
+
+  /// Stamped by the server on each write. Null until the row first syncs.
+  final int? serverVersion;
+
+  /// The serverVersion the phone last saw when it edited this row.
+  final int? baseVersion;
+
+  /// Phone clock times, for display only. Never used to order changes.
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  /// Soft delete (tombstone), so deletes sync too.
+  final DateTime? deletedAt;
+
+  /// Who changed it and on which phone, for audit.
+  final String? updatedBy;
+  final String? deviceId;
+  final String userId;
+  final DocType docType;
+  final String docVersion;
+  final DateTime acceptedAt;
+  final DateTime? withdrawnAt;
+  const Consent({
+    required this.id,
+    required this.farmId,
+    this.serverVersion,
+    this.baseVersion,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    this.updatedBy,
+    this.deviceId,
+    required this.userId,
+    required this.docType,
+    required this.docVersion,
+    required this.acceptedAt,
+    this.withdrawnAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['farm_id'] = Variable<String>(farmId);
+    if (!nullToAbsent || serverVersion != null) {
+      map['server_version'] = Variable<int>(serverVersion);
+    }
+    if (!nullToAbsent || baseVersion != null) {
+      map['base_version'] = Variable<int>(baseVersion);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    if (!nullToAbsent || updatedBy != null) {
+      map['updated_by'] = Variable<String>(updatedBy);
+    }
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    map['user_id'] = Variable<String>(userId);
+    {
+      map['doc_type'] = Variable<String>(
+        $ConsentsTable.$converterdocType.toSql(docType),
+      );
+    }
+    map['doc_version'] = Variable<String>(docVersion);
+    map['accepted_at'] = Variable<DateTime>(acceptedAt);
+    if (!nullToAbsent || withdrawnAt != null) {
+      map['withdrawn_at'] = Variable<DateTime>(withdrawnAt);
+    }
+    return map;
+  }
+
+  ConsentsCompanion toCompanion(bool nullToAbsent) {
+    return ConsentsCompanion(
+      id: Value(id),
+      farmId: Value(farmId),
+      serverVersion: serverVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverVersion),
+      baseVersion: baseVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseVersion),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      updatedBy: updatedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedBy),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      userId: Value(userId),
+      docType: Value(docType),
+      docVersion: Value(docVersion),
+      acceptedAt: Value(acceptedAt),
+      withdrawnAt: withdrawnAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(withdrawnAt),
+    );
+  }
+
+  factory Consent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Consent(
+      id: serializer.fromJson<String>(json['id']),
+      farmId: serializer.fromJson<String>(json['farmId']),
+      serverVersion: serializer.fromJson<int?>(json['serverVersion']),
+      baseVersion: serializer.fromJson<int?>(json['baseVersion']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      updatedBy: serializer.fromJson<String?>(json['updatedBy']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      userId: serializer.fromJson<String>(json['userId']),
+      docType: $ConsentsTable.$converterdocType.fromJson(
+        serializer.fromJson<String>(json['docType']),
+      ),
+      docVersion: serializer.fromJson<String>(json['docVersion']),
+      acceptedAt: serializer.fromJson<DateTime>(json['acceptedAt']),
+      withdrawnAt: serializer.fromJson<DateTime?>(json['withdrawnAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'farmId': serializer.toJson<String>(farmId),
+      'serverVersion': serializer.toJson<int?>(serverVersion),
+      'baseVersion': serializer.toJson<int?>(baseVersion),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'updatedBy': serializer.toJson<String?>(updatedBy),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'userId': serializer.toJson<String>(userId),
+      'docType': serializer.toJson<String>(
+        $ConsentsTable.$converterdocType.toJson(docType),
+      ),
+      'docVersion': serializer.toJson<String>(docVersion),
+      'acceptedAt': serializer.toJson<DateTime>(acceptedAt),
+      'withdrawnAt': serializer.toJson<DateTime?>(withdrawnAt),
+    };
+  }
+
+  Consent copyWith({
+    String? id,
+    String? farmId,
+    Value<int?> serverVersion = const Value.absent(),
+    Value<int?> baseVersion = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    Value<String?> updatedBy = const Value.absent(),
+    Value<String?> deviceId = const Value.absent(),
+    String? userId,
+    DocType? docType,
+    String? docVersion,
+    DateTime? acceptedAt,
+    Value<DateTime?> withdrawnAt = const Value.absent(),
+  }) => Consent(
+    id: id ?? this.id,
+    farmId: farmId ?? this.farmId,
+    serverVersion: serverVersion.present
+        ? serverVersion.value
+        : this.serverVersion,
+    baseVersion: baseVersion.present ? baseVersion.value : this.baseVersion,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    userId: userId ?? this.userId,
+    docType: docType ?? this.docType,
+    docVersion: docVersion ?? this.docVersion,
+    acceptedAt: acceptedAt ?? this.acceptedAt,
+    withdrawnAt: withdrawnAt.present ? withdrawnAt.value : this.withdrawnAt,
+  );
+  Consent copyWithCompanion(ConsentsCompanion data) {
+    return Consent(
+      id: data.id.present ? data.id.value : this.id,
+      farmId: data.farmId.present ? data.farmId.value : this.farmId,
+      serverVersion: data.serverVersion.present
+          ? data.serverVersion.value
+          : this.serverVersion,
+      baseVersion: data.baseVersion.present
+          ? data.baseVersion.value
+          : this.baseVersion,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      docType: data.docType.present ? data.docType.value : this.docType,
+      docVersion: data.docVersion.present
+          ? data.docVersion.value
+          : this.docVersion,
+      acceptedAt: data.acceptedAt.present
+          ? data.acceptedAt.value
+          : this.acceptedAt,
+      withdrawnAt: data.withdrawnAt.present
+          ? data.withdrawnAt.value
+          : this.withdrawnAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Consent(')
+          ..write('id: $id, ')
+          ..write('farmId: $farmId, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('baseVersion: $baseVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('userId: $userId, ')
+          ..write('docType: $docType, ')
+          ..write('docVersion: $docVersion, ')
+          ..write('acceptedAt: $acceptedAt, ')
+          ..write('withdrawnAt: $withdrawnAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    farmId,
+    serverVersion,
+    baseVersion,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    updatedBy,
+    deviceId,
+    userId,
+    docType,
+    docVersion,
+    acceptedAt,
+    withdrawnAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Consent &&
+          other.id == this.id &&
+          other.farmId == this.farmId &&
+          other.serverVersion == this.serverVersion &&
+          other.baseVersion == this.baseVersion &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.updatedBy == this.updatedBy &&
+          other.deviceId == this.deviceId &&
+          other.userId == this.userId &&
+          other.docType == this.docType &&
+          other.docVersion == this.docVersion &&
+          other.acceptedAt == this.acceptedAt &&
+          other.withdrawnAt == this.withdrawnAt);
+}
+
+class ConsentsCompanion extends UpdateCompanion<Consent> {
+  final Value<String> id;
+  final Value<String> farmId;
+  final Value<int?> serverVersion;
+  final Value<int?> baseVersion;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String?> updatedBy;
+  final Value<String?> deviceId;
+  final Value<String> userId;
+  final Value<DocType> docType;
+  final Value<String> docVersion;
+  final Value<DateTime> acceptedAt;
+  final Value<DateTime?> withdrawnAt;
+  final Value<int> rowid;
+  const ConsentsCompanion({
+    this.id = const Value.absent(),
+    this.farmId = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.baseVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.docType = const Value.absent(),
+    this.docVersion = const Value.absent(),
+    this.acceptedAt = const Value.absent(),
+    this.withdrawnAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ConsentsCompanion.insert({
+    this.id = const Value.absent(),
+    required String farmId,
+    this.serverVersion = const Value.absent(),
+    this.baseVersion = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    required String userId,
+    required DocType docType,
+    required String docVersion,
+    required DateTime acceptedAt,
+    this.withdrawnAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : farmId = Value(farmId),
+       userId = Value(userId),
+       docType = Value(docType),
+       docVersion = Value(docVersion),
+       acceptedAt = Value(acceptedAt);
+  static Insertable<Consent> custom({
+    Expression<String>? id,
+    Expression<String>? farmId,
+    Expression<int>? serverVersion,
+    Expression<int>? baseVersion,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? updatedBy,
+    Expression<String>? deviceId,
+    Expression<String>? userId,
+    Expression<String>? docType,
+    Expression<String>? docVersion,
+    Expression<DateTime>? acceptedAt,
+    Expression<DateTime>? withdrawnAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (farmId != null) 'farm_id': farmId,
+      if (serverVersion != null) 'server_version': serverVersion,
+      if (baseVersion != null) 'base_version': baseVersion,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (updatedBy != null) 'updated_by': updatedBy,
+      if (deviceId != null) 'device_id': deviceId,
+      if (userId != null) 'user_id': userId,
+      if (docType != null) 'doc_type': docType,
+      if (docVersion != null) 'doc_version': docVersion,
+      if (acceptedAt != null) 'accepted_at': acceptedAt,
+      if (withdrawnAt != null) 'withdrawn_at': withdrawnAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ConsentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? farmId,
+    Value<int?>? serverVersion,
+    Value<int?>? baseVersion,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String?>? updatedBy,
+    Value<String?>? deviceId,
+    Value<String>? userId,
+    Value<DocType>? docType,
+    Value<String>? docVersion,
+    Value<DateTime>? acceptedAt,
+    Value<DateTime?>? withdrawnAt,
+    Value<int>? rowid,
+  }) {
+    return ConsentsCompanion(
+      id: id ?? this.id,
+      farmId: farmId ?? this.farmId,
+      serverVersion: serverVersion ?? this.serverVersion,
+      baseVersion: baseVersion ?? this.baseVersion,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      updatedBy: updatedBy ?? this.updatedBy,
+      deviceId: deviceId ?? this.deviceId,
+      userId: userId ?? this.userId,
+      docType: docType ?? this.docType,
+      docVersion: docVersion ?? this.docVersion,
+      acceptedAt: acceptedAt ?? this.acceptedAt,
+      withdrawnAt: withdrawnAt ?? this.withdrawnAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (farmId.present) {
+      map['farm_id'] = Variable<String>(farmId.value);
+    }
+    if (serverVersion.present) {
+      map['server_version'] = Variable<int>(serverVersion.value);
+    }
+    if (baseVersion.present) {
+      map['base_version'] = Variable<int>(baseVersion.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (updatedBy.present) {
+      map['updated_by'] = Variable<String>(updatedBy.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (docType.present) {
+      map['doc_type'] = Variable<String>(
+        $ConsentsTable.$converterdocType.toSql(docType.value),
+      );
+    }
+    if (docVersion.present) {
+      map['doc_version'] = Variable<String>(docVersion.value);
+    }
+    if (acceptedAt.present) {
+      map['accepted_at'] = Variable<DateTime>(acceptedAt.value);
+    }
+    if (withdrawnAt.present) {
+      map['withdrawn_at'] = Variable<DateTime>(withdrawnAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ConsentsCompanion(')
+          ..write('id: $id, ')
+          ..write('farmId: $farmId, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('baseVersion: $baseVersion, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('userId: $userId, ')
+          ..write('docType: $docType, ')
+          ..write('docVersion: $docVersion, ')
+          ..write('acceptedAt: $acceptedAt, ')
+          ..write('withdrawnAt: $withdrawnAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BatchesTable extends Batches with TableInfo<$BatchesTable, Batch> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BatchesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _farmIdMeta = const VerificationMeta('farmId');
+  @override
+  late final GeneratedColumn<String> farmId = GeneratedColumn<String>(
+    'farm_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverVersionMeta = const VerificationMeta(
+    'serverVersion',
+  );
+  @override
+  late final GeneratedColumn<int> serverVersion = GeneratedColumn<int>(
+    'server_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _baseVersionMeta = const VerificationMeta(
+    'baseVersion',
+  );
+  @override
+  late final GeneratedColumn<int> baseVersion = GeneratedColumn<int>(
+    'base_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta(
+    'updatedBy',
+  );
+  @override
+  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
+    'updated_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _enterpriseIdMeta = const VerificationMeta(
+    'enterpriseId',
+  );
+  @override
+  late final GeneratedColumn<String> enterpriseId = GeneratedColumn<String>(
+    'enterprise_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES enterprises (id)',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 80,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startDateMeta = const VerificationMeta(
+    'startDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startDate = GeneratedColumn<DateTime>(
+    'start_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _chicksInMeta = const VerificationMeta(
+    'chicksIn',
+  );
+  @override
+  late final GeneratedColumn<int> chicksIn = GeneratedColumn<int>(
+    'chicks_in',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(chicksIn).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _breedMeta = const VerificationMeta('breed');
+  @override
+  late final GeneratedColumn<String> breed = GeneratedColumn<String>(
+    'breed',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 60),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chickCostCentsMeta = const VerificationMeta(
+    'chickCostCents',
+  );
+  @override
+  late final GeneratedColumn<int> chickCostCents = GeneratedColumn<int>(
+    'chick_cost_cents',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(chickCostCents).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 3,
+      maxTextLength: 3,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('KES'),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<PriceUnit, String> priceUnit =
+      GeneratedColumn<String>(
+        'price_unit',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(PriceUnit.perKg.name),
+      ).withConverter<PriceUnit>($BatchesTable.$converterpriceUnit);
+  static const VerificationMeta _targetPriceCentsMeta = const VerificationMeta(
+    'targetPriceCents',
+  );
+  @override
+  late final GeneratedColumn<int> targetPriceCents = GeneratedColumn<int>(
+    'target_price_cents',
+    aliasedName,
+    true,
+    check: () => ComparableExpr(targetPriceCents).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _alertDeathsDayMeta = const VerificationMeta(
+    'alertDeathsDay',
+  );
+  @override
+  late final GeneratedColumn<int> alertDeathsDay = GeneratedColumn<int>(
+    'alert_deaths_day',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(alertDeathsDay).isBiggerOrEqualValue(1),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(3),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<BatchStatus, String> status =
+      GeneratedColumn<String>(
+        'status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(BatchStatus.active.name),
+      ).withConverter<BatchStatus>($BatchesTable.$converterstatus);
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    farmId,
+    serverVersion,
+    baseVersion,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    updatedBy,
+    deviceId,
+    enterpriseId,
+    name,
+    startDate,
+    chicksIn,
+    breed,
+    chickCostCents,
+    currency,
+    priceUnit,
+    targetPriceCents,
+    alertDeathsDay,
+    status,
+    endedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'batches';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Batch> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('farm_id')) {
+      context.handle(
+        _farmIdMeta,
+        farmId.isAcceptableOrUnknown(data['farm_id']!, _farmIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_farmIdMeta);
+    }
+    if (data.containsKey('server_version')) {
+      context.handle(
+        _serverVersionMeta,
+        serverVersion.isAcceptableOrUnknown(
+          data['server_version']!,
+          _serverVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('base_version')) {
+      context.handle(
+        _baseVersionMeta,
+        baseVersion.isAcceptableOrUnknown(
+          data['base_version']!,
+          _baseVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('updated_by')) {
+      context.handle(
+        _updatedByMeta,
+        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
+      );
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('enterprise_id')) {
+      context.handle(
+        _enterpriseIdMeta,
+        enterpriseId.isAcceptableOrUnknown(
+          data['enterprise_id']!,
+          _enterpriseIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_enterpriseIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
     }
     if (data.containsKey('start_date')) {
       context.handle(
@@ -1026,16 +3412,58 @@ class $FlocksTable extends Flocks with TableInfo<$FlocksTable, Flock> {
     } else if (isInserting) {
       context.missing(_startDateMeta);
     }
-    if (data.containsKey('chicks_placed')) {
+    if (data.containsKey('chicks_in')) {
       context.handle(
-        _chicksPlacedMeta,
-        chicksPlaced.isAcceptableOrUnknown(
-          data['chicks_placed']!,
-          _chicksPlacedMeta,
-        ),
+        _chicksInMeta,
+        chicksIn.isAcceptableOrUnknown(data['chicks_in']!, _chicksInMeta),
       );
     } else if (isInserting) {
-      context.missing(_chicksPlacedMeta);
+      context.missing(_chicksInMeta);
+    }
+    if (data.containsKey('breed')) {
+      context.handle(
+        _breedMeta,
+        breed.isAcceptableOrUnknown(data['breed']!, _breedMeta),
+      );
+    }
+    if (data.containsKey('chick_cost_cents')) {
+      context.handle(
+        _chickCostCentsMeta,
+        chickCostCents.isAcceptableOrUnknown(
+          data['chick_cost_cents']!,
+          _chickCostCentsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
+    if (data.containsKey('target_price_cents')) {
+      context.handle(
+        _targetPriceCentsMeta,
+        targetPriceCents.isAcceptableOrUnknown(
+          data['target_price_cents']!,
+          _targetPriceCentsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('alert_deaths_day')) {
+      context.handle(
+        _alertDeathsDayMeta,
+        alertDeathsDay.isAcceptableOrUnknown(
+          data['alert_deaths_day']!,
+          _alertDeathsDayMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
     }
     return context;
   }
@@ -1043,9 +3471,9 @@ class $FlocksTable extends Flocks with TableInfo<$FlocksTable, Flock> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Flock map(Map<String, dynamic> data, {String? tablePrefix}) {
+  Batch map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Flock(
+    return Batch(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -1082,53 +3510,73 @@ class $FlocksTable extends Flocks with TableInfo<$FlocksTable, Flock> {
         DriftSqlType.string,
         data['${effectivePrefix}device_id'],
       ),
+      enterpriseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}enterprise_id'],
+      )!,
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
-      birdType: $FlocksTable.$converterbirdType.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}bird_type'],
-        )!,
-      ),
-      breed: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}breed'],
-      ),
-      hatchery: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}hatchery'],
-      ),
       startDate: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}start_date'],
       )!,
-      chicksPlaced: attachedDatabase.typeMapping.read(
+      chicksIn: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}chicks_placed'],
+        data['${effectivePrefix}chicks_in'],
       )!,
-      status: $FlocksTable.$converterstatus.fromSql(
+      breed: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}breed'],
+      ),
+      chickCostCents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chick_cost_cents'],
+      ),
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      priceUnit: $BatchesTable.$converterpriceUnit.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}price_unit'],
+        )!,
+      ),
+      targetPriceCents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_price_cents'],
+      ),
+      alertDeathsDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}alert_deaths_day'],
+      )!,
+      status: $BatchesTable.$converterstatus.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}status'],
         )!,
       ),
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ended_at'],
+      ),
     );
   }
 
   @override
-  $FlocksTable createAlias(String alias) {
-    return $FlocksTable(attachedDatabase, alias);
+  $BatchesTable createAlias(String alias) {
+    return $BatchesTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<BirdType, String, String> $converterbirdType =
-      const EnumNameConverter<BirdType>(BirdType.values);
-  static JsonTypeConverter2<FlockStatus, String, String> $converterstatus =
-      const EnumNameConverter<FlockStatus>(FlockStatus.values);
+  static JsonTypeConverter2<PriceUnit, String, String> $converterpriceUnit =
+      const EnumNameConverter<PriceUnit>(PriceUnit.values);
+  static JsonTypeConverter2<BatchStatus, String, String> $converterstatus =
+      const EnumNameConverter<BatchStatus>(BatchStatus.values);
 }
 
-class Flock extends DataClass implements Insertable<Flock> {
+class Batch extends DataClass implements Insertable<Batch> {
   /// UUIDv7 made on the phone, so records can be created offline.
   final String id;
 
@@ -1151,14 +3599,23 @@ class Flock extends DataClass implements Insertable<Flock> {
   /// Who changed it and on which phone, for audit.
   final String? updatedBy;
   final String? deviceId;
+  final String enterpriseId;
   final String name;
-  final BirdType birdType;
-  final String? breed;
-  final String? hatchery;
   final DateTime startDate;
-  final int chicksPlaced;
-  final FlockStatus status;
-  const Flock({
+  final int chicksIn;
+  final String? breed;
+
+  /// Money is whole cents plus a currency code. Never a float.
+  final int? chickCostCents;
+  final String currency;
+  final PriceUnit priceUnit;
+  final int? targetPriceCents;
+
+  /// Deaths in one day that trigger an alert. 3 is a PLACEHOLDER until the vet sets it.
+  final int alertDeathsDay;
+  final BatchStatus status;
+  final DateTime? endedAt;
+  const Batch({
     required this.id,
     required this.farmId,
     this.serverVersion,
@@ -1168,13 +3625,18 @@ class Flock extends DataClass implements Insertable<Flock> {
     this.deletedAt,
     this.updatedBy,
     this.deviceId,
+    required this.enterpriseId,
     required this.name,
-    required this.birdType,
-    this.breed,
-    this.hatchery,
     required this.startDate,
-    required this.chicksPlaced,
+    required this.chicksIn,
+    this.breed,
+    this.chickCostCents,
+    required this.currency,
+    required this.priceUnit,
+    this.targetPriceCents,
+    required this.alertDeathsDay,
     required this.status,
+    this.endedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1198,30 +3660,39 @@ class Flock extends DataClass implements Insertable<Flock> {
     if (!nullToAbsent || deviceId != null) {
       map['device_id'] = Variable<String>(deviceId);
     }
+    map['enterprise_id'] = Variable<String>(enterpriseId);
     map['name'] = Variable<String>(name);
-    {
-      map['bird_type'] = Variable<String>(
-        $FlocksTable.$converterbirdType.toSql(birdType),
-      );
-    }
+    map['start_date'] = Variable<DateTime>(startDate);
+    map['chicks_in'] = Variable<int>(chicksIn);
     if (!nullToAbsent || breed != null) {
       map['breed'] = Variable<String>(breed);
     }
-    if (!nullToAbsent || hatchery != null) {
-      map['hatchery'] = Variable<String>(hatchery);
+    if (!nullToAbsent || chickCostCents != null) {
+      map['chick_cost_cents'] = Variable<int>(chickCostCents);
     }
-    map['start_date'] = Variable<DateTime>(startDate);
-    map['chicks_placed'] = Variable<int>(chicksPlaced);
+    map['currency'] = Variable<String>(currency);
+    {
+      map['price_unit'] = Variable<String>(
+        $BatchesTable.$converterpriceUnit.toSql(priceUnit),
+      );
+    }
+    if (!nullToAbsent || targetPriceCents != null) {
+      map['target_price_cents'] = Variable<int>(targetPriceCents);
+    }
+    map['alert_deaths_day'] = Variable<int>(alertDeathsDay);
     {
       map['status'] = Variable<String>(
-        $FlocksTable.$converterstatus.toSql(status),
+        $BatchesTable.$converterstatus.toSql(status),
       );
+    }
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<DateTime>(endedAt);
     }
     return map;
   }
 
-  FlocksCompanion toCompanion(bool nullToAbsent) {
-    return FlocksCompanion(
+  BatchesCompanion toCompanion(bool nullToAbsent) {
+    return BatchesCompanion(
       id: Value(id),
       farmId: Value(farmId),
       serverVersion: serverVersion == null && nullToAbsent
@@ -1241,26 +3712,35 @@ class Flock extends DataClass implements Insertable<Flock> {
       deviceId: deviceId == null && nullToAbsent
           ? const Value.absent()
           : Value(deviceId),
+      enterpriseId: Value(enterpriseId),
       name: Value(name),
-      birdType: Value(birdType),
+      startDate: Value(startDate),
+      chicksIn: Value(chicksIn),
       breed: breed == null && nullToAbsent
           ? const Value.absent()
           : Value(breed),
-      hatchery: hatchery == null && nullToAbsent
+      chickCostCents: chickCostCents == null && nullToAbsent
           ? const Value.absent()
-          : Value(hatchery),
-      startDate: Value(startDate),
-      chicksPlaced: Value(chicksPlaced),
+          : Value(chickCostCents),
+      currency: Value(currency),
+      priceUnit: Value(priceUnit),
+      targetPriceCents: targetPriceCents == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetPriceCents),
+      alertDeathsDay: Value(alertDeathsDay),
       status: Value(status),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
     );
   }
 
-  factory Flock.fromJson(
+  factory Batch.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Flock(
+    return Batch(
       id: serializer.fromJson<String>(json['id']),
       farmId: serializer.fromJson<String>(json['farmId']),
       serverVersion: serializer.fromJson<int?>(json['serverVersion']),
@@ -1270,17 +3750,22 @@ class Flock extends DataClass implements Insertable<Flock> {
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       updatedBy: serializer.fromJson<String?>(json['updatedBy']),
       deviceId: serializer.fromJson<String?>(json['deviceId']),
+      enterpriseId: serializer.fromJson<String>(json['enterpriseId']),
       name: serializer.fromJson<String>(json['name']),
-      birdType: $FlocksTable.$converterbirdType.fromJson(
-        serializer.fromJson<String>(json['birdType']),
-      ),
-      breed: serializer.fromJson<String?>(json['breed']),
-      hatchery: serializer.fromJson<String?>(json['hatchery']),
       startDate: serializer.fromJson<DateTime>(json['startDate']),
-      chicksPlaced: serializer.fromJson<int>(json['chicksPlaced']),
-      status: $FlocksTable.$converterstatus.fromJson(
+      chicksIn: serializer.fromJson<int>(json['chicksIn']),
+      breed: serializer.fromJson<String?>(json['breed']),
+      chickCostCents: serializer.fromJson<int?>(json['chickCostCents']),
+      currency: serializer.fromJson<String>(json['currency']),
+      priceUnit: $BatchesTable.$converterpriceUnit.fromJson(
+        serializer.fromJson<String>(json['priceUnit']),
+      ),
+      targetPriceCents: serializer.fromJson<int?>(json['targetPriceCents']),
+      alertDeathsDay: serializer.fromJson<int>(json['alertDeathsDay']),
+      status: $BatchesTable.$converterstatus.fromJson(
         serializer.fromJson<String>(json['status']),
       ),
+      endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
     );
   }
   @override
@@ -1296,21 +3781,26 @@ class Flock extends DataClass implements Insertable<Flock> {
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'updatedBy': serializer.toJson<String?>(updatedBy),
       'deviceId': serializer.toJson<String?>(deviceId),
+      'enterpriseId': serializer.toJson<String>(enterpriseId),
       'name': serializer.toJson<String>(name),
-      'birdType': serializer.toJson<String>(
-        $FlocksTable.$converterbirdType.toJson(birdType),
-      ),
-      'breed': serializer.toJson<String?>(breed),
-      'hatchery': serializer.toJson<String?>(hatchery),
       'startDate': serializer.toJson<DateTime>(startDate),
-      'chicksPlaced': serializer.toJson<int>(chicksPlaced),
-      'status': serializer.toJson<String>(
-        $FlocksTable.$converterstatus.toJson(status),
+      'chicksIn': serializer.toJson<int>(chicksIn),
+      'breed': serializer.toJson<String?>(breed),
+      'chickCostCents': serializer.toJson<int?>(chickCostCents),
+      'currency': serializer.toJson<String>(currency),
+      'priceUnit': serializer.toJson<String>(
+        $BatchesTable.$converterpriceUnit.toJson(priceUnit),
       ),
+      'targetPriceCents': serializer.toJson<int?>(targetPriceCents),
+      'alertDeathsDay': serializer.toJson<int>(alertDeathsDay),
+      'status': serializer.toJson<String>(
+        $BatchesTable.$converterstatus.toJson(status),
+      ),
+      'endedAt': serializer.toJson<DateTime?>(endedAt),
     };
   }
 
-  Flock copyWith({
+  Batch copyWith({
     String? id,
     String? farmId,
     Value<int?> serverVersion = const Value.absent(),
@@ -1320,14 +3810,19 @@ class Flock extends DataClass implements Insertable<Flock> {
     Value<DateTime?> deletedAt = const Value.absent(),
     Value<String?> updatedBy = const Value.absent(),
     Value<String?> deviceId = const Value.absent(),
+    String? enterpriseId,
     String? name,
-    BirdType? birdType,
-    Value<String?> breed = const Value.absent(),
-    Value<String?> hatchery = const Value.absent(),
     DateTime? startDate,
-    int? chicksPlaced,
-    FlockStatus? status,
-  }) => Flock(
+    int? chicksIn,
+    Value<String?> breed = const Value.absent(),
+    Value<int?> chickCostCents = const Value.absent(),
+    String? currency,
+    PriceUnit? priceUnit,
+    Value<int?> targetPriceCents = const Value.absent(),
+    int? alertDeathsDay,
+    BatchStatus? status,
+    Value<DateTime?> endedAt = const Value.absent(),
+  }) => Batch(
     id: id ?? this.id,
     farmId: farmId ?? this.farmId,
     serverVersion: serverVersion.present
@@ -1339,16 +3834,25 @@ class Flock extends DataClass implements Insertable<Flock> {
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
     deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    enterpriseId: enterpriseId ?? this.enterpriseId,
     name: name ?? this.name,
-    birdType: birdType ?? this.birdType,
-    breed: breed.present ? breed.value : this.breed,
-    hatchery: hatchery.present ? hatchery.value : this.hatchery,
     startDate: startDate ?? this.startDate,
-    chicksPlaced: chicksPlaced ?? this.chicksPlaced,
+    chicksIn: chicksIn ?? this.chicksIn,
+    breed: breed.present ? breed.value : this.breed,
+    chickCostCents: chickCostCents.present
+        ? chickCostCents.value
+        : this.chickCostCents,
+    currency: currency ?? this.currency,
+    priceUnit: priceUnit ?? this.priceUnit,
+    targetPriceCents: targetPriceCents.present
+        ? targetPriceCents.value
+        : this.targetPriceCents,
+    alertDeathsDay: alertDeathsDay ?? this.alertDeathsDay,
     status: status ?? this.status,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
   );
-  Flock copyWithCompanion(FlocksCompanion data) {
-    return Flock(
+  Batch copyWithCompanion(BatchesCompanion data) {
+    return Batch(
       id: data.id.present ? data.id.value : this.id,
       farmId: data.farmId.present ? data.farmId.value : this.farmId,
       serverVersion: data.serverVersion.present
@@ -1362,21 +3866,32 @@ class Flock extends DataClass implements Insertable<Flock> {
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      enterpriseId: data.enterpriseId.present
+          ? data.enterpriseId.value
+          : this.enterpriseId,
       name: data.name.present ? data.name.value : this.name,
-      birdType: data.birdType.present ? data.birdType.value : this.birdType,
-      breed: data.breed.present ? data.breed.value : this.breed,
-      hatchery: data.hatchery.present ? data.hatchery.value : this.hatchery,
       startDate: data.startDate.present ? data.startDate.value : this.startDate,
-      chicksPlaced: data.chicksPlaced.present
-          ? data.chicksPlaced.value
-          : this.chicksPlaced,
+      chicksIn: data.chicksIn.present ? data.chicksIn.value : this.chicksIn,
+      breed: data.breed.present ? data.breed.value : this.breed,
+      chickCostCents: data.chickCostCents.present
+          ? data.chickCostCents.value
+          : this.chickCostCents,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      priceUnit: data.priceUnit.present ? data.priceUnit.value : this.priceUnit,
+      targetPriceCents: data.targetPriceCents.present
+          ? data.targetPriceCents.value
+          : this.targetPriceCents,
+      alertDeathsDay: data.alertDeathsDay.present
+          ? data.alertDeathsDay.value
+          : this.alertDeathsDay,
       status: data.status.present ? data.status.value : this.status,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('Flock(')
+    return (StringBuffer('Batch(')
           ..write('id: $id, ')
           ..write('farmId: $farmId, ')
           ..write('serverVersion: $serverVersion, ')
@@ -1386,19 +3901,24 @@ class Flock extends DataClass implements Insertable<Flock> {
           ..write('deletedAt: $deletedAt, ')
           ..write('updatedBy: $updatedBy, ')
           ..write('deviceId: $deviceId, ')
+          ..write('enterpriseId: $enterpriseId, ')
           ..write('name: $name, ')
-          ..write('birdType: $birdType, ')
-          ..write('breed: $breed, ')
-          ..write('hatchery: $hatchery, ')
           ..write('startDate: $startDate, ')
-          ..write('chicksPlaced: $chicksPlaced, ')
-          ..write('status: $status')
+          ..write('chicksIn: $chicksIn, ')
+          ..write('breed: $breed, ')
+          ..write('chickCostCents: $chickCostCents, ')
+          ..write('currency: $currency, ')
+          ..write('priceUnit: $priceUnit, ')
+          ..write('targetPriceCents: $targetPriceCents, ')
+          ..write('alertDeathsDay: $alertDeathsDay, ')
+          ..write('status: $status, ')
+          ..write('endedAt: $endedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     farmId,
     serverVersion,
@@ -1408,18 +3928,23 @@ class Flock extends DataClass implements Insertable<Flock> {
     deletedAt,
     updatedBy,
     deviceId,
+    enterpriseId,
     name,
-    birdType,
-    breed,
-    hatchery,
     startDate,
-    chicksPlaced,
+    chicksIn,
+    breed,
+    chickCostCents,
+    currency,
+    priceUnit,
+    targetPriceCents,
+    alertDeathsDay,
     status,
-  );
+    endedAt,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Flock &&
+      (other is Batch &&
           other.id == this.id &&
           other.farmId == this.farmId &&
           other.serverVersion == this.serverVersion &&
@@ -1429,16 +3954,21 @@ class Flock extends DataClass implements Insertable<Flock> {
           other.deletedAt == this.deletedAt &&
           other.updatedBy == this.updatedBy &&
           other.deviceId == this.deviceId &&
+          other.enterpriseId == this.enterpriseId &&
           other.name == this.name &&
-          other.birdType == this.birdType &&
-          other.breed == this.breed &&
-          other.hatchery == this.hatchery &&
           other.startDate == this.startDate &&
-          other.chicksPlaced == this.chicksPlaced &&
-          other.status == this.status);
+          other.chicksIn == this.chicksIn &&
+          other.breed == this.breed &&
+          other.chickCostCents == this.chickCostCents &&
+          other.currency == this.currency &&
+          other.priceUnit == this.priceUnit &&
+          other.targetPriceCents == this.targetPriceCents &&
+          other.alertDeathsDay == this.alertDeathsDay &&
+          other.status == this.status &&
+          other.endedAt == this.endedAt);
 }
 
-class FlocksCompanion extends UpdateCompanion<Flock> {
+class BatchesCompanion extends UpdateCompanion<Batch> {
   final Value<String> id;
   final Value<String> farmId;
   final Value<int?> serverVersion;
@@ -1448,15 +3978,20 @@ class FlocksCompanion extends UpdateCompanion<Flock> {
   final Value<DateTime?> deletedAt;
   final Value<String?> updatedBy;
   final Value<String?> deviceId;
+  final Value<String> enterpriseId;
   final Value<String> name;
-  final Value<BirdType> birdType;
-  final Value<String?> breed;
-  final Value<String?> hatchery;
   final Value<DateTime> startDate;
-  final Value<int> chicksPlaced;
-  final Value<FlockStatus> status;
+  final Value<int> chicksIn;
+  final Value<String?> breed;
+  final Value<int?> chickCostCents;
+  final Value<String> currency;
+  final Value<PriceUnit> priceUnit;
+  final Value<int?> targetPriceCents;
+  final Value<int> alertDeathsDay;
+  final Value<BatchStatus> status;
+  final Value<DateTime?> endedAt;
   final Value<int> rowid;
-  const FlocksCompanion({
+  const BatchesCompanion({
     this.id = const Value.absent(),
     this.farmId = const Value.absent(),
     this.serverVersion = const Value.absent(),
@@ -1466,16 +4001,21 @@ class FlocksCompanion extends UpdateCompanion<Flock> {
     this.deletedAt = const Value.absent(),
     this.updatedBy = const Value.absent(),
     this.deviceId = const Value.absent(),
+    this.enterpriseId = const Value.absent(),
     this.name = const Value.absent(),
-    this.birdType = const Value.absent(),
-    this.breed = const Value.absent(),
-    this.hatchery = const Value.absent(),
     this.startDate = const Value.absent(),
-    this.chicksPlaced = const Value.absent(),
+    this.chicksIn = const Value.absent(),
+    this.breed = const Value.absent(),
+    this.chickCostCents = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.priceUnit = const Value.absent(),
+    this.targetPriceCents = const Value.absent(),
+    this.alertDeathsDay = const Value.absent(),
     this.status = const Value.absent(),
+    this.endedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  FlocksCompanion.insert({
+  BatchesCompanion.insert({
     this.id = const Value.absent(),
     required String farmId,
     this.serverVersion = const Value.absent(),
@@ -1485,20 +4025,25 @@ class FlocksCompanion extends UpdateCompanion<Flock> {
     this.deletedAt = const Value.absent(),
     this.updatedBy = const Value.absent(),
     this.deviceId = const Value.absent(),
+    required String enterpriseId,
     required String name,
-    required BirdType birdType,
-    this.breed = const Value.absent(),
-    this.hatchery = const Value.absent(),
     required DateTime startDate,
-    required int chicksPlaced,
+    required int chicksIn,
+    this.breed = const Value.absent(),
+    this.chickCostCents = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.priceUnit = const Value.absent(),
+    this.targetPriceCents = const Value.absent(),
+    this.alertDeathsDay = const Value.absent(),
     this.status = const Value.absent(),
+    this.endedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : farmId = Value(farmId),
+       enterpriseId = Value(enterpriseId),
        name = Value(name),
-       birdType = Value(birdType),
        startDate = Value(startDate),
-       chicksPlaced = Value(chicksPlaced);
-  static Insertable<Flock> custom({
+       chicksIn = Value(chicksIn);
+  static Insertable<Batch> custom({
     Expression<String>? id,
     Expression<String>? farmId,
     Expression<int>? serverVersion,
@@ -1508,13 +4053,18 @@ class FlocksCompanion extends UpdateCompanion<Flock> {
     Expression<DateTime>? deletedAt,
     Expression<String>? updatedBy,
     Expression<String>? deviceId,
+    Expression<String>? enterpriseId,
     Expression<String>? name,
-    Expression<String>? birdType,
-    Expression<String>? breed,
-    Expression<String>? hatchery,
     Expression<DateTime>? startDate,
-    Expression<int>? chicksPlaced,
+    Expression<int>? chicksIn,
+    Expression<String>? breed,
+    Expression<int>? chickCostCents,
+    Expression<String>? currency,
+    Expression<String>? priceUnit,
+    Expression<int>? targetPriceCents,
+    Expression<int>? alertDeathsDay,
     Expression<String>? status,
+    Expression<DateTime>? endedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1527,18 +4077,23 @@ class FlocksCompanion extends UpdateCompanion<Flock> {
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (updatedBy != null) 'updated_by': updatedBy,
       if (deviceId != null) 'device_id': deviceId,
+      if (enterpriseId != null) 'enterprise_id': enterpriseId,
       if (name != null) 'name': name,
-      if (birdType != null) 'bird_type': birdType,
-      if (breed != null) 'breed': breed,
-      if (hatchery != null) 'hatchery': hatchery,
       if (startDate != null) 'start_date': startDate,
-      if (chicksPlaced != null) 'chicks_placed': chicksPlaced,
+      if (chicksIn != null) 'chicks_in': chicksIn,
+      if (breed != null) 'breed': breed,
+      if (chickCostCents != null) 'chick_cost_cents': chickCostCents,
+      if (currency != null) 'currency': currency,
+      if (priceUnit != null) 'price_unit': priceUnit,
+      if (targetPriceCents != null) 'target_price_cents': targetPriceCents,
+      if (alertDeathsDay != null) 'alert_deaths_day': alertDeathsDay,
       if (status != null) 'status': status,
+      if (endedAt != null) 'ended_at': endedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
-  FlocksCompanion copyWith({
+  BatchesCompanion copyWith({
     Value<String>? id,
     Value<String>? farmId,
     Value<int?>? serverVersion,
@@ -1548,16 +4103,21 @@ class FlocksCompanion extends UpdateCompanion<Flock> {
     Value<DateTime?>? deletedAt,
     Value<String?>? updatedBy,
     Value<String?>? deviceId,
+    Value<String>? enterpriseId,
     Value<String>? name,
-    Value<BirdType>? birdType,
-    Value<String?>? breed,
-    Value<String?>? hatchery,
     Value<DateTime>? startDate,
-    Value<int>? chicksPlaced,
-    Value<FlockStatus>? status,
+    Value<int>? chicksIn,
+    Value<String?>? breed,
+    Value<int?>? chickCostCents,
+    Value<String>? currency,
+    Value<PriceUnit>? priceUnit,
+    Value<int?>? targetPriceCents,
+    Value<int>? alertDeathsDay,
+    Value<BatchStatus>? status,
+    Value<DateTime?>? endedAt,
     Value<int>? rowid,
   }) {
-    return FlocksCompanion(
+    return BatchesCompanion(
       id: id ?? this.id,
       farmId: farmId ?? this.farmId,
       serverVersion: serverVersion ?? this.serverVersion,
@@ -1567,13 +4127,18 @@ class FlocksCompanion extends UpdateCompanion<Flock> {
       deletedAt: deletedAt ?? this.deletedAt,
       updatedBy: updatedBy ?? this.updatedBy,
       deviceId: deviceId ?? this.deviceId,
+      enterpriseId: enterpriseId ?? this.enterpriseId,
       name: name ?? this.name,
-      birdType: birdType ?? this.birdType,
-      breed: breed ?? this.breed,
-      hatchery: hatchery ?? this.hatchery,
       startDate: startDate ?? this.startDate,
-      chicksPlaced: chicksPlaced ?? this.chicksPlaced,
+      chicksIn: chicksIn ?? this.chicksIn,
+      breed: breed ?? this.breed,
+      chickCostCents: chickCostCents ?? this.chickCostCents,
+      currency: currency ?? this.currency,
+      priceUnit: priceUnit ?? this.priceUnit,
+      targetPriceCents: targetPriceCents ?? this.targetPriceCents,
+      alertDeathsDay: alertDeathsDay ?? this.alertDeathsDay,
       status: status ?? this.status,
+      endedAt: endedAt ?? this.endedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1607,31 +4172,46 @@ class FlocksCompanion extends UpdateCompanion<Flock> {
     }
     if (deviceId.present) {
       map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (enterpriseId.present) {
+      map['enterprise_id'] = Variable<String>(enterpriseId.value);
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
-    if (birdType.present) {
-      map['bird_type'] = Variable<String>(
-        $FlocksTable.$converterbirdType.toSql(birdType.value),
-      );
+    if (startDate.present) {
+      map['start_date'] = Variable<DateTime>(startDate.value);
+    }
+    if (chicksIn.present) {
+      map['chicks_in'] = Variable<int>(chicksIn.value);
     }
     if (breed.present) {
       map['breed'] = Variable<String>(breed.value);
     }
-    if (hatchery.present) {
-      map['hatchery'] = Variable<String>(hatchery.value);
+    if (chickCostCents.present) {
+      map['chick_cost_cents'] = Variable<int>(chickCostCents.value);
     }
-    if (startDate.present) {
-      map['start_date'] = Variable<DateTime>(startDate.value);
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
     }
-    if (chicksPlaced.present) {
-      map['chicks_placed'] = Variable<int>(chicksPlaced.value);
+    if (priceUnit.present) {
+      map['price_unit'] = Variable<String>(
+        $BatchesTable.$converterpriceUnit.toSql(priceUnit.value),
+      );
+    }
+    if (targetPriceCents.present) {
+      map['target_price_cents'] = Variable<int>(targetPriceCents.value);
+    }
+    if (alertDeathsDay.present) {
+      map['alert_deaths_day'] = Variable<int>(alertDeathsDay.value);
     }
     if (status.present) {
       map['status'] = Variable<String>(
-        $FlocksTable.$converterstatus.toSql(status.value),
+        $BatchesTable.$converterstatus.toSql(status.value),
       );
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<DateTime>(endedAt.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1641,7 +4221,7 @@ class FlocksCompanion extends UpdateCompanion<Flock> {
 
   @override
   String toString() {
-    return (StringBuffer('FlocksCompanion(')
+    return (StringBuffer('BatchesCompanion(')
           ..write('id: $id, ')
           ..write('farmId: $farmId, ')
           ..write('serverVersion: $serverVersion, ')
@@ -1651,4386 +4231,18 @@ class FlocksCompanion extends UpdateCompanion<Flock> {
           ..write('deletedAt: $deletedAt, ')
           ..write('updatedBy: $updatedBy, ')
           ..write('deviceId: $deviceId, ')
+          ..write('enterpriseId: $enterpriseId, ')
           ..write('name: $name, ')
-          ..write('birdType: $birdType, ')
-          ..write('breed: $breed, ')
-          ..write('hatchery: $hatchery, ')
           ..write('startDate: $startDate, ')
-          ..write('chicksPlaced: $chicksPlaced, ')
+          ..write('chicksIn: $chicksIn, ')
+          ..write('breed: $breed, ')
+          ..write('chickCostCents: $chickCostCents, ')
+          ..write('currency: $currency, ')
+          ..write('priceUnit: $priceUnit, ')
+          ..write('targetPriceCents: $targetPriceCents, ')
+          ..write('alertDeathsDay: $alertDeathsDay, ')
           ..write('status: $status, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $DailyEntriesTable extends DailyEntries
-    with TableInfo<$DailyEntriesTable, DailyEntry> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $DailyEntriesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    clientDefault: newId,
-  );
-  static const VerificationMeta _farmIdMeta = const VerificationMeta('farmId');
-  @override
-  late final GeneratedColumn<String> farmId = GeneratedColumn<String>(
-    'farm_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _serverVersionMeta = const VerificationMeta(
-    'serverVersion',
-  );
-  @override
-  late final GeneratedColumn<int> serverVersion = GeneratedColumn<int>(
-    'server_version',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _baseVersionMeta = const VerificationMeta(
-    'baseVersion',
-  );
-  @override
-  late final GeneratedColumn<int> baseVersion = GeneratedColumn<int>(
-    'base_version',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    clientDefault: DateTime.now,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    clientDefault: DateTime.now,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
-  @override
-  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
-    'updated_by',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
-    'deviceId',
-  );
-  @override
-  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
-    'device_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _flockIdMeta = const VerificationMeta(
-    'flockId',
-  );
-  @override
-  late final GeneratedColumn<String> flockId = GeneratedColumn<String>(
-    'flock_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES flocks (id)',
-    ),
-  );
-  static const VerificationMeta _entryDateMeta = const VerificationMeta(
-    'entryDate',
-  );
-  @override
-  late final GeneratedColumn<DateTime> entryDate = GeneratedColumn<DateTime>(
-    'entry_date',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<EntryKind, String> kind =
-      GeneratedColumn<String>(
-        'kind',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<EntryKind>($DailyEntriesTable.$converterkind);
-  static const VerificationMeta _quantityMeta = const VerificationMeta(
-    'quantity',
-  );
-  @override
-  late final GeneratedColumn<double> quantity = GeneratedColumn<double>(
-    'quantity',
-    aliasedName,
-    false,
-    check: () => ComparableExpr(quantity).isBiggerOrEqualValue(0),
-    type: DriftSqlType.double,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _noteMeta = const VerificationMeta('note');
-  @override
-  late final GeneratedColumn<String> note = GeneratedColumn<String>(
-    'note',
-    aliasedName,
-    true,
-    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 280),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    farmId,
-    serverVersion,
-    baseVersion,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    updatedBy,
-    deviceId,
-    flockId,
-    entryDate,
-    kind,
-    quantity,
-    note,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'daily_entries';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<DailyEntry> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('farm_id')) {
-      context.handle(
-        _farmIdMeta,
-        farmId.isAcceptableOrUnknown(data['farm_id']!, _farmIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_farmIdMeta);
-    }
-    if (data.containsKey('server_version')) {
-      context.handle(
-        _serverVersionMeta,
-        serverVersion.isAcceptableOrUnknown(
-          data['server_version']!,
-          _serverVersionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('base_version')) {
-      context.handle(
-        _baseVersionMeta,
-        baseVersion.isAcceptableOrUnknown(
-          data['base_version']!,
-          _baseVersionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
-    }
-    if (data.containsKey('device_id')) {
-      context.handle(
-        _deviceIdMeta,
-        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
-      );
-    }
-    if (data.containsKey('flock_id')) {
-      context.handle(
-        _flockIdMeta,
-        flockId.isAcceptableOrUnknown(data['flock_id']!, _flockIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_flockIdMeta);
-    }
-    if (data.containsKey('entry_date')) {
-      context.handle(
-        _entryDateMeta,
-        entryDate.isAcceptableOrUnknown(data['entry_date']!, _entryDateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_entryDateMeta);
-    }
-    if (data.containsKey('quantity')) {
-      context.handle(
-        _quantityMeta,
-        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_quantityMeta);
-    }
-    if (data.containsKey('note')) {
-      context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  DailyEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return DailyEntry(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      farmId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}farm_id'],
-      )!,
-      serverVersion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}server_version'],
-      ),
-      baseVersion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}base_version'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      ),
-      deviceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}device_id'],
-      ),
-      flockId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}flock_id'],
-      )!,
-      entryDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}entry_date'],
-      )!,
-      kind: $DailyEntriesTable.$converterkind.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}kind'],
-        )!,
-      ),
-      quantity: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}quantity'],
-      )!,
-      note: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-    );
-  }
-
-  @override
-  $DailyEntriesTable createAlias(String alias) {
-    return $DailyEntriesTable(attachedDatabase, alias);
-  }
-
-  static JsonTypeConverter2<EntryKind, String, String> $converterkind =
-      const EnumNameConverter<EntryKind>(EntryKind.values);
-}
-
-class DailyEntry extends DataClass implements Insertable<DailyEntry> {
-  /// UUIDv7 made on the phone, so records can be created offline.
-  final String id;
-
-  /// The farm this row belongs to. Drives access control on the server.
-  final String farmId;
-
-  /// Stamped by the server on each write. Null until the row first syncs.
-  final int? serverVersion;
-
-  /// The serverVersion the phone last saw when it edited this row.
-  final int? baseVersion;
-
-  /// Phone clock times, for display only. Never used to order changes.
-  final DateTime createdAt;
-  final DateTime updatedAt;
-
-  /// Soft delete (tombstone), so deletes sync too.
-  final DateTime? deletedAt;
-
-  /// Who changed it and on which phone, for audit.
-  final String? updatedBy;
-  final String? deviceId;
-  final String flockId;
-  final DateTime entryDate;
-  final EntryKind kind;
-
-  /// Feed in kg, water in litres, deaths and eggs as counts, weight in grams.
-  final double quantity;
-  final String? note;
-  const DailyEntry({
-    required this.id,
-    required this.farmId,
-    this.serverVersion,
-    this.baseVersion,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
-    this.updatedBy,
-    this.deviceId,
-    required this.flockId,
-    required this.entryDate,
-    required this.kind,
-    required this.quantity,
-    this.note,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['farm_id'] = Variable<String>(farmId);
-    if (!nullToAbsent || serverVersion != null) {
-      map['server_version'] = Variable<int>(serverVersion);
-    }
-    if (!nullToAbsent || baseVersion != null) {
-      map['base_version'] = Variable<int>(baseVersion);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    if (!nullToAbsent || updatedBy != null) {
-      map['updated_by'] = Variable<String>(updatedBy);
-    }
-    if (!nullToAbsent || deviceId != null) {
-      map['device_id'] = Variable<String>(deviceId);
-    }
-    map['flock_id'] = Variable<String>(flockId);
-    map['entry_date'] = Variable<DateTime>(entryDate);
-    {
-      map['kind'] = Variable<String>(
-        $DailyEntriesTable.$converterkind.toSql(kind),
-      );
-    }
-    map['quantity'] = Variable<double>(quantity);
-    if (!nullToAbsent || note != null) {
-      map['note'] = Variable<String>(note);
-    }
-    return map;
-  }
-
-  DailyEntriesCompanion toCompanion(bool nullToAbsent) {
-    return DailyEntriesCompanion(
-      id: Value(id),
-      farmId: Value(farmId),
-      serverVersion: serverVersion == null && nullToAbsent
-          ? const Value.absent()
-          : Value(serverVersion),
-      baseVersion: baseVersion == null && nullToAbsent
-          ? const Value.absent()
-          : Value(baseVersion),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      updatedBy: updatedBy == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedBy),
-      deviceId: deviceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deviceId),
-      flockId: Value(flockId),
-      entryDate: Value(entryDate),
-      kind: Value(kind),
-      quantity: Value(quantity),
-      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
-    );
-  }
-
-  factory DailyEntry.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return DailyEntry(
-      id: serializer.fromJson<String>(json['id']),
-      farmId: serializer.fromJson<String>(json['farmId']),
-      serverVersion: serializer.fromJson<int?>(json['serverVersion']),
-      baseVersion: serializer.fromJson<int?>(json['baseVersion']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      updatedBy: serializer.fromJson<String?>(json['updatedBy']),
-      deviceId: serializer.fromJson<String?>(json['deviceId']),
-      flockId: serializer.fromJson<String>(json['flockId']),
-      entryDate: serializer.fromJson<DateTime>(json['entryDate']),
-      kind: $DailyEntriesTable.$converterkind.fromJson(
-        serializer.fromJson<String>(json['kind']),
-      ),
-      quantity: serializer.fromJson<double>(json['quantity']),
-      note: serializer.fromJson<String?>(json['note']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'farmId': serializer.toJson<String>(farmId),
-      'serverVersion': serializer.toJson<int?>(serverVersion),
-      'baseVersion': serializer.toJson<int?>(baseVersion),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'updatedBy': serializer.toJson<String?>(updatedBy),
-      'deviceId': serializer.toJson<String?>(deviceId),
-      'flockId': serializer.toJson<String>(flockId),
-      'entryDate': serializer.toJson<DateTime>(entryDate),
-      'kind': serializer.toJson<String>(
-        $DailyEntriesTable.$converterkind.toJson(kind),
-      ),
-      'quantity': serializer.toJson<double>(quantity),
-      'note': serializer.toJson<String?>(note),
-    };
-  }
-
-  DailyEntry copyWith({
-    String? id,
-    String? farmId,
-    Value<int?> serverVersion = const Value.absent(),
-    Value<int?> baseVersion = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    Value<String?> updatedBy = const Value.absent(),
-    Value<String?> deviceId = const Value.absent(),
-    String? flockId,
-    DateTime? entryDate,
-    EntryKind? kind,
-    double? quantity,
-    Value<String?> note = const Value.absent(),
-  }) => DailyEntry(
-    id: id ?? this.id,
-    farmId: farmId ?? this.farmId,
-    serverVersion: serverVersion.present
-        ? serverVersion.value
-        : this.serverVersion,
-    baseVersion: baseVersion.present ? baseVersion.value : this.baseVersion,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
-    deviceId: deviceId.present ? deviceId.value : this.deviceId,
-    flockId: flockId ?? this.flockId,
-    entryDate: entryDate ?? this.entryDate,
-    kind: kind ?? this.kind,
-    quantity: quantity ?? this.quantity,
-    note: note.present ? note.value : this.note,
-  );
-  DailyEntry copyWithCompanion(DailyEntriesCompanion data) {
-    return DailyEntry(
-      id: data.id.present ? data.id.value : this.id,
-      farmId: data.farmId.present ? data.farmId.value : this.farmId,
-      serverVersion: data.serverVersion.present
-          ? data.serverVersion.value
-          : this.serverVersion,
-      baseVersion: data.baseVersion.present
-          ? data.baseVersion.value
-          : this.baseVersion,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
-      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      flockId: data.flockId.present ? data.flockId.value : this.flockId,
-      entryDate: data.entryDate.present ? data.entryDate.value : this.entryDate,
-      kind: data.kind.present ? data.kind.value : this.kind,
-      quantity: data.quantity.present ? data.quantity.value : this.quantity,
-      note: data.note.present ? data.note.value : this.note,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('DailyEntry(')
-          ..write('id: $id, ')
-          ..write('farmId: $farmId, ')
-          ..write('serverVersion: $serverVersion, ')
-          ..write('baseVersion: $baseVersion, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('updatedBy: $updatedBy, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('flockId: $flockId, ')
-          ..write('entryDate: $entryDate, ')
-          ..write('kind: $kind, ')
-          ..write('quantity: $quantity, ')
-          ..write('note: $note')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    farmId,
-    serverVersion,
-    baseVersion,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    updatedBy,
-    deviceId,
-    flockId,
-    entryDate,
-    kind,
-    quantity,
-    note,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is DailyEntry &&
-          other.id == this.id &&
-          other.farmId == this.farmId &&
-          other.serverVersion == this.serverVersion &&
-          other.baseVersion == this.baseVersion &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.updatedBy == this.updatedBy &&
-          other.deviceId == this.deviceId &&
-          other.flockId == this.flockId &&
-          other.entryDate == this.entryDate &&
-          other.kind == this.kind &&
-          other.quantity == this.quantity &&
-          other.note == this.note);
-}
-
-class DailyEntriesCompanion extends UpdateCompanion<DailyEntry> {
-  final Value<String> id;
-  final Value<String> farmId;
-  final Value<int?> serverVersion;
-  final Value<int?> baseVersion;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<String?> updatedBy;
-  final Value<String?> deviceId;
-  final Value<String> flockId;
-  final Value<DateTime> entryDate;
-  final Value<EntryKind> kind;
-  final Value<double> quantity;
-  final Value<String?> note;
-  final Value<int> rowid;
-  const DailyEntriesCompanion({
-    this.id = const Value.absent(),
-    this.farmId = const Value.absent(),
-    this.serverVersion = const Value.absent(),
-    this.baseVersion = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.updatedBy = const Value.absent(),
-    this.deviceId = const Value.absent(),
-    this.flockId = const Value.absent(),
-    this.entryDate = const Value.absent(),
-    this.kind = const Value.absent(),
-    this.quantity = const Value.absent(),
-    this.note = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  DailyEntriesCompanion.insert({
-    this.id = const Value.absent(),
-    required String farmId,
-    this.serverVersion = const Value.absent(),
-    this.baseVersion = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.updatedBy = const Value.absent(),
-    this.deviceId = const Value.absent(),
-    required String flockId,
-    required DateTime entryDate,
-    required EntryKind kind,
-    required double quantity,
-    this.note = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : farmId = Value(farmId),
-       flockId = Value(flockId),
-       entryDate = Value(entryDate),
-       kind = Value(kind),
-       quantity = Value(quantity);
-  static Insertable<DailyEntry> custom({
-    Expression<String>? id,
-    Expression<String>? farmId,
-    Expression<int>? serverVersion,
-    Expression<int>? baseVersion,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<String>? updatedBy,
-    Expression<String>? deviceId,
-    Expression<String>? flockId,
-    Expression<DateTime>? entryDate,
-    Expression<String>? kind,
-    Expression<double>? quantity,
-    Expression<String>? note,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (farmId != null) 'farm_id': farmId,
-      if (serverVersion != null) 'server_version': serverVersion,
-      if (baseVersion != null) 'base_version': baseVersion,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (updatedBy != null) 'updated_by': updatedBy,
-      if (deviceId != null) 'device_id': deviceId,
-      if (flockId != null) 'flock_id': flockId,
-      if (entryDate != null) 'entry_date': entryDate,
-      if (kind != null) 'kind': kind,
-      if (quantity != null) 'quantity': quantity,
-      if (note != null) 'note': note,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  DailyEntriesCompanion copyWith({
-    Value<String>? id,
-    Value<String>? farmId,
-    Value<int?>? serverVersion,
-    Value<int?>? baseVersion,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
-    Value<String?>? updatedBy,
-    Value<String?>? deviceId,
-    Value<String>? flockId,
-    Value<DateTime>? entryDate,
-    Value<EntryKind>? kind,
-    Value<double>? quantity,
-    Value<String?>? note,
-    Value<int>? rowid,
-  }) {
-    return DailyEntriesCompanion(
-      id: id ?? this.id,
-      farmId: farmId ?? this.farmId,
-      serverVersion: serverVersion ?? this.serverVersion,
-      baseVersion: baseVersion ?? this.baseVersion,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      updatedBy: updatedBy ?? this.updatedBy,
-      deviceId: deviceId ?? this.deviceId,
-      flockId: flockId ?? this.flockId,
-      entryDate: entryDate ?? this.entryDate,
-      kind: kind ?? this.kind,
-      quantity: quantity ?? this.quantity,
-      note: note ?? this.note,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (farmId.present) {
-      map['farm_id'] = Variable<String>(farmId.value);
-    }
-    if (serverVersion.present) {
-      map['server_version'] = Variable<int>(serverVersion.value);
-    }
-    if (baseVersion.present) {
-      map['base_version'] = Variable<int>(baseVersion.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (updatedBy.present) {
-      map['updated_by'] = Variable<String>(updatedBy.value);
-    }
-    if (deviceId.present) {
-      map['device_id'] = Variable<String>(deviceId.value);
-    }
-    if (flockId.present) {
-      map['flock_id'] = Variable<String>(flockId.value);
-    }
-    if (entryDate.present) {
-      map['entry_date'] = Variable<DateTime>(entryDate.value);
-    }
-    if (kind.present) {
-      map['kind'] = Variable<String>(
-        $DailyEntriesTable.$converterkind.toSql(kind.value),
-      );
-    }
-    if (quantity.present) {
-      map['quantity'] = Variable<double>(quantity.value);
-    }
-    if (note.present) {
-      map['note'] = Variable<String>(note.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('DailyEntriesCompanion(')
-          ..write('id: $id, ')
-          ..write('farmId: $farmId, ')
-          ..write('serverVersion: $serverVersion, ')
-          ..write('baseVersion: $baseVersion, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('updatedBy: $updatedBy, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('flockId: $flockId, ')
-          ..write('entryDate: $entryDate, ')
-          ..write('kind: $kind, ')
-          ..write('quantity: $quantity, ')
-          ..write('note: $note, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $RemindersTable extends Reminders
-    with TableInfo<$RemindersTable, Reminder> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $RemindersTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    clientDefault: newId,
-  );
-  static const VerificationMeta _farmIdMeta = const VerificationMeta('farmId');
-  @override
-  late final GeneratedColumn<String> farmId = GeneratedColumn<String>(
-    'farm_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _serverVersionMeta = const VerificationMeta(
-    'serverVersion',
-  );
-  @override
-  late final GeneratedColumn<int> serverVersion = GeneratedColumn<int>(
-    'server_version',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _baseVersionMeta = const VerificationMeta(
-    'baseVersion',
-  );
-  @override
-  late final GeneratedColumn<int> baseVersion = GeneratedColumn<int>(
-    'base_version',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    clientDefault: DateTime.now,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    clientDefault: DateTime.now,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
-  @override
-  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
-    'updated_by',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
-    'deviceId',
-  );
-  @override
-  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
-    'device_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _flockIdMeta = const VerificationMeta(
-    'flockId',
-  );
-  @override
-  late final GeneratedColumn<String> flockId = GeneratedColumn<String>(
-    'flock_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES flocks (id)',
-    ),
-  );
-  static const VerificationMeta _titleMeta = const VerificationMeta('title');
-  @override
-  late final GeneratedColumn<String> title = GeneratedColumn<String>(
-    'title',
-    aliasedName,
-    false,
-    additionalChecks: GeneratedColumn.checkTextLength(
-      minTextLength: 1,
-      maxTextLength: 120,
-    ),
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _templateKeyMeta = const VerificationMeta(
-    'templateKey',
-  );
-  @override
-  late final GeneratedColumn<String> templateKey = GeneratedColumn<String>(
-    'template_key',
-    aliasedName,
-    true,
-    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 60),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _dueDateMeta = const VerificationMeta(
-    'dueDate',
-  );
-  @override
-  late final GeneratedColumn<DateTime> dueDate = GeneratedColumn<DateTime>(
-    'due_date',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<ReminderStatus, String> status =
-      GeneratedColumn<String>(
-        'status',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: Constant(ReminderStatus.pending.name),
-      ).withConverter<ReminderStatus>($RemindersTable.$converterstatus);
-  static const VerificationMeta _doneAtMeta = const VerificationMeta('doneAt');
-  @override
-  late final GeneratedColumn<DateTime> doneAt = GeneratedColumn<DateTime>(
-    'done_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    farmId,
-    serverVersion,
-    baseVersion,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    updatedBy,
-    deviceId,
-    flockId,
-    title,
-    templateKey,
-    dueDate,
-    status,
-    doneAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'reminders';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<Reminder> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('farm_id')) {
-      context.handle(
-        _farmIdMeta,
-        farmId.isAcceptableOrUnknown(data['farm_id']!, _farmIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_farmIdMeta);
-    }
-    if (data.containsKey('server_version')) {
-      context.handle(
-        _serverVersionMeta,
-        serverVersion.isAcceptableOrUnknown(
-          data['server_version']!,
-          _serverVersionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('base_version')) {
-      context.handle(
-        _baseVersionMeta,
-        baseVersion.isAcceptableOrUnknown(
-          data['base_version']!,
-          _baseVersionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
-    }
-    if (data.containsKey('device_id')) {
-      context.handle(
-        _deviceIdMeta,
-        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
-      );
-    }
-    if (data.containsKey('flock_id')) {
-      context.handle(
-        _flockIdMeta,
-        flockId.isAcceptableOrUnknown(data['flock_id']!, _flockIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_flockIdMeta);
-    }
-    if (data.containsKey('title')) {
-      context.handle(
-        _titleMeta,
-        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_titleMeta);
-    }
-    if (data.containsKey('template_key')) {
-      context.handle(
-        _templateKeyMeta,
-        templateKey.isAcceptableOrUnknown(
-          data['template_key']!,
-          _templateKeyMeta,
-        ),
-      );
-    }
-    if (data.containsKey('due_date')) {
-      context.handle(
-        _dueDateMeta,
-        dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_dueDateMeta);
-    }
-    if (data.containsKey('done_at')) {
-      context.handle(
-        _doneAtMeta,
-        doneAt.isAcceptableOrUnknown(data['done_at']!, _doneAtMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  Reminder map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Reminder(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      farmId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}farm_id'],
-      )!,
-      serverVersion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}server_version'],
-      ),
-      baseVersion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}base_version'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      ),
-      deviceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}device_id'],
-      ),
-      flockId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}flock_id'],
-      )!,
-      title: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}title'],
-      )!,
-      templateKey: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}template_key'],
-      ),
-      dueDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}due_date'],
-      )!,
-      status: $RemindersTable.$converterstatus.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}status'],
-        )!,
-      ),
-      doneAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}done_at'],
-      ),
-    );
-  }
-
-  @override
-  $RemindersTable createAlias(String alias) {
-    return $RemindersTable(attachedDatabase, alias);
-  }
-
-  static JsonTypeConverter2<ReminderStatus, String, String> $converterstatus =
-      const EnumNameConverter<ReminderStatus>(ReminderStatus.values);
-}
-
-class Reminder extends DataClass implements Insertable<Reminder> {
-  /// UUIDv7 made on the phone, so records can be created offline.
-  final String id;
-
-  /// The farm this row belongs to. Drives access control on the server.
-  final String farmId;
-
-  /// Stamped by the server on each write. Null until the row first syncs.
-  final int? serverVersion;
-
-  /// The serverVersion the phone last saw when it edited this row.
-  final int? baseVersion;
-
-  /// Phone clock times, for display only. Never used to order changes.
-  final DateTime createdAt;
-  final DateTime updatedAt;
-
-  /// Soft delete (tombstone), so deletes sync too.
-  final DateTime? deletedAt;
-
-  /// Who changed it and on which phone, for audit.
-  final String? updatedBy;
-  final String? deviceId;
-  final String flockId;
-  final String title;
-
-  /// Which template step made this reminder, for example "newcastle_1".
-  final String? templateKey;
-  final DateTime dueDate;
-  final ReminderStatus status;
-  final DateTime? doneAt;
-  const Reminder({
-    required this.id,
-    required this.farmId,
-    this.serverVersion,
-    this.baseVersion,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
-    this.updatedBy,
-    this.deviceId,
-    required this.flockId,
-    required this.title,
-    this.templateKey,
-    required this.dueDate,
-    required this.status,
-    this.doneAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['farm_id'] = Variable<String>(farmId);
-    if (!nullToAbsent || serverVersion != null) {
-      map['server_version'] = Variable<int>(serverVersion);
-    }
-    if (!nullToAbsent || baseVersion != null) {
-      map['base_version'] = Variable<int>(baseVersion);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    if (!nullToAbsent || updatedBy != null) {
-      map['updated_by'] = Variable<String>(updatedBy);
-    }
-    if (!nullToAbsent || deviceId != null) {
-      map['device_id'] = Variable<String>(deviceId);
-    }
-    map['flock_id'] = Variable<String>(flockId);
-    map['title'] = Variable<String>(title);
-    if (!nullToAbsent || templateKey != null) {
-      map['template_key'] = Variable<String>(templateKey);
-    }
-    map['due_date'] = Variable<DateTime>(dueDate);
-    {
-      map['status'] = Variable<String>(
-        $RemindersTable.$converterstatus.toSql(status),
-      );
-    }
-    if (!nullToAbsent || doneAt != null) {
-      map['done_at'] = Variable<DateTime>(doneAt);
-    }
-    return map;
-  }
-
-  RemindersCompanion toCompanion(bool nullToAbsent) {
-    return RemindersCompanion(
-      id: Value(id),
-      farmId: Value(farmId),
-      serverVersion: serverVersion == null && nullToAbsent
-          ? const Value.absent()
-          : Value(serverVersion),
-      baseVersion: baseVersion == null && nullToAbsent
-          ? const Value.absent()
-          : Value(baseVersion),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      updatedBy: updatedBy == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedBy),
-      deviceId: deviceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deviceId),
-      flockId: Value(flockId),
-      title: Value(title),
-      templateKey: templateKey == null && nullToAbsent
-          ? const Value.absent()
-          : Value(templateKey),
-      dueDate: Value(dueDate),
-      status: Value(status),
-      doneAt: doneAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(doneAt),
-    );
-  }
-
-  factory Reminder.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Reminder(
-      id: serializer.fromJson<String>(json['id']),
-      farmId: serializer.fromJson<String>(json['farmId']),
-      serverVersion: serializer.fromJson<int?>(json['serverVersion']),
-      baseVersion: serializer.fromJson<int?>(json['baseVersion']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      updatedBy: serializer.fromJson<String?>(json['updatedBy']),
-      deviceId: serializer.fromJson<String?>(json['deviceId']),
-      flockId: serializer.fromJson<String>(json['flockId']),
-      title: serializer.fromJson<String>(json['title']),
-      templateKey: serializer.fromJson<String?>(json['templateKey']),
-      dueDate: serializer.fromJson<DateTime>(json['dueDate']),
-      status: $RemindersTable.$converterstatus.fromJson(
-        serializer.fromJson<String>(json['status']),
-      ),
-      doneAt: serializer.fromJson<DateTime?>(json['doneAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'farmId': serializer.toJson<String>(farmId),
-      'serverVersion': serializer.toJson<int?>(serverVersion),
-      'baseVersion': serializer.toJson<int?>(baseVersion),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'updatedBy': serializer.toJson<String?>(updatedBy),
-      'deviceId': serializer.toJson<String?>(deviceId),
-      'flockId': serializer.toJson<String>(flockId),
-      'title': serializer.toJson<String>(title),
-      'templateKey': serializer.toJson<String?>(templateKey),
-      'dueDate': serializer.toJson<DateTime>(dueDate),
-      'status': serializer.toJson<String>(
-        $RemindersTable.$converterstatus.toJson(status),
-      ),
-      'doneAt': serializer.toJson<DateTime?>(doneAt),
-    };
-  }
-
-  Reminder copyWith({
-    String? id,
-    String? farmId,
-    Value<int?> serverVersion = const Value.absent(),
-    Value<int?> baseVersion = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    Value<String?> updatedBy = const Value.absent(),
-    Value<String?> deviceId = const Value.absent(),
-    String? flockId,
-    String? title,
-    Value<String?> templateKey = const Value.absent(),
-    DateTime? dueDate,
-    ReminderStatus? status,
-    Value<DateTime?> doneAt = const Value.absent(),
-  }) => Reminder(
-    id: id ?? this.id,
-    farmId: farmId ?? this.farmId,
-    serverVersion: serverVersion.present
-        ? serverVersion.value
-        : this.serverVersion,
-    baseVersion: baseVersion.present ? baseVersion.value : this.baseVersion,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
-    deviceId: deviceId.present ? deviceId.value : this.deviceId,
-    flockId: flockId ?? this.flockId,
-    title: title ?? this.title,
-    templateKey: templateKey.present ? templateKey.value : this.templateKey,
-    dueDate: dueDate ?? this.dueDate,
-    status: status ?? this.status,
-    doneAt: doneAt.present ? doneAt.value : this.doneAt,
-  );
-  Reminder copyWithCompanion(RemindersCompanion data) {
-    return Reminder(
-      id: data.id.present ? data.id.value : this.id,
-      farmId: data.farmId.present ? data.farmId.value : this.farmId,
-      serverVersion: data.serverVersion.present
-          ? data.serverVersion.value
-          : this.serverVersion,
-      baseVersion: data.baseVersion.present
-          ? data.baseVersion.value
-          : this.baseVersion,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
-      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      flockId: data.flockId.present ? data.flockId.value : this.flockId,
-      title: data.title.present ? data.title.value : this.title,
-      templateKey: data.templateKey.present
-          ? data.templateKey.value
-          : this.templateKey,
-      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
-      status: data.status.present ? data.status.value : this.status,
-      doneAt: data.doneAt.present ? data.doneAt.value : this.doneAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('Reminder(')
-          ..write('id: $id, ')
-          ..write('farmId: $farmId, ')
-          ..write('serverVersion: $serverVersion, ')
-          ..write('baseVersion: $baseVersion, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('updatedBy: $updatedBy, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('flockId: $flockId, ')
-          ..write('title: $title, ')
-          ..write('templateKey: $templateKey, ')
-          ..write('dueDate: $dueDate, ')
-          ..write('status: $status, ')
-          ..write('doneAt: $doneAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    farmId,
-    serverVersion,
-    baseVersion,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    updatedBy,
-    deviceId,
-    flockId,
-    title,
-    templateKey,
-    dueDate,
-    status,
-    doneAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is Reminder &&
-          other.id == this.id &&
-          other.farmId == this.farmId &&
-          other.serverVersion == this.serverVersion &&
-          other.baseVersion == this.baseVersion &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.updatedBy == this.updatedBy &&
-          other.deviceId == this.deviceId &&
-          other.flockId == this.flockId &&
-          other.title == this.title &&
-          other.templateKey == this.templateKey &&
-          other.dueDate == this.dueDate &&
-          other.status == this.status &&
-          other.doneAt == this.doneAt);
-}
-
-class RemindersCompanion extends UpdateCompanion<Reminder> {
-  final Value<String> id;
-  final Value<String> farmId;
-  final Value<int?> serverVersion;
-  final Value<int?> baseVersion;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<String?> updatedBy;
-  final Value<String?> deviceId;
-  final Value<String> flockId;
-  final Value<String> title;
-  final Value<String?> templateKey;
-  final Value<DateTime> dueDate;
-  final Value<ReminderStatus> status;
-  final Value<DateTime?> doneAt;
-  final Value<int> rowid;
-  const RemindersCompanion({
-    this.id = const Value.absent(),
-    this.farmId = const Value.absent(),
-    this.serverVersion = const Value.absent(),
-    this.baseVersion = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.updatedBy = const Value.absent(),
-    this.deviceId = const Value.absent(),
-    this.flockId = const Value.absent(),
-    this.title = const Value.absent(),
-    this.templateKey = const Value.absent(),
-    this.dueDate = const Value.absent(),
-    this.status = const Value.absent(),
-    this.doneAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  RemindersCompanion.insert({
-    this.id = const Value.absent(),
-    required String farmId,
-    this.serverVersion = const Value.absent(),
-    this.baseVersion = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.updatedBy = const Value.absent(),
-    this.deviceId = const Value.absent(),
-    required String flockId,
-    required String title,
-    this.templateKey = const Value.absent(),
-    required DateTime dueDate,
-    this.status = const Value.absent(),
-    this.doneAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : farmId = Value(farmId),
-       flockId = Value(flockId),
-       title = Value(title),
-       dueDate = Value(dueDate);
-  static Insertable<Reminder> custom({
-    Expression<String>? id,
-    Expression<String>? farmId,
-    Expression<int>? serverVersion,
-    Expression<int>? baseVersion,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<String>? updatedBy,
-    Expression<String>? deviceId,
-    Expression<String>? flockId,
-    Expression<String>? title,
-    Expression<String>? templateKey,
-    Expression<DateTime>? dueDate,
-    Expression<String>? status,
-    Expression<DateTime>? doneAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (farmId != null) 'farm_id': farmId,
-      if (serverVersion != null) 'server_version': serverVersion,
-      if (baseVersion != null) 'base_version': baseVersion,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (updatedBy != null) 'updated_by': updatedBy,
-      if (deviceId != null) 'device_id': deviceId,
-      if (flockId != null) 'flock_id': flockId,
-      if (title != null) 'title': title,
-      if (templateKey != null) 'template_key': templateKey,
-      if (dueDate != null) 'due_date': dueDate,
-      if (status != null) 'status': status,
-      if (doneAt != null) 'done_at': doneAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  RemindersCompanion copyWith({
-    Value<String>? id,
-    Value<String>? farmId,
-    Value<int?>? serverVersion,
-    Value<int?>? baseVersion,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
-    Value<String?>? updatedBy,
-    Value<String?>? deviceId,
-    Value<String>? flockId,
-    Value<String>? title,
-    Value<String?>? templateKey,
-    Value<DateTime>? dueDate,
-    Value<ReminderStatus>? status,
-    Value<DateTime?>? doneAt,
-    Value<int>? rowid,
-  }) {
-    return RemindersCompanion(
-      id: id ?? this.id,
-      farmId: farmId ?? this.farmId,
-      serverVersion: serverVersion ?? this.serverVersion,
-      baseVersion: baseVersion ?? this.baseVersion,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      updatedBy: updatedBy ?? this.updatedBy,
-      deviceId: deviceId ?? this.deviceId,
-      flockId: flockId ?? this.flockId,
-      title: title ?? this.title,
-      templateKey: templateKey ?? this.templateKey,
-      dueDate: dueDate ?? this.dueDate,
-      status: status ?? this.status,
-      doneAt: doneAt ?? this.doneAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (farmId.present) {
-      map['farm_id'] = Variable<String>(farmId.value);
-    }
-    if (serverVersion.present) {
-      map['server_version'] = Variable<int>(serverVersion.value);
-    }
-    if (baseVersion.present) {
-      map['base_version'] = Variable<int>(baseVersion.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (updatedBy.present) {
-      map['updated_by'] = Variable<String>(updatedBy.value);
-    }
-    if (deviceId.present) {
-      map['device_id'] = Variable<String>(deviceId.value);
-    }
-    if (flockId.present) {
-      map['flock_id'] = Variable<String>(flockId.value);
-    }
-    if (title.present) {
-      map['title'] = Variable<String>(title.value);
-    }
-    if (templateKey.present) {
-      map['template_key'] = Variable<String>(templateKey.value);
-    }
-    if (dueDate.present) {
-      map['due_date'] = Variable<DateTime>(dueDate.value);
-    }
-    if (status.present) {
-      map['status'] = Variable<String>(
-        $RemindersTable.$converterstatus.toSql(status.value),
-      );
-    }
-    if (doneAt.present) {
-      map['done_at'] = Variable<DateTime>(doneAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('RemindersCompanion(')
-          ..write('id: $id, ')
-          ..write('farmId: $farmId, ')
-          ..write('serverVersion: $serverVersion, ')
-          ..write('baseVersion: $baseVersion, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('updatedBy: $updatedBy, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('flockId: $flockId, ')
-          ..write('title: $title, ')
-          ..write('templateKey: $templateKey, ')
-          ..write('dueDate: $dueDate, ')
-          ..write('status: $status, ')
-          ..write('doneAt: $doneAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $HealthEventsTable extends HealthEvents
-    with TableInfo<$HealthEventsTable, HealthEvent> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $HealthEventsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    clientDefault: newId,
-  );
-  static const VerificationMeta _farmIdMeta = const VerificationMeta('farmId');
-  @override
-  late final GeneratedColumn<String> farmId = GeneratedColumn<String>(
-    'farm_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _serverVersionMeta = const VerificationMeta(
-    'serverVersion',
-  );
-  @override
-  late final GeneratedColumn<int> serverVersion = GeneratedColumn<int>(
-    'server_version',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _baseVersionMeta = const VerificationMeta(
-    'baseVersion',
-  );
-  @override
-  late final GeneratedColumn<int> baseVersion = GeneratedColumn<int>(
-    'base_version',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    clientDefault: DateTime.now,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    clientDefault: DateTime.now,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
-  @override
-  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
-    'updated_by',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
-    'deviceId',
-  );
-  @override
-  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
-    'device_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _flockIdMeta = const VerificationMeta(
-    'flockId',
-  );
-  @override
-  late final GeneratedColumn<String> flockId = GeneratedColumn<String>(
-    'flock_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES flocks (id)',
-    ),
-  );
-  static const VerificationMeta _eventDateMeta = const VerificationMeta(
-    'eventDate',
-  );
-  @override
-  late final GeneratedColumn<DateTime> eventDate = GeneratedColumn<DateTime>(
-    'event_date',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<HealthEventKind, String> kind =
-      GeneratedColumn<String>(
-        'kind',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<HealthEventKind>($HealthEventsTable.$converterkind);
-  static const VerificationMeta _productMeta = const VerificationMeta(
-    'product',
-  );
-  @override
-  late final GeneratedColumn<String> product = GeneratedColumn<String>(
-    'product',
-    aliasedName,
-    true,
-    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 80),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _doseMeta = const VerificationMeta('dose');
-  @override
-  late final GeneratedColumn<String> dose = GeneratedColumn<String>(
-    'dose',
-    aliasedName,
-    true,
-    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 80),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _reminderIdMeta = const VerificationMeta(
-    'reminderId',
-  );
-  @override
-  late final GeneratedColumn<String> reminderId = GeneratedColumn<String>(
-    'reminder_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES reminders (id)',
-    ),
-  );
-  static const VerificationMeta _noteMeta = const VerificationMeta('note');
-  @override
-  late final GeneratedColumn<String> note = GeneratedColumn<String>(
-    'note',
-    aliasedName,
-    true,
-    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 280),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    farmId,
-    serverVersion,
-    baseVersion,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    updatedBy,
-    deviceId,
-    flockId,
-    eventDate,
-    kind,
-    product,
-    dose,
-    reminderId,
-    note,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'health_events';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<HealthEvent> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('farm_id')) {
-      context.handle(
-        _farmIdMeta,
-        farmId.isAcceptableOrUnknown(data['farm_id']!, _farmIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_farmIdMeta);
-    }
-    if (data.containsKey('server_version')) {
-      context.handle(
-        _serverVersionMeta,
-        serverVersion.isAcceptableOrUnknown(
-          data['server_version']!,
-          _serverVersionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('base_version')) {
-      context.handle(
-        _baseVersionMeta,
-        baseVersion.isAcceptableOrUnknown(
-          data['base_version']!,
-          _baseVersionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
-    }
-    if (data.containsKey('device_id')) {
-      context.handle(
-        _deviceIdMeta,
-        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
-      );
-    }
-    if (data.containsKey('flock_id')) {
-      context.handle(
-        _flockIdMeta,
-        flockId.isAcceptableOrUnknown(data['flock_id']!, _flockIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_flockIdMeta);
-    }
-    if (data.containsKey('event_date')) {
-      context.handle(
-        _eventDateMeta,
-        eventDate.isAcceptableOrUnknown(data['event_date']!, _eventDateMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_eventDateMeta);
-    }
-    if (data.containsKey('product')) {
-      context.handle(
-        _productMeta,
-        product.isAcceptableOrUnknown(data['product']!, _productMeta),
-      );
-    }
-    if (data.containsKey('dose')) {
-      context.handle(
-        _doseMeta,
-        dose.isAcceptableOrUnknown(data['dose']!, _doseMeta),
-      );
-    }
-    if (data.containsKey('reminder_id')) {
-      context.handle(
-        _reminderIdMeta,
-        reminderId.isAcceptableOrUnknown(data['reminder_id']!, _reminderIdMeta),
-      );
-    }
-    if (data.containsKey('note')) {
-      context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  HealthEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return HealthEvent(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      farmId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}farm_id'],
-      )!,
-      serverVersion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}server_version'],
-      ),
-      baseVersion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}base_version'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      ),
-      deviceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}device_id'],
-      ),
-      flockId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}flock_id'],
-      )!,
-      eventDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}event_date'],
-      )!,
-      kind: $HealthEventsTable.$converterkind.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}kind'],
-        )!,
-      ),
-      product: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}product'],
-      ),
-      dose: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dose'],
-      ),
-      reminderId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}reminder_id'],
-      ),
-      note: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-    );
-  }
-
-  @override
-  $HealthEventsTable createAlias(String alias) {
-    return $HealthEventsTable(attachedDatabase, alias);
-  }
-
-  static JsonTypeConverter2<HealthEventKind, String, String> $converterkind =
-      const EnumNameConverter<HealthEventKind>(HealthEventKind.values);
-}
-
-class HealthEvent extends DataClass implements Insertable<HealthEvent> {
-  /// UUIDv7 made on the phone, so records can be created offline.
-  final String id;
-
-  /// The farm this row belongs to. Drives access control on the server.
-  final String farmId;
-
-  /// Stamped by the server on each write. Null until the row first syncs.
-  final int? serverVersion;
-
-  /// The serverVersion the phone last saw when it edited this row.
-  final int? baseVersion;
-
-  /// Phone clock times, for display only. Never used to order changes.
-  final DateTime createdAt;
-  final DateTime updatedAt;
-
-  /// Soft delete (tombstone), so deletes sync too.
-  final DateTime? deletedAt;
-
-  /// Who changed it and on which phone, for audit.
-  final String? updatedBy;
-  final String? deviceId;
-  final String flockId;
-  final DateTime eventDate;
-  final HealthEventKind kind;
-  final String? product;
-  final String? dose;
-  final String? reminderId;
-  final String? note;
-  const HealthEvent({
-    required this.id,
-    required this.farmId,
-    this.serverVersion,
-    this.baseVersion,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
-    this.updatedBy,
-    this.deviceId,
-    required this.flockId,
-    required this.eventDate,
-    required this.kind,
-    this.product,
-    this.dose,
-    this.reminderId,
-    this.note,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['farm_id'] = Variable<String>(farmId);
-    if (!nullToAbsent || serverVersion != null) {
-      map['server_version'] = Variable<int>(serverVersion);
-    }
-    if (!nullToAbsent || baseVersion != null) {
-      map['base_version'] = Variable<int>(baseVersion);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    if (!nullToAbsent || updatedBy != null) {
-      map['updated_by'] = Variable<String>(updatedBy);
-    }
-    if (!nullToAbsent || deviceId != null) {
-      map['device_id'] = Variable<String>(deviceId);
-    }
-    map['flock_id'] = Variable<String>(flockId);
-    map['event_date'] = Variable<DateTime>(eventDate);
-    {
-      map['kind'] = Variable<String>(
-        $HealthEventsTable.$converterkind.toSql(kind),
-      );
-    }
-    if (!nullToAbsent || product != null) {
-      map['product'] = Variable<String>(product);
-    }
-    if (!nullToAbsent || dose != null) {
-      map['dose'] = Variable<String>(dose);
-    }
-    if (!nullToAbsent || reminderId != null) {
-      map['reminder_id'] = Variable<String>(reminderId);
-    }
-    if (!nullToAbsent || note != null) {
-      map['note'] = Variable<String>(note);
-    }
-    return map;
-  }
-
-  HealthEventsCompanion toCompanion(bool nullToAbsent) {
-    return HealthEventsCompanion(
-      id: Value(id),
-      farmId: Value(farmId),
-      serverVersion: serverVersion == null && nullToAbsent
-          ? const Value.absent()
-          : Value(serverVersion),
-      baseVersion: baseVersion == null && nullToAbsent
-          ? const Value.absent()
-          : Value(baseVersion),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      updatedBy: updatedBy == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedBy),
-      deviceId: deviceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deviceId),
-      flockId: Value(flockId),
-      eventDate: Value(eventDate),
-      kind: Value(kind),
-      product: product == null && nullToAbsent
-          ? const Value.absent()
-          : Value(product),
-      dose: dose == null && nullToAbsent ? const Value.absent() : Value(dose),
-      reminderId: reminderId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(reminderId),
-      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
-    );
-  }
-
-  factory HealthEvent.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return HealthEvent(
-      id: serializer.fromJson<String>(json['id']),
-      farmId: serializer.fromJson<String>(json['farmId']),
-      serverVersion: serializer.fromJson<int?>(json['serverVersion']),
-      baseVersion: serializer.fromJson<int?>(json['baseVersion']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      updatedBy: serializer.fromJson<String?>(json['updatedBy']),
-      deviceId: serializer.fromJson<String?>(json['deviceId']),
-      flockId: serializer.fromJson<String>(json['flockId']),
-      eventDate: serializer.fromJson<DateTime>(json['eventDate']),
-      kind: $HealthEventsTable.$converterkind.fromJson(
-        serializer.fromJson<String>(json['kind']),
-      ),
-      product: serializer.fromJson<String?>(json['product']),
-      dose: serializer.fromJson<String?>(json['dose']),
-      reminderId: serializer.fromJson<String?>(json['reminderId']),
-      note: serializer.fromJson<String?>(json['note']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'farmId': serializer.toJson<String>(farmId),
-      'serverVersion': serializer.toJson<int?>(serverVersion),
-      'baseVersion': serializer.toJson<int?>(baseVersion),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'updatedBy': serializer.toJson<String?>(updatedBy),
-      'deviceId': serializer.toJson<String?>(deviceId),
-      'flockId': serializer.toJson<String>(flockId),
-      'eventDate': serializer.toJson<DateTime>(eventDate),
-      'kind': serializer.toJson<String>(
-        $HealthEventsTable.$converterkind.toJson(kind),
-      ),
-      'product': serializer.toJson<String?>(product),
-      'dose': serializer.toJson<String?>(dose),
-      'reminderId': serializer.toJson<String?>(reminderId),
-      'note': serializer.toJson<String?>(note),
-    };
-  }
-
-  HealthEvent copyWith({
-    String? id,
-    String? farmId,
-    Value<int?> serverVersion = const Value.absent(),
-    Value<int?> baseVersion = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    Value<String?> updatedBy = const Value.absent(),
-    Value<String?> deviceId = const Value.absent(),
-    String? flockId,
-    DateTime? eventDate,
-    HealthEventKind? kind,
-    Value<String?> product = const Value.absent(),
-    Value<String?> dose = const Value.absent(),
-    Value<String?> reminderId = const Value.absent(),
-    Value<String?> note = const Value.absent(),
-  }) => HealthEvent(
-    id: id ?? this.id,
-    farmId: farmId ?? this.farmId,
-    serverVersion: serverVersion.present
-        ? serverVersion.value
-        : this.serverVersion,
-    baseVersion: baseVersion.present ? baseVersion.value : this.baseVersion,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
-    deviceId: deviceId.present ? deviceId.value : this.deviceId,
-    flockId: flockId ?? this.flockId,
-    eventDate: eventDate ?? this.eventDate,
-    kind: kind ?? this.kind,
-    product: product.present ? product.value : this.product,
-    dose: dose.present ? dose.value : this.dose,
-    reminderId: reminderId.present ? reminderId.value : this.reminderId,
-    note: note.present ? note.value : this.note,
-  );
-  HealthEvent copyWithCompanion(HealthEventsCompanion data) {
-    return HealthEvent(
-      id: data.id.present ? data.id.value : this.id,
-      farmId: data.farmId.present ? data.farmId.value : this.farmId,
-      serverVersion: data.serverVersion.present
-          ? data.serverVersion.value
-          : this.serverVersion,
-      baseVersion: data.baseVersion.present
-          ? data.baseVersion.value
-          : this.baseVersion,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
-      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      flockId: data.flockId.present ? data.flockId.value : this.flockId,
-      eventDate: data.eventDate.present ? data.eventDate.value : this.eventDate,
-      kind: data.kind.present ? data.kind.value : this.kind,
-      product: data.product.present ? data.product.value : this.product,
-      dose: data.dose.present ? data.dose.value : this.dose,
-      reminderId: data.reminderId.present
-          ? data.reminderId.value
-          : this.reminderId,
-      note: data.note.present ? data.note.value : this.note,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('HealthEvent(')
-          ..write('id: $id, ')
-          ..write('farmId: $farmId, ')
-          ..write('serverVersion: $serverVersion, ')
-          ..write('baseVersion: $baseVersion, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('updatedBy: $updatedBy, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('flockId: $flockId, ')
-          ..write('eventDate: $eventDate, ')
-          ..write('kind: $kind, ')
-          ..write('product: $product, ')
-          ..write('dose: $dose, ')
-          ..write('reminderId: $reminderId, ')
-          ..write('note: $note')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    farmId,
-    serverVersion,
-    baseVersion,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    updatedBy,
-    deviceId,
-    flockId,
-    eventDate,
-    kind,
-    product,
-    dose,
-    reminderId,
-    note,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is HealthEvent &&
-          other.id == this.id &&
-          other.farmId == this.farmId &&
-          other.serverVersion == this.serverVersion &&
-          other.baseVersion == this.baseVersion &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.updatedBy == this.updatedBy &&
-          other.deviceId == this.deviceId &&
-          other.flockId == this.flockId &&
-          other.eventDate == this.eventDate &&
-          other.kind == this.kind &&
-          other.product == this.product &&
-          other.dose == this.dose &&
-          other.reminderId == this.reminderId &&
-          other.note == this.note);
-}
-
-class HealthEventsCompanion extends UpdateCompanion<HealthEvent> {
-  final Value<String> id;
-  final Value<String> farmId;
-  final Value<int?> serverVersion;
-  final Value<int?> baseVersion;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<String?> updatedBy;
-  final Value<String?> deviceId;
-  final Value<String> flockId;
-  final Value<DateTime> eventDate;
-  final Value<HealthEventKind> kind;
-  final Value<String?> product;
-  final Value<String?> dose;
-  final Value<String?> reminderId;
-  final Value<String?> note;
-  final Value<int> rowid;
-  const HealthEventsCompanion({
-    this.id = const Value.absent(),
-    this.farmId = const Value.absent(),
-    this.serverVersion = const Value.absent(),
-    this.baseVersion = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.updatedBy = const Value.absent(),
-    this.deviceId = const Value.absent(),
-    this.flockId = const Value.absent(),
-    this.eventDate = const Value.absent(),
-    this.kind = const Value.absent(),
-    this.product = const Value.absent(),
-    this.dose = const Value.absent(),
-    this.reminderId = const Value.absent(),
-    this.note = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  HealthEventsCompanion.insert({
-    this.id = const Value.absent(),
-    required String farmId,
-    this.serverVersion = const Value.absent(),
-    this.baseVersion = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.updatedBy = const Value.absent(),
-    this.deviceId = const Value.absent(),
-    required String flockId,
-    required DateTime eventDate,
-    required HealthEventKind kind,
-    this.product = const Value.absent(),
-    this.dose = const Value.absent(),
-    this.reminderId = const Value.absent(),
-    this.note = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : farmId = Value(farmId),
-       flockId = Value(flockId),
-       eventDate = Value(eventDate),
-       kind = Value(kind);
-  static Insertable<HealthEvent> custom({
-    Expression<String>? id,
-    Expression<String>? farmId,
-    Expression<int>? serverVersion,
-    Expression<int>? baseVersion,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<String>? updatedBy,
-    Expression<String>? deviceId,
-    Expression<String>? flockId,
-    Expression<DateTime>? eventDate,
-    Expression<String>? kind,
-    Expression<String>? product,
-    Expression<String>? dose,
-    Expression<String>? reminderId,
-    Expression<String>? note,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (farmId != null) 'farm_id': farmId,
-      if (serverVersion != null) 'server_version': serverVersion,
-      if (baseVersion != null) 'base_version': baseVersion,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (updatedBy != null) 'updated_by': updatedBy,
-      if (deviceId != null) 'device_id': deviceId,
-      if (flockId != null) 'flock_id': flockId,
-      if (eventDate != null) 'event_date': eventDate,
-      if (kind != null) 'kind': kind,
-      if (product != null) 'product': product,
-      if (dose != null) 'dose': dose,
-      if (reminderId != null) 'reminder_id': reminderId,
-      if (note != null) 'note': note,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  HealthEventsCompanion copyWith({
-    Value<String>? id,
-    Value<String>? farmId,
-    Value<int?>? serverVersion,
-    Value<int?>? baseVersion,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
-    Value<String?>? updatedBy,
-    Value<String?>? deviceId,
-    Value<String>? flockId,
-    Value<DateTime>? eventDate,
-    Value<HealthEventKind>? kind,
-    Value<String?>? product,
-    Value<String?>? dose,
-    Value<String?>? reminderId,
-    Value<String?>? note,
-    Value<int>? rowid,
-  }) {
-    return HealthEventsCompanion(
-      id: id ?? this.id,
-      farmId: farmId ?? this.farmId,
-      serverVersion: serverVersion ?? this.serverVersion,
-      baseVersion: baseVersion ?? this.baseVersion,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      updatedBy: updatedBy ?? this.updatedBy,
-      deviceId: deviceId ?? this.deviceId,
-      flockId: flockId ?? this.flockId,
-      eventDate: eventDate ?? this.eventDate,
-      kind: kind ?? this.kind,
-      product: product ?? this.product,
-      dose: dose ?? this.dose,
-      reminderId: reminderId ?? this.reminderId,
-      note: note ?? this.note,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (farmId.present) {
-      map['farm_id'] = Variable<String>(farmId.value);
-    }
-    if (serverVersion.present) {
-      map['server_version'] = Variable<int>(serverVersion.value);
-    }
-    if (baseVersion.present) {
-      map['base_version'] = Variable<int>(baseVersion.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (updatedBy.present) {
-      map['updated_by'] = Variable<String>(updatedBy.value);
-    }
-    if (deviceId.present) {
-      map['device_id'] = Variable<String>(deviceId.value);
-    }
-    if (flockId.present) {
-      map['flock_id'] = Variable<String>(flockId.value);
-    }
-    if (eventDate.present) {
-      map['event_date'] = Variable<DateTime>(eventDate.value);
-    }
-    if (kind.present) {
-      map['kind'] = Variable<String>(
-        $HealthEventsTable.$converterkind.toSql(kind.value),
-      );
-    }
-    if (product.present) {
-      map['product'] = Variable<String>(product.value);
-    }
-    if (dose.present) {
-      map['dose'] = Variable<String>(dose.value);
-    }
-    if (reminderId.present) {
-      map['reminder_id'] = Variable<String>(reminderId.value);
-    }
-    if (note.present) {
-      map['note'] = Variable<String>(note.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('HealthEventsCompanion(')
-          ..write('id: $id, ')
-          ..write('farmId: $farmId, ')
-          ..write('serverVersion: $serverVersion, ')
-          ..write('baseVersion: $baseVersion, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('updatedBy: $updatedBy, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('flockId: $flockId, ')
-          ..write('eventDate: $eventDate, ')
-          ..write('kind: $kind, ')
-          ..write('product: $product, ')
-          ..write('dose: $dose, ')
-          ..write('reminderId: $reminderId, ')
-          ..write('note: $note, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $ExpensesTable extends Expenses with TableInfo<$ExpensesTable, Expense> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $ExpensesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    clientDefault: newId,
-  );
-  static const VerificationMeta _farmIdMeta = const VerificationMeta('farmId');
-  @override
-  late final GeneratedColumn<String> farmId = GeneratedColumn<String>(
-    'farm_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _serverVersionMeta = const VerificationMeta(
-    'serverVersion',
-  );
-  @override
-  late final GeneratedColumn<int> serverVersion = GeneratedColumn<int>(
-    'server_version',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _baseVersionMeta = const VerificationMeta(
-    'baseVersion',
-  );
-  @override
-  late final GeneratedColumn<int> baseVersion = GeneratedColumn<int>(
-    'base_version',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    clientDefault: DateTime.now,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    clientDefault: DateTime.now,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
-  @override
-  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
-    'updated_by',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
-    'deviceId',
-  );
-  @override
-  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
-    'device_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _flockIdMeta = const VerificationMeta(
-    'flockId',
-  );
-  @override
-  late final GeneratedColumn<String> flockId = GeneratedColumn<String>(
-    'flock_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES flocks (id)',
-    ),
-  );
-  static const VerificationMeta _spentOnMeta = const VerificationMeta(
-    'spentOn',
-  );
-  @override
-  late final GeneratedColumn<DateTime> spentOn = GeneratedColumn<DateTime>(
-    'spent_on',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<ExpenseCategory, String>
-  category = GeneratedColumn<String>(
-    'category',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  ).withConverter<ExpenseCategory>($ExpensesTable.$convertercategory);
-  static const VerificationMeta _amountCentsMeta = const VerificationMeta(
-    'amountCents',
-  );
-  @override
-  late final GeneratedColumn<int> amountCents = GeneratedColumn<int>(
-    'amount_cents',
-    aliasedName,
-    false,
-    check: () => ComparableExpr(amountCents).isBiggerOrEqualValue(0),
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _descriptionMeta = const VerificationMeta(
-    'description',
-  );
-  @override
-  late final GeneratedColumn<String> description = GeneratedColumn<String>(
-    'description',
-    aliasedName,
-    true,
-    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 140),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    farmId,
-    serverVersion,
-    baseVersion,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    updatedBy,
-    deviceId,
-    flockId,
-    spentOn,
-    category,
-    amountCents,
-    description,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'expenses';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<Expense> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('farm_id')) {
-      context.handle(
-        _farmIdMeta,
-        farmId.isAcceptableOrUnknown(data['farm_id']!, _farmIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_farmIdMeta);
-    }
-    if (data.containsKey('server_version')) {
-      context.handle(
-        _serverVersionMeta,
-        serverVersion.isAcceptableOrUnknown(
-          data['server_version']!,
-          _serverVersionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('base_version')) {
-      context.handle(
-        _baseVersionMeta,
-        baseVersion.isAcceptableOrUnknown(
-          data['base_version']!,
-          _baseVersionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
-    }
-    if (data.containsKey('device_id')) {
-      context.handle(
-        _deviceIdMeta,
-        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
-      );
-    }
-    if (data.containsKey('flock_id')) {
-      context.handle(
-        _flockIdMeta,
-        flockId.isAcceptableOrUnknown(data['flock_id']!, _flockIdMeta),
-      );
-    }
-    if (data.containsKey('spent_on')) {
-      context.handle(
-        _spentOnMeta,
-        spentOn.isAcceptableOrUnknown(data['spent_on']!, _spentOnMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_spentOnMeta);
-    }
-    if (data.containsKey('amount_cents')) {
-      context.handle(
-        _amountCentsMeta,
-        amountCents.isAcceptableOrUnknown(
-          data['amount_cents']!,
-          _amountCentsMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_amountCentsMeta);
-    }
-    if (data.containsKey('description')) {
-      context.handle(
-        _descriptionMeta,
-        description.isAcceptableOrUnknown(
-          data['description']!,
-          _descriptionMeta,
-        ),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  Expense map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Expense(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      farmId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}farm_id'],
-      )!,
-      serverVersion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}server_version'],
-      ),
-      baseVersion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}base_version'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      ),
-      deviceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}device_id'],
-      ),
-      flockId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}flock_id'],
-      ),
-      spentOn: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}spent_on'],
-      )!,
-      category: $ExpensesTable.$convertercategory.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}category'],
-        )!,
-      ),
-      amountCents: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}amount_cents'],
-      )!,
-      description: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}description'],
-      ),
-    );
-  }
-
-  @override
-  $ExpensesTable createAlias(String alias) {
-    return $ExpensesTable(attachedDatabase, alias);
-  }
-
-  static JsonTypeConverter2<ExpenseCategory, String, String>
-  $convertercategory = const EnumNameConverter<ExpenseCategory>(
-    ExpenseCategory.values,
-  );
-}
-
-class Expense extends DataClass implements Insertable<Expense> {
-  /// UUIDv7 made on the phone, so records can be created offline.
-  final String id;
-
-  /// The farm this row belongs to. Drives access control on the server.
-  final String farmId;
-
-  /// Stamped by the server on each write. Null until the row first syncs.
-  final int? serverVersion;
-
-  /// The serverVersion the phone last saw when it edited this row.
-  final int? baseVersion;
-
-  /// Phone clock times, for display only. Never used to order changes.
-  final DateTime createdAt;
-  final DateTime updatedAt;
-
-  /// Soft delete (tombstone), so deletes sync too.
-  final DateTime? deletedAt;
-
-  /// Who changed it and on which phone, for audit.
-  final String? updatedBy;
-  final String? deviceId;
-  final String? flockId;
-  final DateTime spentOn;
-  final ExpenseCategory category;
-  final int amountCents;
-  final String? description;
-  const Expense({
-    required this.id,
-    required this.farmId,
-    this.serverVersion,
-    this.baseVersion,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
-    this.updatedBy,
-    this.deviceId,
-    this.flockId,
-    required this.spentOn,
-    required this.category,
-    required this.amountCents,
-    this.description,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['farm_id'] = Variable<String>(farmId);
-    if (!nullToAbsent || serverVersion != null) {
-      map['server_version'] = Variable<int>(serverVersion);
-    }
-    if (!nullToAbsent || baseVersion != null) {
-      map['base_version'] = Variable<int>(baseVersion);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    if (!nullToAbsent || updatedBy != null) {
-      map['updated_by'] = Variable<String>(updatedBy);
-    }
-    if (!nullToAbsent || deviceId != null) {
-      map['device_id'] = Variable<String>(deviceId);
-    }
-    if (!nullToAbsent || flockId != null) {
-      map['flock_id'] = Variable<String>(flockId);
-    }
-    map['spent_on'] = Variable<DateTime>(spentOn);
-    {
-      map['category'] = Variable<String>(
-        $ExpensesTable.$convertercategory.toSql(category),
-      );
-    }
-    map['amount_cents'] = Variable<int>(amountCents);
-    if (!nullToAbsent || description != null) {
-      map['description'] = Variable<String>(description);
-    }
-    return map;
-  }
-
-  ExpensesCompanion toCompanion(bool nullToAbsent) {
-    return ExpensesCompanion(
-      id: Value(id),
-      farmId: Value(farmId),
-      serverVersion: serverVersion == null && nullToAbsent
-          ? const Value.absent()
-          : Value(serverVersion),
-      baseVersion: baseVersion == null && nullToAbsent
-          ? const Value.absent()
-          : Value(baseVersion),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      updatedBy: updatedBy == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedBy),
-      deviceId: deviceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deviceId),
-      flockId: flockId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(flockId),
-      spentOn: Value(spentOn),
-      category: Value(category),
-      amountCents: Value(amountCents),
-      description: description == null && nullToAbsent
-          ? const Value.absent()
-          : Value(description),
-    );
-  }
-
-  factory Expense.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Expense(
-      id: serializer.fromJson<String>(json['id']),
-      farmId: serializer.fromJson<String>(json['farmId']),
-      serverVersion: serializer.fromJson<int?>(json['serverVersion']),
-      baseVersion: serializer.fromJson<int?>(json['baseVersion']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      updatedBy: serializer.fromJson<String?>(json['updatedBy']),
-      deviceId: serializer.fromJson<String?>(json['deviceId']),
-      flockId: serializer.fromJson<String?>(json['flockId']),
-      spentOn: serializer.fromJson<DateTime>(json['spentOn']),
-      category: $ExpensesTable.$convertercategory.fromJson(
-        serializer.fromJson<String>(json['category']),
-      ),
-      amountCents: serializer.fromJson<int>(json['amountCents']),
-      description: serializer.fromJson<String?>(json['description']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'farmId': serializer.toJson<String>(farmId),
-      'serverVersion': serializer.toJson<int?>(serverVersion),
-      'baseVersion': serializer.toJson<int?>(baseVersion),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'updatedBy': serializer.toJson<String?>(updatedBy),
-      'deviceId': serializer.toJson<String?>(deviceId),
-      'flockId': serializer.toJson<String?>(flockId),
-      'spentOn': serializer.toJson<DateTime>(spentOn),
-      'category': serializer.toJson<String>(
-        $ExpensesTable.$convertercategory.toJson(category),
-      ),
-      'amountCents': serializer.toJson<int>(amountCents),
-      'description': serializer.toJson<String?>(description),
-    };
-  }
-
-  Expense copyWith({
-    String? id,
-    String? farmId,
-    Value<int?> serverVersion = const Value.absent(),
-    Value<int?> baseVersion = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    Value<String?> updatedBy = const Value.absent(),
-    Value<String?> deviceId = const Value.absent(),
-    Value<String?> flockId = const Value.absent(),
-    DateTime? spentOn,
-    ExpenseCategory? category,
-    int? amountCents,
-    Value<String?> description = const Value.absent(),
-  }) => Expense(
-    id: id ?? this.id,
-    farmId: farmId ?? this.farmId,
-    serverVersion: serverVersion.present
-        ? serverVersion.value
-        : this.serverVersion,
-    baseVersion: baseVersion.present ? baseVersion.value : this.baseVersion,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
-    deviceId: deviceId.present ? deviceId.value : this.deviceId,
-    flockId: flockId.present ? flockId.value : this.flockId,
-    spentOn: spentOn ?? this.spentOn,
-    category: category ?? this.category,
-    amountCents: amountCents ?? this.amountCents,
-    description: description.present ? description.value : this.description,
-  );
-  Expense copyWithCompanion(ExpensesCompanion data) {
-    return Expense(
-      id: data.id.present ? data.id.value : this.id,
-      farmId: data.farmId.present ? data.farmId.value : this.farmId,
-      serverVersion: data.serverVersion.present
-          ? data.serverVersion.value
-          : this.serverVersion,
-      baseVersion: data.baseVersion.present
-          ? data.baseVersion.value
-          : this.baseVersion,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
-      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      flockId: data.flockId.present ? data.flockId.value : this.flockId,
-      spentOn: data.spentOn.present ? data.spentOn.value : this.spentOn,
-      category: data.category.present ? data.category.value : this.category,
-      amountCents: data.amountCents.present
-          ? data.amountCents.value
-          : this.amountCents,
-      description: data.description.present
-          ? data.description.value
-          : this.description,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('Expense(')
-          ..write('id: $id, ')
-          ..write('farmId: $farmId, ')
-          ..write('serverVersion: $serverVersion, ')
-          ..write('baseVersion: $baseVersion, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('updatedBy: $updatedBy, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('flockId: $flockId, ')
-          ..write('spentOn: $spentOn, ')
-          ..write('category: $category, ')
-          ..write('amountCents: $amountCents, ')
-          ..write('description: $description')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    farmId,
-    serverVersion,
-    baseVersion,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    updatedBy,
-    deviceId,
-    flockId,
-    spentOn,
-    category,
-    amountCents,
-    description,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is Expense &&
-          other.id == this.id &&
-          other.farmId == this.farmId &&
-          other.serverVersion == this.serverVersion &&
-          other.baseVersion == this.baseVersion &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.updatedBy == this.updatedBy &&
-          other.deviceId == this.deviceId &&
-          other.flockId == this.flockId &&
-          other.spentOn == this.spentOn &&
-          other.category == this.category &&
-          other.amountCents == this.amountCents &&
-          other.description == this.description);
-}
-
-class ExpensesCompanion extends UpdateCompanion<Expense> {
-  final Value<String> id;
-  final Value<String> farmId;
-  final Value<int?> serverVersion;
-  final Value<int?> baseVersion;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<String?> updatedBy;
-  final Value<String?> deviceId;
-  final Value<String?> flockId;
-  final Value<DateTime> spentOn;
-  final Value<ExpenseCategory> category;
-  final Value<int> amountCents;
-  final Value<String?> description;
-  final Value<int> rowid;
-  const ExpensesCompanion({
-    this.id = const Value.absent(),
-    this.farmId = const Value.absent(),
-    this.serverVersion = const Value.absent(),
-    this.baseVersion = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.updatedBy = const Value.absent(),
-    this.deviceId = const Value.absent(),
-    this.flockId = const Value.absent(),
-    this.spentOn = const Value.absent(),
-    this.category = const Value.absent(),
-    this.amountCents = const Value.absent(),
-    this.description = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  ExpensesCompanion.insert({
-    this.id = const Value.absent(),
-    required String farmId,
-    this.serverVersion = const Value.absent(),
-    this.baseVersion = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.updatedBy = const Value.absent(),
-    this.deviceId = const Value.absent(),
-    this.flockId = const Value.absent(),
-    required DateTime spentOn,
-    required ExpenseCategory category,
-    required int amountCents,
-    this.description = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : farmId = Value(farmId),
-       spentOn = Value(spentOn),
-       category = Value(category),
-       amountCents = Value(amountCents);
-  static Insertable<Expense> custom({
-    Expression<String>? id,
-    Expression<String>? farmId,
-    Expression<int>? serverVersion,
-    Expression<int>? baseVersion,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<String>? updatedBy,
-    Expression<String>? deviceId,
-    Expression<String>? flockId,
-    Expression<DateTime>? spentOn,
-    Expression<String>? category,
-    Expression<int>? amountCents,
-    Expression<String>? description,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (farmId != null) 'farm_id': farmId,
-      if (serverVersion != null) 'server_version': serverVersion,
-      if (baseVersion != null) 'base_version': baseVersion,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (updatedBy != null) 'updated_by': updatedBy,
-      if (deviceId != null) 'device_id': deviceId,
-      if (flockId != null) 'flock_id': flockId,
-      if (spentOn != null) 'spent_on': spentOn,
-      if (category != null) 'category': category,
-      if (amountCents != null) 'amount_cents': amountCents,
-      if (description != null) 'description': description,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  ExpensesCompanion copyWith({
-    Value<String>? id,
-    Value<String>? farmId,
-    Value<int?>? serverVersion,
-    Value<int?>? baseVersion,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
-    Value<String?>? updatedBy,
-    Value<String?>? deviceId,
-    Value<String?>? flockId,
-    Value<DateTime>? spentOn,
-    Value<ExpenseCategory>? category,
-    Value<int>? amountCents,
-    Value<String?>? description,
-    Value<int>? rowid,
-  }) {
-    return ExpensesCompanion(
-      id: id ?? this.id,
-      farmId: farmId ?? this.farmId,
-      serverVersion: serverVersion ?? this.serverVersion,
-      baseVersion: baseVersion ?? this.baseVersion,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      updatedBy: updatedBy ?? this.updatedBy,
-      deviceId: deviceId ?? this.deviceId,
-      flockId: flockId ?? this.flockId,
-      spentOn: spentOn ?? this.spentOn,
-      category: category ?? this.category,
-      amountCents: amountCents ?? this.amountCents,
-      description: description ?? this.description,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (farmId.present) {
-      map['farm_id'] = Variable<String>(farmId.value);
-    }
-    if (serverVersion.present) {
-      map['server_version'] = Variable<int>(serverVersion.value);
-    }
-    if (baseVersion.present) {
-      map['base_version'] = Variable<int>(baseVersion.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (updatedBy.present) {
-      map['updated_by'] = Variable<String>(updatedBy.value);
-    }
-    if (deviceId.present) {
-      map['device_id'] = Variable<String>(deviceId.value);
-    }
-    if (flockId.present) {
-      map['flock_id'] = Variable<String>(flockId.value);
-    }
-    if (spentOn.present) {
-      map['spent_on'] = Variable<DateTime>(spentOn.value);
-    }
-    if (category.present) {
-      map['category'] = Variable<String>(
-        $ExpensesTable.$convertercategory.toSql(category.value),
-      );
-    }
-    if (amountCents.present) {
-      map['amount_cents'] = Variable<int>(amountCents.value);
-    }
-    if (description.present) {
-      map['description'] = Variable<String>(description.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('ExpensesCompanion(')
-          ..write('id: $id, ')
-          ..write('farmId: $farmId, ')
-          ..write('serverVersion: $serverVersion, ')
-          ..write('baseVersion: $baseVersion, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('updatedBy: $updatedBy, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('flockId: $flockId, ')
-          ..write('spentOn: $spentOn, ')
-          ..write('category: $category, ')
-          ..write('amountCents: $amountCents, ')
-          ..write('description: $description, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $SalesTable extends Sales with TableInfo<$SalesTable, Sale> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $SalesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    clientDefault: newId,
-  );
-  static const VerificationMeta _farmIdMeta = const VerificationMeta('farmId');
-  @override
-  late final GeneratedColumn<String> farmId = GeneratedColumn<String>(
-    'farm_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _serverVersionMeta = const VerificationMeta(
-    'serverVersion',
-  );
-  @override
-  late final GeneratedColumn<int> serverVersion = GeneratedColumn<int>(
-    'server_version',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _baseVersionMeta = const VerificationMeta(
-    'baseVersion',
-  );
-  @override
-  late final GeneratedColumn<int> baseVersion = GeneratedColumn<int>(
-    'base_version',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    clientDefault: DateTime.now,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    clientDefault: DateTime.now,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
-  @override
-  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
-    'updated_by',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
-    'deviceId',
-  );
-  @override
-  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
-    'device_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _flockIdMeta = const VerificationMeta(
-    'flockId',
-  );
-  @override
-  late final GeneratedColumn<String> flockId = GeneratedColumn<String>(
-    'flock_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES flocks (id)',
-    ),
-  );
-  static const VerificationMeta _soldOnMeta = const VerificationMeta('soldOn');
-  @override
-  late final GeneratedColumn<DateTime> soldOn = GeneratedColumn<DateTime>(
-    'sold_on',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  @override
-  late final GeneratedColumnWithTypeConverter<SaleItem, String> item =
-      GeneratedColumn<String>(
-        'item',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      ).withConverter<SaleItem>($SalesTable.$converteritem);
-  static const VerificationMeta _quantityMeta = const VerificationMeta(
-    'quantity',
-  );
-  @override
-  late final GeneratedColumn<double> quantity = GeneratedColumn<double>(
-    'quantity',
-    aliasedName,
-    false,
-    check: () => ComparableExpr(quantity).isBiggerOrEqualValue(0),
-    type: DriftSqlType.double,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _amountCentsMeta = const VerificationMeta(
-    'amountCents',
-  );
-  @override
-  late final GeneratedColumn<int> amountCents = GeneratedColumn<int>(
-    'amount_cents',
-    aliasedName,
-    false,
-    check: () => ComparableExpr(amountCents).isBiggerOrEqualValue(0),
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _noteMeta = const VerificationMeta('note');
-  @override
-  late final GeneratedColumn<String> note = GeneratedColumn<String>(
-    'note',
-    aliasedName,
-    true,
-    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 140),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    farmId,
-    serverVersion,
-    baseVersion,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    updatedBy,
-    deviceId,
-    flockId,
-    soldOn,
-    item,
-    quantity,
-    amountCents,
-    note,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'sales';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<Sale> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('farm_id')) {
-      context.handle(
-        _farmIdMeta,
-        farmId.isAcceptableOrUnknown(data['farm_id']!, _farmIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_farmIdMeta);
-    }
-    if (data.containsKey('server_version')) {
-      context.handle(
-        _serverVersionMeta,
-        serverVersion.isAcceptableOrUnknown(
-          data['server_version']!,
-          _serverVersionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('base_version')) {
-      context.handle(
-        _baseVersionMeta,
-        baseVersion.isAcceptableOrUnknown(
-          data['base_version']!,
-          _baseVersionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('updated_by')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
-      );
-    }
-    if (data.containsKey('device_id')) {
-      context.handle(
-        _deviceIdMeta,
-        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
-      );
-    }
-    if (data.containsKey('flock_id')) {
-      context.handle(
-        _flockIdMeta,
-        flockId.isAcceptableOrUnknown(data['flock_id']!, _flockIdMeta),
-      );
-    }
-    if (data.containsKey('sold_on')) {
-      context.handle(
-        _soldOnMeta,
-        soldOn.isAcceptableOrUnknown(data['sold_on']!, _soldOnMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_soldOnMeta);
-    }
-    if (data.containsKey('quantity')) {
-      context.handle(
-        _quantityMeta,
-        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_quantityMeta);
-    }
-    if (data.containsKey('amount_cents')) {
-      context.handle(
-        _amountCentsMeta,
-        amountCents.isAcceptableOrUnknown(
-          data['amount_cents']!,
-          _amountCentsMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_amountCentsMeta);
-    }
-    if (data.containsKey('note')) {
-      context.handle(
-        _noteMeta,
-        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  Sale map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Sale(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      farmId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}farm_id'],
-      )!,
-      serverVersion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}server_version'],
-      ),
-      baseVersion: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}base_version'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updated_by'],
-      ),
-      deviceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}device_id'],
-      ),
-      flockId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}flock_id'],
-      ),
-      soldOn: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}sold_on'],
-      )!,
-      item: $SalesTable.$converteritem.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}item'],
-        )!,
-      ),
-      quantity: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}quantity'],
-      )!,
-      amountCents: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}amount_cents'],
-      )!,
-      note: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}note'],
-      ),
-    );
-  }
-
-  @override
-  $SalesTable createAlias(String alias) {
-    return $SalesTable(attachedDatabase, alias);
-  }
-
-  static JsonTypeConverter2<SaleItem, String, String> $converteritem =
-      const EnumNameConverter<SaleItem>(SaleItem.values);
-}
-
-class Sale extends DataClass implements Insertable<Sale> {
-  /// UUIDv7 made on the phone, so records can be created offline.
-  final String id;
-
-  /// The farm this row belongs to. Drives access control on the server.
-  final String farmId;
-
-  /// Stamped by the server on each write. Null until the row first syncs.
-  final int? serverVersion;
-
-  /// The serverVersion the phone last saw when it edited this row.
-  final int? baseVersion;
-
-  /// Phone clock times, for display only. Never used to order changes.
-  final DateTime createdAt;
-  final DateTime updatedAt;
-
-  /// Soft delete (tombstone), so deletes sync too.
-  final DateTime? deletedAt;
-
-  /// Who changed it and on which phone, for audit.
-  final String? updatedBy;
-  final String? deviceId;
-  final String? flockId;
-  final DateTime soldOn;
-  final SaleItem item;
-  final double quantity;
-  final int amountCents;
-  final String? note;
-  const Sale({
-    required this.id,
-    required this.farmId,
-    this.serverVersion,
-    this.baseVersion,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
-    this.updatedBy,
-    this.deviceId,
-    this.flockId,
-    required this.soldOn,
-    required this.item,
-    required this.quantity,
-    required this.amountCents,
-    this.note,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['farm_id'] = Variable<String>(farmId);
-    if (!nullToAbsent || serverVersion != null) {
-      map['server_version'] = Variable<int>(serverVersion);
-    }
-    if (!nullToAbsent || baseVersion != null) {
-      map['base_version'] = Variable<int>(baseVersion);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt);
-    }
-    if (!nullToAbsent || updatedBy != null) {
-      map['updated_by'] = Variable<String>(updatedBy);
-    }
-    if (!nullToAbsent || deviceId != null) {
-      map['device_id'] = Variable<String>(deviceId);
-    }
-    if (!nullToAbsent || flockId != null) {
-      map['flock_id'] = Variable<String>(flockId);
-    }
-    map['sold_on'] = Variable<DateTime>(soldOn);
-    {
-      map['item'] = Variable<String>($SalesTable.$converteritem.toSql(item));
-    }
-    map['quantity'] = Variable<double>(quantity);
-    map['amount_cents'] = Variable<int>(amountCents);
-    if (!nullToAbsent || note != null) {
-      map['note'] = Variable<String>(note);
-    }
-    return map;
-  }
-
-  SalesCompanion toCompanion(bool nullToAbsent) {
-    return SalesCompanion(
-      id: Value(id),
-      farmId: Value(farmId),
-      serverVersion: serverVersion == null && nullToAbsent
-          ? const Value.absent()
-          : Value(serverVersion),
-      baseVersion: baseVersion == null && nullToAbsent
-          ? const Value.absent()
-          : Value(baseVersion),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      updatedBy: updatedBy == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedBy),
-      deviceId: deviceId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deviceId),
-      flockId: flockId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(flockId),
-      soldOn: Value(soldOn),
-      item: Value(item),
-      quantity: Value(quantity),
-      amountCents: Value(amountCents),
-      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
-    );
-  }
-
-  factory Sale.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Sale(
-      id: serializer.fromJson<String>(json['id']),
-      farmId: serializer.fromJson<String>(json['farmId']),
-      serverVersion: serializer.fromJson<int?>(json['serverVersion']),
-      baseVersion: serializer.fromJson<int?>(json['baseVersion']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
-      updatedBy: serializer.fromJson<String?>(json['updatedBy']),
-      deviceId: serializer.fromJson<String?>(json['deviceId']),
-      flockId: serializer.fromJson<String?>(json['flockId']),
-      soldOn: serializer.fromJson<DateTime>(json['soldOn']),
-      item: $SalesTable.$converteritem.fromJson(
-        serializer.fromJson<String>(json['item']),
-      ),
-      quantity: serializer.fromJson<double>(json['quantity']),
-      amountCents: serializer.fromJson<int>(json['amountCents']),
-      note: serializer.fromJson<String?>(json['note']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'farmId': serializer.toJson<String>(farmId),
-      'serverVersion': serializer.toJson<int?>(serverVersion),
-      'baseVersion': serializer.toJson<int?>(baseVersion),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
-      'updatedBy': serializer.toJson<String?>(updatedBy),
-      'deviceId': serializer.toJson<String?>(deviceId),
-      'flockId': serializer.toJson<String?>(flockId),
-      'soldOn': serializer.toJson<DateTime>(soldOn),
-      'item': serializer.toJson<String>(
-        $SalesTable.$converteritem.toJson(item),
-      ),
-      'quantity': serializer.toJson<double>(quantity),
-      'amountCents': serializer.toJson<int>(amountCents),
-      'note': serializer.toJson<String?>(note),
-    };
-  }
-
-  Sale copyWith({
-    String? id,
-    String? farmId,
-    Value<int?> serverVersion = const Value.absent(),
-    Value<int?> baseVersion = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-    Value<DateTime?> deletedAt = const Value.absent(),
-    Value<String?> updatedBy = const Value.absent(),
-    Value<String?> deviceId = const Value.absent(),
-    Value<String?> flockId = const Value.absent(),
-    DateTime? soldOn,
-    SaleItem? item,
-    double? quantity,
-    int? amountCents,
-    Value<String?> note = const Value.absent(),
-  }) => Sale(
-    id: id ?? this.id,
-    farmId: farmId ?? this.farmId,
-    serverVersion: serverVersion.present
-        ? serverVersion.value
-        : this.serverVersion,
-    baseVersion: baseVersion.present ? baseVersion.value : this.baseVersion,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
-    deviceId: deviceId.present ? deviceId.value : this.deviceId,
-    flockId: flockId.present ? flockId.value : this.flockId,
-    soldOn: soldOn ?? this.soldOn,
-    item: item ?? this.item,
-    quantity: quantity ?? this.quantity,
-    amountCents: amountCents ?? this.amountCents,
-    note: note.present ? note.value : this.note,
-  );
-  Sale copyWithCompanion(SalesCompanion data) {
-    return Sale(
-      id: data.id.present ? data.id.value : this.id,
-      farmId: data.farmId.present ? data.farmId.value : this.farmId,
-      serverVersion: data.serverVersion.present
-          ? data.serverVersion.value
-          : this.serverVersion,
-      baseVersion: data.baseVersion.present
-          ? data.baseVersion.value
-          : this.baseVersion,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
-      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      flockId: data.flockId.present ? data.flockId.value : this.flockId,
-      soldOn: data.soldOn.present ? data.soldOn.value : this.soldOn,
-      item: data.item.present ? data.item.value : this.item,
-      quantity: data.quantity.present ? data.quantity.value : this.quantity,
-      amountCents: data.amountCents.present
-          ? data.amountCents.value
-          : this.amountCents,
-      note: data.note.present ? data.note.value : this.note,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('Sale(')
-          ..write('id: $id, ')
-          ..write('farmId: $farmId, ')
-          ..write('serverVersion: $serverVersion, ')
-          ..write('baseVersion: $baseVersion, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('updatedBy: $updatedBy, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('flockId: $flockId, ')
-          ..write('soldOn: $soldOn, ')
-          ..write('item: $item, ')
-          ..write('quantity: $quantity, ')
-          ..write('amountCents: $amountCents, ')
-          ..write('note: $note')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    farmId,
-    serverVersion,
-    baseVersion,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    updatedBy,
-    deviceId,
-    flockId,
-    soldOn,
-    item,
-    quantity,
-    amountCents,
-    note,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is Sale &&
-          other.id == this.id &&
-          other.farmId == this.farmId &&
-          other.serverVersion == this.serverVersion &&
-          other.baseVersion == this.baseVersion &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.updatedBy == this.updatedBy &&
-          other.deviceId == this.deviceId &&
-          other.flockId == this.flockId &&
-          other.soldOn == this.soldOn &&
-          other.item == this.item &&
-          other.quantity == this.quantity &&
-          other.amountCents == this.amountCents &&
-          other.note == this.note);
-}
-
-class SalesCompanion extends UpdateCompanion<Sale> {
-  final Value<String> id;
-  final Value<String> farmId;
-  final Value<int?> serverVersion;
-  final Value<int?> baseVersion;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<DateTime?> deletedAt;
-  final Value<String?> updatedBy;
-  final Value<String?> deviceId;
-  final Value<String?> flockId;
-  final Value<DateTime> soldOn;
-  final Value<SaleItem> item;
-  final Value<double> quantity;
-  final Value<int> amountCents;
-  final Value<String?> note;
-  final Value<int> rowid;
-  const SalesCompanion({
-    this.id = const Value.absent(),
-    this.farmId = const Value.absent(),
-    this.serverVersion = const Value.absent(),
-    this.baseVersion = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.updatedBy = const Value.absent(),
-    this.deviceId = const Value.absent(),
-    this.flockId = const Value.absent(),
-    this.soldOn = const Value.absent(),
-    this.item = const Value.absent(),
-    this.quantity = const Value.absent(),
-    this.amountCents = const Value.absent(),
-    this.note = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  SalesCompanion.insert({
-    this.id = const Value.absent(),
-    required String farmId,
-    this.serverVersion = const Value.absent(),
-    this.baseVersion = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.updatedBy = const Value.absent(),
-    this.deviceId = const Value.absent(),
-    this.flockId = const Value.absent(),
-    required DateTime soldOn,
-    required SaleItem item,
-    required double quantity,
-    required int amountCents,
-    this.note = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : farmId = Value(farmId),
-       soldOn = Value(soldOn),
-       item = Value(item),
-       quantity = Value(quantity),
-       amountCents = Value(amountCents);
-  static Insertable<Sale> custom({
-    Expression<String>? id,
-    Expression<String>? farmId,
-    Expression<int>? serverVersion,
-    Expression<int>? baseVersion,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<DateTime>? deletedAt,
-    Expression<String>? updatedBy,
-    Expression<String>? deviceId,
-    Expression<String>? flockId,
-    Expression<DateTime>? soldOn,
-    Expression<String>? item,
-    Expression<double>? quantity,
-    Expression<int>? amountCents,
-    Expression<String>? note,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (farmId != null) 'farm_id': farmId,
-      if (serverVersion != null) 'server_version': serverVersion,
-      if (baseVersion != null) 'base_version': baseVersion,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (updatedBy != null) 'updated_by': updatedBy,
-      if (deviceId != null) 'device_id': deviceId,
-      if (flockId != null) 'flock_id': flockId,
-      if (soldOn != null) 'sold_on': soldOn,
-      if (item != null) 'item': item,
-      if (quantity != null) 'quantity': quantity,
-      if (amountCents != null) 'amount_cents': amountCents,
-      if (note != null) 'note': note,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  SalesCompanion copyWith({
-    Value<String>? id,
-    Value<String>? farmId,
-    Value<int?>? serverVersion,
-    Value<int?>? baseVersion,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<DateTime?>? deletedAt,
-    Value<String?>? updatedBy,
-    Value<String?>? deviceId,
-    Value<String?>? flockId,
-    Value<DateTime>? soldOn,
-    Value<SaleItem>? item,
-    Value<double>? quantity,
-    Value<int>? amountCents,
-    Value<String?>? note,
-    Value<int>? rowid,
-  }) {
-    return SalesCompanion(
-      id: id ?? this.id,
-      farmId: farmId ?? this.farmId,
-      serverVersion: serverVersion ?? this.serverVersion,
-      baseVersion: baseVersion ?? this.baseVersion,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      updatedBy: updatedBy ?? this.updatedBy,
-      deviceId: deviceId ?? this.deviceId,
-      flockId: flockId ?? this.flockId,
-      soldOn: soldOn ?? this.soldOn,
-      item: item ?? this.item,
-      quantity: quantity ?? this.quantity,
-      amountCents: amountCents ?? this.amountCents,
-      note: note ?? this.note,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (farmId.present) {
-      map['farm_id'] = Variable<String>(farmId.value);
-    }
-    if (serverVersion.present) {
-      map['server_version'] = Variable<int>(serverVersion.value);
-    }
-    if (baseVersion.present) {
-      map['base_version'] = Variable<int>(baseVersion.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
-    }
-    if (updatedBy.present) {
-      map['updated_by'] = Variable<String>(updatedBy.value);
-    }
-    if (deviceId.present) {
-      map['device_id'] = Variable<String>(deviceId.value);
-    }
-    if (flockId.present) {
-      map['flock_id'] = Variable<String>(flockId.value);
-    }
-    if (soldOn.present) {
-      map['sold_on'] = Variable<DateTime>(soldOn.value);
-    }
-    if (item.present) {
-      map['item'] = Variable<String>(
-        $SalesTable.$converteritem.toSql(item.value),
-      );
-    }
-    if (quantity.present) {
-      map['quantity'] = Variable<double>(quantity.value);
-    }
-    if (amountCents.present) {
-      map['amount_cents'] = Variable<int>(amountCents.value);
-    }
-    if (note.present) {
-      map['note'] = Variable<String>(note.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('SalesCompanion(')
-          ..write('id: $id, ')
-          ..write('farmId: $farmId, ')
-          ..write('serverVersion: $serverVersion, ')
-          ..write('baseVersion: $baseVersion, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('updatedBy: $updatedBy, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('flockId: $flockId, ')
-          ..write('soldOn: $soldOn, ')
-          ..write('item: $item, ')
-          ..write('quantity: $quantity, ')
-          ..write('amountCents: $amountCents, ')
-          ..write('note: $note, ')
+          ..write('endedAt: $endedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6506,12 +4718,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $FarmsTable farms = $FarmsTable(this);
-  late final $FlocksTable flocks = $FlocksTable(this);
-  late final $DailyEntriesTable dailyEntries = $DailyEntriesTable(this);
-  late final $RemindersTable reminders = $RemindersTable(this);
-  late final $HealthEventsTable healthEvents = $HealthEventsTable(this);
-  late final $ExpensesTable expenses = $ExpensesTable(this);
-  late final $SalesTable sales = $SalesTable(this);
+  late final $FarmMembersTable farmMembers = $FarmMembersTable(this);
+  late final $EnterprisesTable enterprises = $EnterprisesTable(this);
+  late final $ConsentsTable consents = $ConsentsTable(this);
+  late final $BatchesTable batches = $BatchesTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -6519,12 +4729,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     farms,
-    flocks,
-    dailyEntries,
-    reminders,
-    healthEvents,
-    expenses,
-    sales,
+    farmMembers,
+    enterprises,
+    consents,
+    batches,
     outbox,
   ];
 }
@@ -6540,8 +4748,7 @@ typedef $$FarmsTableCreateCompanionBuilder = FarmsCompanion Function({
   Value<String?> updatedBy,
   Value<String?> deviceId,
   required String name,
-  Value<String?> county,
-  Value<String?> ward,
+  Value<String> county,
   Value<int> rowid,
 });
 typedef $$FarmsTableUpdateCompanionBuilder = FarmsCompanion Function({
@@ -6555,10 +4762,50 @@ typedef $$FarmsTableUpdateCompanionBuilder = FarmsCompanion Function({
   Value<String?> updatedBy,
   Value<String?> deviceId,
   Value<String> name,
-  Value<String?> county,
-  Value<String?> ward,
+  Value<String> county,
   Value<int> rowid,
 });
+
+final class $$FarmsTableReferences
+    extends BaseReferences<_$AppDatabase, $FarmsTable, Farm> {
+  $$FarmsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$FarmMembersTable, List<FarmMember>>
+  _farmMembersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.farmMembers,
+    aliasName: 'farms__id__farm_members__farm_id',
+  );
+
+  $$FarmMembersTableProcessedTableManager get farmMembersRefs {
+    final manager = $$FarmMembersTableTableManager(
+      $_db,
+      $_db.farmMembers,
+    ).filter((f) => f.farmId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_farmMembersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$EnterprisesTable, List<Enterprise>>
+  _enterprisesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.enterprises,
+    aliasName: 'farms__id__enterprises__farm_id',
+  );
+
+  $$EnterprisesTableProcessedTableManager get enterprisesRefs {
+    final manager = $$EnterprisesTableTableManager(
+      $_db,
+      $_db.enterprises,
+    ).filter((f) => f.farmId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_enterprisesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
 
 class $$FarmsTableFilterComposer extends Composer<_$AppDatabase, $FarmsTable> {
   $$FarmsTableFilterComposer({
@@ -6623,10 +4870,55 @@ class $$FarmsTableFilterComposer extends Composer<_$AppDatabase, $FarmsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get ward => $composableBuilder(
-    column: $table.ward,
-    builder: (column) => ColumnFilters(column),
-  );
+  Expression<bool> farmMembersRefs(
+    Expression<bool> Function($$FarmMembersTableFilterComposer f) f,
+  ) {
+    final $$FarmMembersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.farmMembers,
+      getReferencedColumn: (t) => t.farmId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FarmMembersTableFilterComposer(
+            $db: $db,
+            $table: $db.farmMembers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> enterprisesRefs(
+    Expression<bool> Function($$EnterprisesTableFilterComposer f) f,
+  ) {
+    final $$EnterprisesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.enterprises,
+      getReferencedColumn: (t) => t.farmId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EnterprisesTableFilterComposer(
+            $db: $db,
+            $table: $db.enterprises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$FarmsTableOrderingComposer
@@ -6692,11 +4984,6 @@ class $$FarmsTableOrderingComposer
     column: $table.county,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<String> get ward => $composableBuilder(
-    column: $table.ward,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$FarmsTableAnnotationComposer
@@ -6745,8 +5032,55 @@ class $$FarmsTableAnnotationComposer
   GeneratedColumn<String> get county =>
       $composableBuilder(column: $table.county, builder: (column) => column);
 
-  GeneratedColumn<String> get ward =>
-      $composableBuilder(column: $table.ward, builder: (column) => column);
+  Expression<T> farmMembersRefs<T extends Object>(
+    Expression<T> Function($$FarmMembersTableAnnotationComposer a) f,
+  ) {
+    final $$FarmMembersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.farmMembers,
+      getReferencedColumn: (t) => t.farmId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FarmMembersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.farmMembers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> enterprisesRefs<T extends Object>(
+    Expression<T> Function($$EnterprisesTableAnnotationComposer a) f,
+  ) {
+    final $$EnterprisesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.enterprises,
+      getReferencedColumn: (t) => t.farmId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EnterprisesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.enterprises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$FarmsTableTableManager
@@ -6760,9 +5094,9 @@ class $$FarmsTableTableManager
           $$FarmsTableAnnotationComposer,
           $$FarmsTableCreateCompanionBuilder,
           $$FarmsTableUpdateCompanionBuilder,
-          (Farm, BaseReferences<_$AppDatabase, $FarmsTable, Farm>),
+          (Farm, $$FarmsTableReferences),
           Farm,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool farmMembersRefs, bool enterprisesRefs})
         > {
   $$FarmsTableTableManager(_$AppDatabase db, $FarmsTable table)
     : super(
@@ -6787,8 +5121,7 @@ class $$FarmsTableTableManager
                 Value<String?> updatedBy = const Value.absent(),
                 Value<String?> deviceId = const Value.absent(),
                 Value<String> name = const Value.absent(),
-                Value<String?> county = const Value.absent(),
-                Value<String?> ward = const Value.absent(),
+                Value<String> county = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FarmsCompanion(
                 id: id,
@@ -6802,7 +5135,6 @@ class $$FarmsTableTableManager
                 deviceId: deviceId,
                 name: name,
                 county: county,
-                ward: ward,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6817,8 +5149,7 @@ class $$FarmsTableTableManager
                 Value<String?> updatedBy = const Value.absent(),
                 Value<String?> deviceId = const Value.absent(),
                 required String name,
-                Value<String?> county = const Value.absent(),
-                Value<String?> ward = const Value.absent(),
+                Value<String> county = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FarmsCompanion.insert(
                 id: id,
@@ -6832,22 +5163,71 @@ class $$FarmsTableTableManager
                 deviceId: deviceId,
                 name: name,
                 county: county,
-                ward: ward,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<$FarmsTable, Farm>(table),
-                  BaseReferences<_$AppDatabase, $FarmsTable, Farm>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  $$FarmsTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback:
+              ({farmMembersRefs = false, enterprisesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (farmMembersRefs) db.farmMembers,
+                    if (enterprisesRefs) db.enterprises,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (farmMembersRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Farm,
+                          $FarmsTable,
+                          FarmMember,
+                          $FarmMembersTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FarmsTableReferences
+                              ._farmMembersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FarmsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).farmMembersRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'farm_id',
+                          typedResults: items,
+                        ),
+                      if (enterprisesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Farm,
+                          $FarmsTable,
+                          Enterprise,
+                          $EnterprisesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FarmsTableReferences
+                              ._enterprisesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FarmsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).enterprisesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'farm_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
         ),
       );
 }
@@ -6862,11 +5242,1028 @@ typedef $$FarmsTableProcessedTableManager =
       $$FarmsTableAnnotationComposer,
       $$FarmsTableCreateCompanionBuilder,
       $$FarmsTableUpdateCompanionBuilder,
-      (Farm, BaseReferences<_$AppDatabase, $FarmsTable, Farm>),
+      (Farm, $$FarmsTableReferences),
       Farm,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool farmMembersRefs, bool enterprisesRefs})
     >;
-typedef $$FlocksTableCreateCompanionBuilder = FlocksCompanion Function({
+typedef $$FarmMembersTableCreateCompanionBuilder =
+    FarmMembersCompanion Function({
+      Value<String> id,
+      required String farmId,
+      Value<int?> serverVersion,
+      Value<int?> baseVersion,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String?> updatedBy,
+      Value<String?> deviceId,
+      Value<String?> userId,
+      required String displayName,
+      required MemberRole role,
+      Value<bool> active,
+      Value<int> rowid,
+    });
+typedef $$FarmMembersTableUpdateCompanionBuilder =
+    FarmMembersCompanion Function({
+      Value<String> id,
+      Value<String> farmId,
+      Value<int?> serverVersion,
+      Value<int?> baseVersion,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String?> updatedBy,
+      Value<String?> deviceId,
+      Value<String?> userId,
+      Value<String> displayName,
+      Value<MemberRole> role,
+      Value<bool> active,
+      Value<int> rowid,
+    });
+
+final class $$FarmMembersTableReferences
+    extends BaseReferences<_$AppDatabase, $FarmMembersTable, FarmMember> {
+  $$FarmMembersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $FarmsTable _farmIdTable(_$AppDatabase db) =>
+      db.farms.createAlias('farm_members__farm_id__farms__id');
+
+  $$FarmsTableProcessedTableManager get farmId {
+    final $_column = $_itemColumn<String>('farm_id')!;
+
+    final manager = $$FarmsTableTableManager(
+      $_db,
+      $_db.farms,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_farmIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$FarmMembersTableFilterComposer
+    extends Composer<_$AppDatabase, $FarmMembersTable> {
+  $$FarmMembersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<MemberRole, MemberRole, String> get role =>
+      $composableBuilder(
+        column: $table.role,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FarmsTableFilterComposer get farmId {
+    final $$FarmsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.farmId,
+      referencedTable: $db.farms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FarmsTableFilterComposer(
+            $db: $db,
+            $table: $db.farms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FarmMembersTableOrderingComposer
+    extends Composer<_$AppDatabase, $FarmMembersTable> {
+  $$FarmMembersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FarmsTableOrderingComposer get farmId {
+    final $$FarmsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.farmId,
+      referencedTable: $db.farms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FarmsTableOrderingComposer(
+            $db: $db,
+            $table: $db.farms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FarmMembersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FarmMembersTable> {
+  $$FarmMembersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<MemberRole, String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  $$FarmsTableAnnotationComposer get farmId {
+    final $$FarmsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.farmId,
+      referencedTable: $db.farms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FarmsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.farms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FarmMembersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FarmMembersTable,
+          FarmMember,
+          $$FarmMembersTableFilterComposer,
+          $$FarmMembersTableOrderingComposer,
+          $$FarmMembersTableAnnotationComposer,
+          $$FarmMembersTableCreateCompanionBuilder,
+          $$FarmMembersTableUpdateCompanionBuilder,
+          (FarmMember, $$FarmMembersTableReferences),
+          FarmMember,
+          PrefetchHooks Function({bool farmId})
+        > {
+  $$FarmMembersTableTableManager(_$AppDatabase db, $FarmMembersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FarmMembersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FarmMembersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FarmMembersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> farmId = const Value.absent(),
+                Value<int?> serverVersion = const Value.absent(),
+                Value<int?> baseVersion = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> updatedBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<MemberRole> role = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FarmMembersCompanion(
+                id: id,
+                farmId: farmId,
+                serverVersion: serverVersion,
+                baseVersion: baseVersion,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                updatedBy: updatedBy,
+                deviceId: deviceId,
+                userId: userId,
+                displayName: displayName,
+                role: role,
+                active: active,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required String farmId,
+                Value<int?> serverVersion = const Value.absent(),
+                Value<int?> baseVersion = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> updatedBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                required String displayName,
+                required MemberRole role,
+                Value<bool> active = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FarmMembersCompanion.insert(
+                id: id,
+                farmId: farmId,
+                serverVersion: serverVersion,
+                baseVersion: baseVersion,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                updatedBy: updatedBy,
+                deviceId: deviceId,
+                userId: userId,
+                displayName: displayName,
+                role: role,
+                active: active,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FarmMembersTable, FarmMember>(table),
+                  $$FarmMembersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({farmId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (farmId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.farmId,
+                        referencedTable: $$FarmMembersTableReferences
+                            ._farmIdTable(db),
+                        referencedColumn: $$FarmMembersTableReferences
+                            ._farmIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FarmMembersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FarmMembersTable,
+      FarmMember,
+      $$FarmMembersTableFilterComposer,
+      $$FarmMembersTableOrderingComposer,
+      $$FarmMembersTableAnnotationComposer,
+      $$FarmMembersTableCreateCompanionBuilder,
+      $$FarmMembersTableUpdateCompanionBuilder,
+      (FarmMember, $$FarmMembersTableReferences),
+      FarmMember,
+      PrefetchHooks Function({bool farmId})
+    >;
+typedef $$EnterprisesTableCreateCompanionBuilder =
+    EnterprisesCompanion Function({
+      Value<String> id,
+      required String farmId,
+      Value<int?> serverVersion,
+      Value<int?> baseVersion,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String?> updatedBy,
+      Value<String?> deviceId,
+      required EnterpriseType type,
+      required String name,
+      Value<bool> active,
+      Value<int> rowid,
+    });
+typedef $$EnterprisesTableUpdateCompanionBuilder =
+    EnterprisesCompanion Function({
+      Value<String> id,
+      Value<String> farmId,
+      Value<int?> serverVersion,
+      Value<int?> baseVersion,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String?> updatedBy,
+      Value<String?> deviceId,
+      Value<EnterpriseType> type,
+      Value<String> name,
+      Value<bool> active,
+      Value<int> rowid,
+    });
+
+final class $$EnterprisesTableReferences
+    extends BaseReferences<_$AppDatabase, $EnterprisesTable, Enterprise> {
+  $$EnterprisesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $FarmsTable _farmIdTable(_$AppDatabase db) =>
+      db.farms.createAlias('enterprises__farm_id__farms__id');
+
+  $$FarmsTableProcessedTableManager get farmId {
+    final $_column = $_itemColumn<String>('farm_id')!;
+
+    final manager = $$FarmsTableTableManager(
+      $_db,
+      $_db.farms,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_farmIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$BatchesTable, List<Batch>> _batchesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.batches,
+    aliasName: 'enterprises__id__batches__enterprise_id',
+  );
+
+  $$BatchesTableProcessedTableManager get batchesRefs {
+    final manager = $$BatchesTableTableManager(
+      $_db,
+      $_db.batches,
+    ).filter((f) => f.enterpriseId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_batchesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$EnterprisesTableFilterComposer
+    extends Composer<_$AppDatabase, $EnterprisesTable> {
+  $$EnterprisesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<EnterpriseType, EnterpriseType, String>
+  get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FarmsTableFilterComposer get farmId {
+    final $$FarmsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.farmId,
+      referencedTable: $db.farms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FarmsTableFilterComposer(
+            $db: $db,
+            $table: $db.farms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> batchesRefs(
+    Expression<bool> Function($$BatchesTableFilterComposer f) f,
+  ) {
+    final $$BatchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batches,
+      getReferencedColumn: (t) => t.enterpriseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchesTableFilterComposer(
+            $db: $db,
+            $table: $db.batches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$EnterprisesTableOrderingComposer
+    extends Composer<_$AppDatabase, $EnterprisesTable> {
+  $$EnterprisesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FarmsTableOrderingComposer get farmId {
+    final $$FarmsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.farmId,
+      referencedTable: $db.farms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FarmsTableOrderingComposer(
+            $db: $db,
+            $table: $db.farms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$EnterprisesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $EnterprisesTable> {
+  $$EnterprisesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<EnterpriseType, String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  $$FarmsTableAnnotationComposer get farmId {
+    final $$FarmsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.farmId,
+      referencedTable: $db.farms,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FarmsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.farms,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> batchesRefs<T extends Object>(
+    Expression<T> Function($$BatchesTableAnnotationComposer a) f,
+  ) {
+    final $$BatchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.batches,
+      getReferencedColumn: (t) => t.enterpriseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BatchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.batches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$EnterprisesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $EnterprisesTable,
+          Enterprise,
+          $$EnterprisesTableFilterComposer,
+          $$EnterprisesTableOrderingComposer,
+          $$EnterprisesTableAnnotationComposer,
+          $$EnterprisesTableCreateCompanionBuilder,
+          $$EnterprisesTableUpdateCompanionBuilder,
+          (Enterprise, $$EnterprisesTableReferences),
+          Enterprise,
+          PrefetchHooks Function({bool farmId, bool batchesRefs})
+        > {
+  $$EnterprisesTableTableManager(_$AppDatabase db, $EnterprisesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EnterprisesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EnterprisesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EnterprisesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> farmId = const Value.absent(),
+                Value<int?> serverVersion = const Value.absent(),
+                Value<int?> baseVersion = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> updatedBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<EnterpriseType> type = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EnterprisesCompanion(
+                id: id,
+                farmId: farmId,
+                serverVersion: serverVersion,
+                baseVersion: baseVersion,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                updatedBy: updatedBy,
+                deviceId: deviceId,
+                type: type,
+                name: name,
+                active: active,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required String farmId,
+                Value<int?> serverVersion = const Value.absent(),
+                Value<int?> baseVersion = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> updatedBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                required EnterpriseType type,
+                required String name,
+                Value<bool> active = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EnterprisesCompanion.insert(
+                id: id,
+                farmId: farmId,
+                serverVersion: serverVersion,
+                baseVersion: baseVersion,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                updatedBy: updatedBy,
+                deviceId: deviceId,
+                type: type,
+                name: name,
+                active: active,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EnterprisesTable, Enterprise>(table),
+                  $$EnterprisesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({farmId = false, batchesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (batchesRefs) db.batches],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (farmId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.farmId,
+                        referencedTable: $$EnterprisesTableReferences
+                            ._farmIdTable(db),
+                        referencedColumn: $$EnterprisesTableReferences
+                            ._farmIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (batchesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      Enterprise,
+                      $EnterprisesTable,
+                      Batch,
+                      $BatchesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$EnterprisesTableReferences
+                          ._batchesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$EnterprisesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).batchesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'enterprise_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$EnterprisesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $EnterprisesTable,
+      Enterprise,
+      $$EnterprisesTableFilterComposer,
+      $$EnterprisesTableOrderingComposer,
+      $$EnterprisesTableAnnotationComposer,
+      $$EnterprisesTableCreateCompanionBuilder,
+      $$EnterprisesTableUpdateCompanionBuilder,
+      (Enterprise, $$EnterprisesTableReferences),
+      Enterprise,
+      PrefetchHooks Function({bool farmId, bool batchesRefs})
+    >;
+typedef $$ConsentsTableCreateCompanionBuilder = ConsentsCompanion Function({
   Value<String> id,
   required String farmId,
   Value<int?> serverVersion,
@@ -6876,16 +6273,14 @@ typedef $$FlocksTableCreateCompanionBuilder = FlocksCompanion Function({
   Value<DateTime?> deletedAt,
   Value<String?> updatedBy,
   Value<String?> deviceId,
-  required String name,
-  required BirdType birdType,
-  Value<String?> breed,
-  Value<String?> hatchery,
-  required DateTime startDate,
-  required int chicksPlaced,
-  Value<FlockStatus> status,
+  required String userId,
+  required DocType docType,
+  required String docVersion,
+  required DateTime acceptedAt,
+  Value<DateTime?> withdrawnAt,
   Value<int> rowid,
 });
-typedef $$FlocksTableUpdateCompanionBuilder = FlocksCompanion Function({
+typedef $$ConsentsTableUpdateCompanionBuilder = ConsentsCompanion Function({
   Value<String> id,
   Value<String> farmId,
   Value<int?> serverVersion,
@@ -6895,116 +6290,436 @@ typedef $$FlocksTableUpdateCompanionBuilder = FlocksCompanion Function({
   Value<DateTime?> deletedAt,
   Value<String?> updatedBy,
   Value<String?> deviceId,
-  Value<String> name,
-  Value<BirdType> birdType,
-  Value<String?> breed,
-  Value<String?> hatchery,
-  Value<DateTime> startDate,
-  Value<int> chicksPlaced,
-  Value<FlockStatus> status,
+  Value<String> userId,
+  Value<DocType> docType,
+  Value<String> docVersion,
+  Value<DateTime> acceptedAt,
+  Value<DateTime?> withdrawnAt,
   Value<int> rowid,
 });
 
-final class $$FlocksTableReferences
-    extends BaseReferences<_$AppDatabase, $FlocksTable, Flock> {
-  $$FlocksTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$DailyEntriesTable, List<DailyEntry>>
-  _dailyEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.dailyEntries,
-    aliasName: 'flocks__id__daily_entries__flock_id',
+class $$ConsentsTableFilterComposer
+    extends Composer<_$AppDatabase, $ConsentsTable> {
+  $$ConsentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
   );
 
-  $$DailyEntriesTableProcessedTableManager get dailyEntriesRefs {
-    final manager = $$DailyEntriesTableTableManager(
-      $_db,
-      $_db.dailyEntries,
-    ).filter((f) => f.flockId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_dailyEntriesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<$RemindersTable, List<Reminder>>
-  _remindersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.reminders,
-    aliasName: 'flocks__id__reminders__flock_id',
+  ColumnFilters<String> get farmId => $composableBuilder(
+    column: $table.farmId,
+    builder: (column) => ColumnFilters(column),
   );
 
-  $$RemindersTableProcessedTableManager get remindersRefs {
-    final manager = $$RemindersTableTableManager(
-      $_db,
-      $_db.reminders,
-    ).filter((f) => f.flockId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_remindersRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<$HealthEventsTable, List<HealthEvent>>
-  _healthEventsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.healthEvents,
-    aliasName: 'flocks__id__health_events__flock_id',
+  ColumnFilters<int> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => ColumnFilters(column),
   );
 
-  $$HealthEventsTableProcessedTableManager get healthEventsRefs {
-    final manager = $$HealthEventsTableTableManager(
-      $_db,
-      $_db.healthEvents,
-    ).filter((f) => f.flockId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_healthEventsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<$ExpensesTable, List<Expense>> _expensesRefsTable(
-    _$AppDatabase db,
-  ) => MultiTypedResultKey.fromTable(
-    db.expenses,
-    aliasName: 'flocks__id__expenses__flock_id',
+  ColumnFilters<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => ColumnFilters(column),
   );
 
-  $$ExpensesTableProcessedTableManager get expensesRefs {
-    final manager = $$ExpensesTableTableManager(
-      $_db,
-      $_db.expenses,
-    ).filter((f) => f.flockId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_expensesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<$SalesTable, List<Sale>> _salesRefsTable(
-    _$AppDatabase db,
-  ) => MultiTypedResultKey.fromTable(
-    db.sales,
-    aliasName: 'flocks__id__sales__flock_id',
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
   );
 
-  $$SalesTableProcessedTableManager get salesRefs {
-    final manager = $$SalesTableTableManager(
-      $_db,
-      $_db.sales,
-    ).filter((f) => f.flockId.id.sqlEquals($_itemColumn<String>('id')!));
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-    final cache = $_typedResult.readTableOrNull(_salesRefsTable($_db));
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DocType, DocType, String> get docType =>
+      $composableBuilder(
+        column: $table.docType,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get docVersion => $composableBuilder(
+    column: $table.docVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get acceptedAt => $composableBuilder(
+    column: $table.acceptedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get withdrawnAt => $composableBuilder(
+    column: $table.withdrawnAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ConsentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ConsentsTable> {
+  $$ConsentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get farmId => $composableBuilder(
+    column: $table.farmId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get docType => $composableBuilder(
+    column: $table.docType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get docVersion => $composableBuilder(
+    column: $table.docVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get acceptedAt => $composableBuilder(
+    column: $table.acceptedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get withdrawnAt => $composableBuilder(
+    column: $table.withdrawnAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ConsentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ConsentsTable> {
+  $$ConsentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get farmId =>
+      $composableBuilder(column: $table.farmId, builder: (column) => column);
+
+  GeneratedColumn<int> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get baseVersion => $composableBuilder(
+    column: $table.baseVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DocType, String> get docType =>
+      $composableBuilder(column: $table.docType, builder: (column) => column);
+
+  GeneratedColumn<String> get docVersion => $composableBuilder(
+    column: $table.docVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get acceptedAt => $composableBuilder(
+    column: $table.acceptedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get withdrawnAt => $composableBuilder(
+    column: $table.withdrawnAt,
+    builder: (column) => column,
+  );
+}
+
+class $$ConsentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ConsentsTable,
+          Consent,
+          $$ConsentsTableFilterComposer,
+          $$ConsentsTableOrderingComposer,
+          $$ConsentsTableAnnotationComposer,
+          $$ConsentsTableCreateCompanionBuilder,
+          $$ConsentsTableUpdateCompanionBuilder,
+          (Consent, BaseReferences<_$AppDatabase, $ConsentsTable, Consent>),
+          Consent,
+          PrefetchHooks Function()
+        > {
+  $$ConsentsTableTableManager(_$AppDatabase db, $ConsentsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConsentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ConsentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ConsentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> farmId = const Value.absent(),
+                Value<int?> serverVersion = const Value.absent(),
+                Value<int?> baseVersion = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> updatedBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<DocType> docType = const Value.absent(),
+                Value<String> docVersion = const Value.absent(),
+                Value<DateTime> acceptedAt = const Value.absent(),
+                Value<DateTime?> withdrawnAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConsentsCompanion(
+                id: id,
+                farmId: farmId,
+                serverVersion: serverVersion,
+                baseVersion: baseVersion,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                updatedBy: updatedBy,
+                deviceId: deviceId,
+                userId: userId,
+                docType: docType,
+                docVersion: docVersion,
+                acceptedAt: acceptedAt,
+                withdrawnAt: withdrawnAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                required String farmId,
+                Value<int?> serverVersion = const Value.absent(),
+                Value<int?> baseVersion = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> updatedBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                required String userId,
+                required DocType docType,
+                required String docVersion,
+                required DateTime acceptedAt,
+                Value<DateTime?> withdrawnAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConsentsCompanion.insert(
+                id: id,
+                farmId: farmId,
+                serverVersion: serverVersion,
+                baseVersion: baseVersion,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                updatedBy: updatedBy,
+                deviceId: deviceId,
+                userId: userId,
+                docType: docType,
+                docVersion: docVersion,
+                acceptedAt: acceptedAt,
+                withdrawnAt: withdrawnAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ConsentsTable, Consent>(table),
+                  BaseReferences<_$AppDatabase, $ConsentsTable, Consent>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ConsentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ConsentsTable,
+      Consent,
+      $$ConsentsTableFilterComposer,
+      $$ConsentsTableOrderingComposer,
+      $$ConsentsTableAnnotationComposer,
+      $$ConsentsTableCreateCompanionBuilder,
+      $$ConsentsTableUpdateCompanionBuilder,
+      (Consent, BaseReferences<_$AppDatabase, $ConsentsTable, Consent>),
+      Consent,
+      PrefetchHooks Function()
+    >;
+typedef $$BatchesTableCreateCompanionBuilder = BatchesCompanion Function({
+  Value<String> id,
+  required String farmId,
+  Value<int?> serverVersion,
+  Value<int?> baseVersion,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> updatedBy,
+  Value<String?> deviceId,
+  required String enterpriseId,
+  required String name,
+  required DateTime startDate,
+  required int chicksIn,
+  Value<String?> breed,
+  Value<int?> chickCostCents,
+  Value<String> currency,
+  Value<PriceUnit> priceUnit,
+  Value<int?> targetPriceCents,
+  Value<int> alertDeathsDay,
+  Value<BatchStatus> status,
+  Value<DateTime?> endedAt,
+  Value<int> rowid,
+});
+typedef $$BatchesTableUpdateCompanionBuilder = BatchesCompanion Function({
+  Value<String> id,
+  Value<String> farmId,
+  Value<int?> serverVersion,
+  Value<int?> baseVersion,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String?> updatedBy,
+  Value<String?> deviceId,
+  Value<String> enterpriseId,
+  Value<String> name,
+  Value<DateTime> startDate,
+  Value<int> chicksIn,
+  Value<String?> breed,
+  Value<int?> chickCostCents,
+  Value<String> currency,
+  Value<PriceUnit> priceUnit,
+  Value<int?> targetPriceCents,
+  Value<int> alertDeathsDay,
+  Value<BatchStatus> status,
+  Value<DateTime?> endedAt,
+  Value<int> rowid,
+});
+
+final class $$BatchesTableReferences
+    extends BaseReferences<_$AppDatabase, $BatchesTable, Batch> {
+  $$BatchesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $EnterprisesTable _enterpriseIdTable(_$AppDatabase db) =>
+      db.enterprises.createAlias('batches__enterprise_id__enterprises__id');
+
+  $$EnterprisesTableProcessedTableManager get enterpriseId {
+    final $_column = $_itemColumn<String>('enterprise_id')!;
+
+    final manager = $$EnterprisesTableTableManager(
+      $_db,
+      $_db.enterprises,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_enterpriseIdTable($_db));
+    if (item == null) return manager;
     return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
+      manager.$state.copyWith(prefetchedData: [item]),
     );
   }
 }
 
-class $$FlocksTableFilterComposer
-    extends Composer<_$AppDatabase, $FlocksTable> {
-  $$FlocksTableFilterComposer({
+class $$BatchesTableFilterComposer
+    extends Composer<_$AppDatabase, $BatchesTable> {
+  $$BatchesTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7061,167 +6776,85 @@ class $$FlocksTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<BirdType, BirdType, String> get birdType =>
-      $composableBuilder(
-        column: $table.birdType,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnFilters<DateTime> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chicksIn => $composableBuilder(
+    column: $table.chicksIn,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get breed => $composableBuilder(
     column: $table.breed,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get hatchery => $composableBuilder(
-    column: $table.hatchery,
+  ColumnFilters<int> get chickCostCents => $composableBuilder(
+    column: $table.chickCostCents,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get startDate => $composableBuilder(
-    column: $table.startDate,
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get chicksPlaced => $composableBuilder(
-    column: $table.chicksPlaced,
+  ColumnWithTypeConverterFilters<PriceUnit, PriceUnit, String> get priceUnit =>
+      $composableBuilder(
+        column: $table.priceUnit,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get targetPriceCents => $composableBuilder(
+    column: $table.targetPriceCents,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnWithTypeConverterFilters<FlockStatus, FlockStatus, String> get status =>
+  ColumnFilters<int> get alertDeathsDay => $composableBuilder(
+    column: $table.alertDeathsDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<BatchStatus, BatchStatus, String> get status =>
       $composableBuilder(
         column: $table.status,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
-  Expression<bool> dailyEntriesRefs(
-    Expression<bool> Function($$DailyEntriesTableFilterComposer f) f,
-  ) {
-    final $$DailyEntriesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.dailyEntries,
-      getReferencedColumn: (t) => t.flockId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DailyEntriesTableFilterComposer(
-            $db: $db,
-            $table: $db.dailyEntries,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
+  ColumnFilters<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  Expression<bool> remindersRefs(
-    Expression<bool> Function($$RemindersTableFilterComposer f) f,
-  ) {
-    final $$RemindersTableFilterComposer composer = $composerBuilder(
+  $$EnterprisesTableFilterComposer get enterpriseId {
+    final $$EnterprisesTableFilterComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.reminders,
-      getReferencedColumn: (t) => t.flockId,
+      getCurrentColumn: (t) => t.enterpriseId,
+      referencedTable: $db.enterprises,
+      getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$RemindersTableFilterComposer(
+          }) => $$EnterprisesTableFilterComposer(
             $db: $db,
-            $table: $db.reminders,
+            $table: $db.enterprises,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
                 $removeJoinBuilderFromRootComposer,
           ),
     );
-    return f(composer);
-  }
-
-  Expression<bool> healthEventsRefs(
-    Expression<bool> Function($$HealthEventsTableFilterComposer f) f,
-  ) {
-    final $$HealthEventsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.healthEvents,
-      getReferencedColumn: (t) => t.flockId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$HealthEventsTableFilterComposer(
-            $db: $db,
-            $table: $db.healthEvents,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> expensesRefs(
-    Expression<bool> Function($$ExpensesTableFilterComposer f) f,
-  ) {
-    final $$ExpensesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.expenses,
-      getReferencedColumn: (t) => t.flockId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ExpensesTableFilterComposer(
-            $db: $db,
-            $table: $db.expenses,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<bool> salesRefs(
-    Expression<bool> Function($$SalesTableFilterComposer f) f,
-  ) {
-    final $$SalesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.sales,
-      getReferencedColumn: (t) => t.flockId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$SalesTableFilterComposer(
-            $db: $db,
-            $table: $db.sales,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
+    return composer;
   }
 }
 
-class $$FlocksTableOrderingComposer
-    extends Composer<_$AppDatabase, $FlocksTable> {
-  $$FlocksTableOrderingComposer({
+class $$BatchesTableOrderingComposer
+    extends Composer<_$AppDatabase, $BatchesTable> {
+  $$BatchesTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7278,8 +6911,13 @@ class $$FlocksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get birdType => $composableBuilder(
-    column: $table.birdType,
+  ColumnOrderings<DateTime> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get chicksIn => $composableBuilder(
+    column: $table.chicksIn,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7288,18 +6926,28 @@ class $$FlocksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get hatchery => $composableBuilder(
-    column: $table.hatchery,
+  ColumnOrderings<int> get chickCostCents => $composableBuilder(
+    column: $table.chickCostCents,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get startDate => $composableBuilder(
-    column: $table.startDate,
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get chicksPlaced => $composableBuilder(
-    column: $table.chicksPlaced,
+  ColumnOrderings<String> get priceUnit => $composableBuilder(
+    column: $table.priceUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get targetPriceCents => $composableBuilder(
+    column: $table.targetPriceCents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get alertDeathsDay => $composableBuilder(
+    column: $table.alertDeathsDay,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7307,11 +6955,39 @@ class $$FlocksTableOrderingComposer
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$EnterprisesTableOrderingComposer get enterpriseId {
+    final $$EnterprisesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.enterpriseId,
+      referencedTable: $db.enterprises,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EnterprisesTableOrderingComposer(
+            $db: $db,
+            $table: $db.enterprises,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
-class $$FlocksTableAnnotationComposer
-    extends Composer<_$AppDatabase, $FlocksTable> {
-  $$FlocksTableAnnotationComposer({
+class $$BatchesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BatchesTable> {
+  $$BatchesTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
@@ -7352,184 +7028,92 @@ class $$FlocksTableAnnotationComposer
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<BirdType, String> get birdType =>
-      $composableBuilder(column: $table.birdType, builder: (column) => column);
+  GeneratedColumn<DateTime> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<int> get chicksIn =>
+      $composableBuilder(column: $table.chicksIn, builder: (column) => column);
 
   GeneratedColumn<String> get breed =>
       $composableBuilder(column: $table.breed, builder: (column) => column);
 
-  GeneratedColumn<String> get hatchery =>
-      $composableBuilder(column: $table.hatchery, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get startDate =>
-      $composableBuilder(column: $table.startDate, builder: (column) => column);
-
-  GeneratedColumn<int> get chicksPlaced => $composableBuilder(
-    column: $table.chicksPlaced,
+  GeneratedColumn<int> get chickCostCents => $composableBuilder(
+    column: $table.chickCostCents,
     builder: (column) => column,
   );
 
-  GeneratedColumnWithTypeConverter<FlockStatus, String> get status =>
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<PriceUnit, String> get priceUnit =>
+      $composableBuilder(column: $table.priceUnit, builder: (column) => column);
+
+  GeneratedColumn<int> get targetPriceCents => $composableBuilder(
+    column: $table.targetPriceCents,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get alertDeathsDay => $composableBuilder(
+    column: $table.alertDeathsDay,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<BatchStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
-  Expression<T> dailyEntriesRefs<T extends Object>(
-    Expression<T> Function($$DailyEntriesTableAnnotationComposer a) f,
-  ) {
-    final $$DailyEntriesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.dailyEntries,
-      getReferencedColumn: (t) => t.flockId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$DailyEntriesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.dailyEntries,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
+  GeneratedColumn<DateTime> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
 
-  Expression<T> remindersRefs<T extends Object>(
-    Expression<T> Function($$RemindersTableAnnotationComposer a) f,
-  ) {
-    final $$RemindersTableAnnotationComposer composer = $composerBuilder(
+  $$EnterprisesTableAnnotationComposer get enterpriseId {
+    final $$EnterprisesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.reminders,
-      getReferencedColumn: (t) => t.flockId,
+      getCurrentColumn: (t) => t.enterpriseId,
+      referencedTable: $db.enterprises,
+      getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$RemindersTableAnnotationComposer(
+          }) => $$EnterprisesTableAnnotationComposer(
             $db: $db,
-            $table: $db.reminders,
+            $table: $db.enterprises,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
                 $removeJoinBuilderFromRootComposer,
           ),
     );
-    return f(composer);
-  }
-
-  Expression<T> healthEventsRefs<T extends Object>(
-    Expression<T> Function($$HealthEventsTableAnnotationComposer a) f,
-  ) {
-    final $$HealthEventsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.healthEvents,
-      getReferencedColumn: (t) => t.flockId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$HealthEventsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.healthEvents,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> expensesRefs<T extends Object>(
-    Expression<T> Function($$ExpensesTableAnnotationComposer a) f,
-  ) {
-    final $$ExpensesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.expenses,
-      getReferencedColumn: (t) => t.flockId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ExpensesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.expenses,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-
-  Expression<T> salesRefs<T extends Object>(
-    Expression<T> Function($$SalesTableAnnotationComposer a) f,
-  ) {
-    final $$SalesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.sales,
-      getReferencedColumn: (t) => t.flockId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$SalesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.sales,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
+    return composer;
   }
 }
 
-class $$FlocksTableTableManager
+class $$BatchesTableTableManager
     extends
         RootTableManager<
           _$AppDatabase,
-          $FlocksTable,
-          Flock,
-          $$FlocksTableFilterComposer,
-          $$FlocksTableOrderingComposer,
-          $$FlocksTableAnnotationComposer,
-          $$FlocksTableCreateCompanionBuilder,
-          $$FlocksTableUpdateCompanionBuilder,
-          (Flock, $$FlocksTableReferences),
-          Flock,
-          PrefetchHooks Function({
-            bool dailyEntriesRefs,
-            bool remindersRefs,
-            bool healthEventsRefs,
-            bool expensesRefs,
-            bool salesRefs,
-          })
+          $BatchesTable,
+          Batch,
+          $$BatchesTableFilterComposer,
+          $$BatchesTableOrderingComposer,
+          $$BatchesTableAnnotationComposer,
+          $$BatchesTableCreateCompanionBuilder,
+          $$BatchesTableUpdateCompanionBuilder,
+          (Batch, $$BatchesTableReferences),
+          Batch,
+          PrefetchHooks Function({bool enterpriseId})
         > {
-  $$FlocksTableTableManager(_$AppDatabase db, $FlocksTable table)
+  $$BatchesTableTableManager(_$AppDatabase db, $BatchesTable table)
     : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$FlocksTableFilterComposer($db: db, $table: table),
+              $$BatchesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$FlocksTableOrderingComposer($db: db, $table: table),
+              $$BatchesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$FlocksTableAnnotationComposer($db: db, $table: table),
+              $$BatchesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -7541,53 +7125,20 @@ class $$FlocksTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<String?> updatedBy = const Value.absent(),
                 Value<String?> deviceId = const Value.absent(),
+                Value<String> enterpriseId = const Value.absent(),
                 Value<String> name = const Value.absent(),
-                Value<BirdType> birdType = const Value.absent(),
-                Value<String?> breed = const Value.absent(),
-                Value<String?> hatchery = const Value.absent(),
                 Value<DateTime> startDate = const Value.absent(),
-                Value<int> chicksPlaced = const Value.absent(),
-                Value<FlockStatus> status = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => FlocksCompanion(
-                id: id,
-                farmId: farmId,
-                serverVersion: serverVersion,
-                baseVersion: baseVersion,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                updatedBy: updatedBy,
-                deviceId: deviceId,
-                name: name,
-                birdType: birdType,
-                breed: breed,
-                hatchery: hatchery,
-                startDate: startDate,
-                chicksPlaced: chicksPlaced,
-                status: status,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                required String farmId,
-                Value<int?> serverVersion = const Value.absent(),
-                Value<int?> baseVersion = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String?> updatedBy = const Value.absent(),
-                Value<String?> deviceId = const Value.absent(),
-                required String name,
-                required BirdType birdType,
+                Value<int> chicksIn = const Value.absent(),
                 Value<String?> breed = const Value.absent(),
-                Value<String?> hatchery = const Value.absent(),
-                required DateTime startDate,
-                required int chicksPlaced,
-                Value<FlockStatus> status = const Value.absent(),
+                Value<int?> chickCostCents = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<PriceUnit> priceUnit = const Value.absent(),
+                Value<int?> targetPriceCents = const Value.absent(),
+                Value<int> alertDeathsDay = const Value.absent(),
+                Value<BatchStatus> status = const Value.absent(),
+                Value<DateTime?> endedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => FlocksCompanion.insert(
+              }) => BatchesCompanion(
                 id: id,
                 farmId: farmId,
                 serverVersion: serverVersion,
@@ -7597,557 +7148,18 @@ class $$FlocksTableTableManager
                 deletedAt: deletedAt,
                 updatedBy: updatedBy,
                 deviceId: deviceId,
+                enterpriseId: enterpriseId,
                 name: name,
-                birdType: birdType,
-                breed: breed,
-                hatchery: hatchery,
                 startDate: startDate,
-                chicksPlaced: chicksPlaced,
+                chicksIn: chicksIn,
+                breed: breed,
+                chickCostCents: chickCostCents,
+                currency: currency,
+                priceUnit: priceUnit,
+                targetPriceCents: targetPriceCents,
+                alertDeathsDay: alertDeathsDay,
                 status: status,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$FlocksTable, Flock>(table),
-                  $$FlocksTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback:
-              ({
-                dailyEntriesRefs = false,
-                remindersRefs = false,
-                healthEventsRefs = false,
-                expensesRefs = false,
-                salesRefs = false,
-              }) {
-                return PrefetchHooks(
-                  db: db,
-                  explicitlyWatchedTables: [
-                    if (dailyEntriesRefs) db.dailyEntries,
-                    if (remindersRefs) db.reminders,
-                    if (healthEventsRefs) db.healthEvents,
-                    if (expensesRefs) db.expenses,
-                    if (salesRefs) db.sales,
-                  ],
-                  addJoins: null,
-                  getPrefetchedDataCallback: (items) async {
-                    return [
-                      if (dailyEntriesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Flock,
-                          $FlocksTable,
-                          DailyEntry,
-                          $DailyEntriesTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$FlocksTableReferences
-                              ._dailyEntriesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$FlocksTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).dailyEntriesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'flock_id',
-                          typedResults: items,
-                        ),
-                      if (remindersRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Flock,
-                          $FlocksTable,
-                          Reminder,
-                          $RemindersTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$FlocksTableReferences
-                              ._remindersRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$FlocksTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).remindersRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'flock_id',
-                          typedResults: items,
-                        ),
-                      if (healthEventsRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Flock,
-                          $FlocksTable,
-                          HealthEvent,
-                          $HealthEventsTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$FlocksTableReferences
-                              ._healthEventsRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$FlocksTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).healthEventsRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'flock_id',
-                          typedResults: items,
-                        ),
-                      if (expensesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Flock,
-                          $FlocksTable,
-                          Expense,
-                          $ExpensesTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$FlocksTableReferences
-                              ._expensesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$FlocksTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).expensesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'flock_id',
-                          typedResults: items,
-                        ),
-                      if (salesRefs)
-                        await $_getPrefetchedDataByColumns<
-                          Flock,
-                          $FlocksTable,
-                          Sale,
-                          $SalesTable
-                        >(
-                          currentTable: table,
-                          referencedTable: $$FlocksTableReferences
-                              ._salesRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$FlocksTableReferences(db, table, p0).salesRefs,
-                          currentColumn: 'id',
-                          referencedColumn: 'flock_id',
-                          typedResults: items,
-                        ),
-                    ];
-                  },
-                );
-              },
-        ),
-      );
-}
-
-typedef $$FlocksTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $FlocksTable,
-      Flock,
-      $$FlocksTableFilterComposer,
-      $$FlocksTableOrderingComposer,
-      $$FlocksTableAnnotationComposer,
-      $$FlocksTableCreateCompanionBuilder,
-      $$FlocksTableUpdateCompanionBuilder,
-      (Flock, $$FlocksTableReferences),
-      Flock,
-      PrefetchHooks Function({
-        bool dailyEntriesRefs,
-        bool remindersRefs,
-        bool healthEventsRefs,
-        bool expensesRefs,
-        bool salesRefs,
-      })
-    >;
-typedef $$DailyEntriesTableCreateCompanionBuilder =
-    DailyEntriesCompanion Function({
-      Value<String> id,
-      required String farmId,
-      Value<int?> serverVersion,
-      Value<int?> baseVersion,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<String?> updatedBy,
-      Value<String?> deviceId,
-      required String flockId,
-      required DateTime entryDate,
-      required EntryKind kind,
-      required double quantity,
-      Value<String?> note,
-      Value<int> rowid,
-    });
-typedef $$DailyEntriesTableUpdateCompanionBuilder =
-    DailyEntriesCompanion Function({
-      Value<String> id,
-      Value<String> farmId,
-      Value<int?> serverVersion,
-      Value<int?> baseVersion,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<String?> updatedBy,
-      Value<String?> deviceId,
-      Value<String> flockId,
-      Value<DateTime> entryDate,
-      Value<EntryKind> kind,
-      Value<double> quantity,
-      Value<String?> note,
-      Value<int> rowid,
-    });
-
-final class $$DailyEntriesTableReferences
-    extends BaseReferences<_$AppDatabase, $DailyEntriesTable, DailyEntry> {
-  $$DailyEntriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $FlocksTable _flockIdTable(_$AppDatabase db) =>
-      db.flocks.createAlias('daily_entries__flock_id__flocks__id');
-
-  $$FlocksTableProcessedTableManager get flockId {
-    final $_column = $_itemColumn<String>('flock_id')!;
-
-    final manager = $$FlocksTableTableManager(
-      $_db,
-      $_db.flocks,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_flockIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $$DailyEntriesTableFilterComposer
-    extends Composer<_$AppDatabase, $DailyEntriesTable> {
-  $$DailyEntriesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get farmId => $composableBuilder(
-    column: $table.farmId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get entryDate => $composableBuilder(
-    column: $table.entryDate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<EntryKind, EntryKind, String> get kind =>
-      $composableBuilder(
-        column: $table.kind,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
-
-  ColumnFilters<double> get quantity => $composableBuilder(
-    column: $table.quantity,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get note => $composableBuilder(
-    column: $table.note,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$FlocksTableFilterComposer get flockId {
-    final $$FlocksTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableFilterComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$DailyEntriesTableOrderingComposer
-    extends Composer<_$AppDatabase, $DailyEntriesTable> {
-  $$DailyEntriesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get farmId => $composableBuilder(
-    column: $table.farmId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get entryDate => $composableBuilder(
-    column: $table.entryDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get quantity => $composableBuilder(
-    column: $table.quantity,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get note => $composableBuilder(
-    column: $table.note,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$FlocksTableOrderingComposer get flockId {
-    final $$FlocksTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableOrderingComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$DailyEntriesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $DailyEntriesTable> {
-  $$DailyEntriesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get farmId =>
-      $composableBuilder(column: $table.farmId, builder: (column) => column);
-
-  GeneratedColumn<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get updatedBy =>
-      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
-
-  GeneratedColumn<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get entryDate =>
-      $composableBuilder(column: $table.entryDate, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<EntryKind, String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => column);
-
-  GeneratedColumn<double> get quantity =>
-      $composableBuilder(column: $table.quantity, builder: (column) => column);
-
-  GeneratedColumn<String> get note =>
-      $composableBuilder(column: $table.note, builder: (column) => column);
-
-  $$FlocksTableAnnotationComposer get flockId {
-    final $$FlocksTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableAnnotationComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$DailyEntriesTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $DailyEntriesTable,
-          DailyEntry,
-          $$DailyEntriesTableFilterComposer,
-          $$DailyEntriesTableOrderingComposer,
-          $$DailyEntriesTableAnnotationComposer,
-          $$DailyEntriesTableCreateCompanionBuilder,
-          $$DailyEntriesTableUpdateCompanionBuilder,
-          (DailyEntry, $$DailyEntriesTableReferences),
-          DailyEntry,
-          PrefetchHooks Function({bool flockId})
-        > {
-  $$DailyEntriesTableTableManager(_$AppDatabase db, $DailyEntriesTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$DailyEntriesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$DailyEntriesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$DailyEntriesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> farmId = const Value.absent(),
-                Value<int?> serverVersion = const Value.absent(),
-                Value<int?> baseVersion = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String?> updatedBy = const Value.absent(),
-                Value<String?> deviceId = const Value.absent(),
-                Value<String> flockId = const Value.absent(),
-                Value<DateTime> entryDate = const Value.absent(),
-                Value<EntryKind> kind = const Value.absent(),
-                Value<double> quantity = const Value.absent(),
-                Value<String?> note = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => DailyEntriesCompanion(
-                id: id,
-                farmId: farmId,
-                serverVersion: serverVersion,
-                baseVersion: baseVersion,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                updatedBy: updatedBy,
-                deviceId: deviceId,
-                flockId: flockId,
-                entryDate: entryDate,
-                kind: kind,
-                quantity: quantity,
-                note: note,
+                endedAt: endedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8161,13 +7173,20 @@ class $$DailyEntriesTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<String?> updatedBy = const Value.absent(),
                 Value<String?> deviceId = const Value.absent(),
-                required String flockId,
-                required DateTime entryDate,
-                required EntryKind kind,
-                required double quantity,
-                Value<String?> note = const Value.absent(),
+                required String enterpriseId,
+                required String name,
+                required DateTime startDate,
+                required int chicksIn,
+                Value<String?> breed = const Value.absent(),
+                Value<int?> chickCostCents = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<PriceUnit> priceUnit = const Value.absent(),
+                Value<int?> targetPriceCents = const Value.absent(),
+                Value<int> alertDeathsDay = const Value.absent(),
+                Value<BatchStatus> status = const Value.absent(),
+                Value<DateTime?> endedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
-              }) => DailyEntriesCompanion.insert(
+              }) => BatchesCompanion.insert(
                 id: id,
                 farmId: farmId,
                 serverVersion: serverVersion,
@@ -8177,1223 +7196,29 @@ class $$DailyEntriesTableTableManager
                 deletedAt: deletedAt,
                 updatedBy: updatedBy,
                 deviceId: deviceId,
-                flockId: flockId,
-                entryDate: entryDate,
-                kind: kind,
-                quantity: quantity,
-                note: note,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$DailyEntriesTable, DailyEntry>(table),
-                  $$DailyEntriesTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({flockId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (flockId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.flockId,
-                        referencedTable: $$DailyEntriesTableReferences
-                            ._flockIdTable(db),
-                        referencedColumn: $$DailyEntriesTableReferences
-                            ._flockIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$DailyEntriesTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $DailyEntriesTable,
-      DailyEntry,
-      $$DailyEntriesTableFilterComposer,
-      $$DailyEntriesTableOrderingComposer,
-      $$DailyEntriesTableAnnotationComposer,
-      $$DailyEntriesTableCreateCompanionBuilder,
-      $$DailyEntriesTableUpdateCompanionBuilder,
-      (DailyEntry, $$DailyEntriesTableReferences),
-      DailyEntry,
-      PrefetchHooks Function({bool flockId})
-    >;
-typedef $$RemindersTableCreateCompanionBuilder = RemindersCompanion Function({
-  Value<String> id,
-  required String farmId,
-  Value<int?> serverVersion,
-  Value<int?> baseVersion,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<String?> updatedBy,
-  Value<String?> deviceId,
-  required String flockId,
-  required String title,
-  Value<String?> templateKey,
-  required DateTime dueDate,
-  Value<ReminderStatus> status,
-  Value<DateTime?> doneAt,
-  Value<int> rowid,
-});
-typedef $$RemindersTableUpdateCompanionBuilder = RemindersCompanion Function({
-  Value<String> id,
-  Value<String> farmId,
-  Value<int?> serverVersion,
-  Value<int?> baseVersion,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<String?> updatedBy,
-  Value<String?> deviceId,
-  Value<String> flockId,
-  Value<String> title,
-  Value<String?> templateKey,
-  Value<DateTime> dueDate,
-  Value<ReminderStatus> status,
-  Value<DateTime?> doneAt,
-  Value<int> rowid,
-});
-
-final class $$RemindersTableReferences
-    extends BaseReferences<_$AppDatabase, $RemindersTable, Reminder> {
-  $$RemindersTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $FlocksTable _flockIdTable(_$AppDatabase db) =>
-      db.flocks.createAlias('reminders__flock_id__flocks__id');
-
-  $$FlocksTableProcessedTableManager get flockId {
-    final $_column = $_itemColumn<String>('flock_id')!;
-
-    final manager = $$FlocksTableTableManager(
-      $_db,
-      $_db.flocks,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_flockIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static MultiTypedResultKey<$HealthEventsTable, List<HealthEvent>>
-  _healthEventsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.healthEvents,
-    aliasName: 'reminders__id__health_events__reminder_id',
-  );
-
-  $$HealthEventsTableProcessedTableManager get healthEventsRefs {
-    final manager = $$HealthEventsTableTableManager(
-      $_db,
-      $_db.healthEvents,
-    ).filter((f) => f.reminderId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_healthEventsRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
-
-class $$RemindersTableFilterComposer
-    extends Composer<_$AppDatabase, $RemindersTable> {
-  $$RemindersTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get farmId => $composableBuilder(
-    column: $table.farmId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get templateKey => $composableBuilder(
-    column: $table.templateKey,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get dueDate => $composableBuilder(
-    column: $table.dueDate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<ReminderStatus, ReminderStatus, String>
-  get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
-
-  ColumnFilters<DateTime> get doneAt => $composableBuilder(
-    column: $table.doneAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$FlocksTableFilterComposer get flockId {
-    final $$FlocksTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableFilterComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  Expression<bool> healthEventsRefs(
-    Expression<bool> Function($$HealthEventsTableFilterComposer f) f,
-  ) {
-    final $$HealthEventsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.healthEvents,
-      getReferencedColumn: (t) => t.reminderId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$HealthEventsTableFilterComposer(
-            $db: $db,
-            $table: $db.healthEvents,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$RemindersTableOrderingComposer
-    extends Composer<_$AppDatabase, $RemindersTable> {
-  $$RemindersTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get farmId => $composableBuilder(
-    column: $table.farmId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get templateKey => $composableBuilder(
-    column: $table.templateKey,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get dueDate => $composableBuilder(
-    column: $table.dueDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get doneAt => $composableBuilder(
-    column: $table.doneAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$FlocksTableOrderingComposer get flockId {
-    final $$FlocksTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableOrderingComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$RemindersTableAnnotationComposer
-    extends Composer<_$AppDatabase, $RemindersTable> {
-  $$RemindersTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get farmId =>
-      $composableBuilder(column: $table.farmId, builder: (column) => column);
-
-  GeneratedColumn<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get updatedBy =>
-      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
-
-  GeneratedColumn<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => column);
-
-  GeneratedColumn<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => column);
-
-  GeneratedColumn<String> get templateKey => $composableBuilder(
-    column: $table.templateKey,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get dueDate =>
-      $composableBuilder(column: $table.dueDate, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<ReminderStatus, String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get doneAt =>
-      $composableBuilder(column: $table.doneAt, builder: (column) => column);
-
-  $$FlocksTableAnnotationComposer get flockId {
-    final $$FlocksTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableAnnotationComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  Expression<T> healthEventsRefs<T extends Object>(
-    Expression<T> Function($$HealthEventsTableAnnotationComposer a) f,
-  ) {
-    final $$HealthEventsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.healthEvents,
-      getReferencedColumn: (t) => t.reminderId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$HealthEventsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.healthEvents,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$RemindersTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $RemindersTable,
-          Reminder,
-          $$RemindersTableFilterComposer,
-          $$RemindersTableOrderingComposer,
-          $$RemindersTableAnnotationComposer,
-          $$RemindersTableCreateCompanionBuilder,
-          $$RemindersTableUpdateCompanionBuilder,
-          (Reminder, $$RemindersTableReferences),
-          Reminder,
-          PrefetchHooks Function({bool flockId, bool healthEventsRefs})
-        > {
-  $$RemindersTableTableManager(_$AppDatabase db, $RemindersTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$RemindersTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$RemindersTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$RemindersTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> farmId = const Value.absent(),
-                Value<int?> serverVersion = const Value.absent(),
-                Value<int?> baseVersion = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String?> updatedBy = const Value.absent(),
-                Value<String?> deviceId = const Value.absent(),
-                Value<String> flockId = const Value.absent(),
-                Value<String> title = const Value.absent(),
-                Value<String?> templateKey = const Value.absent(),
-                Value<DateTime> dueDate = const Value.absent(),
-                Value<ReminderStatus> status = const Value.absent(),
-                Value<DateTime?> doneAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => RemindersCompanion(
-                id: id,
-                farmId: farmId,
-                serverVersion: serverVersion,
-                baseVersion: baseVersion,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                updatedBy: updatedBy,
-                deviceId: deviceId,
-                flockId: flockId,
-                title: title,
-                templateKey: templateKey,
-                dueDate: dueDate,
+                enterpriseId: enterpriseId,
+                name: name,
+                startDate: startDate,
+                chicksIn: chicksIn,
+                breed: breed,
+                chickCostCents: chickCostCents,
+                currency: currency,
+                priceUnit: priceUnit,
+                targetPriceCents: targetPriceCents,
+                alertDeathsDay: alertDeathsDay,
                 status: status,
-                doneAt: doneAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                required String farmId,
-                Value<int?> serverVersion = const Value.absent(),
-                Value<int?> baseVersion = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String?> updatedBy = const Value.absent(),
-                Value<String?> deviceId = const Value.absent(),
-                required String flockId,
-                required String title,
-                Value<String?> templateKey = const Value.absent(),
-                required DateTime dueDate,
-                Value<ReminderStatus> status = const Value.absent(),
-                Value<DateTime?> doneAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => RemindersCompanion.insert(
-                id: id,
-                farmId: farmId,
-                serverVersion: serverVersion,
-                baseVersion: baseVersion,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                updatedBy: updatedBy,
-                deviceId: deviceId,
-                flockId: flockId,
-                title: title,
-                templateKey: templateKey,
-                dueDate: dueDate,
-                status: status,
-                doneAt: doneAt,
+                endedAt: endedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$RemindersTable, Reminder>(table),
-                  $$RemindersTableReferences(db, table, e),
+                  e.readTable<$BatchesTable, Batch>(table),
+                  $$BatchesTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({flockId = false, healthEventsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (healthEventsRefs) db.healthEvents],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (flockId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.flockId,
-                        referencedTable: $$RemindersTableReferences
-                            ._flockIdTable(db),
-                        referencedColumn: $$RemindersTableReferences
-                            ._flockIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (healthEventsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Reminder,
-                      $RemindersTable,
-                      HealthEvent,
-                      $HealthEventsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$RemindersTableReferences
-                          ._healthEventsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$RemindersTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).healthEventsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'reminder_id',
-                      typedResults: items,
-                    ),
-                ];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$RemindersTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $RemindersTable,
-      Reminder,
-      $$RemindersTableFilterComposer,
-      $$RemindersTableOrderingComposer,
-      $$RemindersTableAnnotationComposer,
-      $$RemindersTableCreateCompanionBuilder,
-      $$RemindersTableUpdateCompanionBuilder,
-      (Reminder, $$RemindersTableReferences),
-      Reminder,
-      PrefetchHooks Function({bool flockId, bool healthEventsRefs})
-    >;
-typedef $$HealthEventsTableCreateCompanionBuilder =
-    HealthEventsCompanion Function({
-      Value<String> id,
-      required String farmId,
-      Value<int?> serverVersion,
-      Value<int?> baseVersion,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<String?> updatedBy,
-      Value<String?> deviceId,
-      required String flockId,
-      required DateTime eventDate,
-      required HealthEventKind kind,
-      Value<String?> product,
-      Value<String?> dose,
-      Value<String?> reminderId,
-      Value<String?> note,
-      Value<int> rowid,
-    });
-typedef $$HealthEventsTableUpdateCompanionBuilder =
-    HealthEventsCompanion Function({
-      Value<String> id,
-      Value<String> farmId,
-      Value<int?> serverVersion,
-      Value<int?> baseVersion,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime?> deletedAt,
-      Value<String?> updatedBy,
-      Value<String?> deviceId,
-      Value<String> flockId,
-      Value<DateTime> eventDate,
-      Value<HealthEventKind> kind,
-      Value<String?> product,
-      Value<String?> dose,
-      Value<String?> reminderId,
-      Value<String?> note,
-      Value<int> rowid,
-    });
-
-final class $$HealthEventsTableReferences
-    extends BaseReferences<_$AppDatabase, $HealthEventsTable, HealthEvent> {
-  $$HealthEventsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $FlocksTable _flockIdTable(_$AppDatabase db) =>
-      db.flocks.createAlias('health_events__flock_id__flocks__id');
-
-  $$FlocksTableProcessedTableManager get flockId {
-    final $_column = $_itemColumn<String>('flock_id')!;
-
-    final manager = $$FlocksTableTableManager(
-      $_db,
-      $_db.flocks,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_flockIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static $RemindersTable _reminderIdTable(_$AppDatabase db) =>
-      db.reminders.createAlias('health_events__reminder_id__reminders__id');
-
-  $$RemindersTableProcessedTableManager? get reminderId {
-    final $_column = $_itemColumn<String>('reminder_id');
-    if ($_column == null) return null;
-    final manager = $$RemindersTableTableManager(
-      $_db,
-      $_db.reminders,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_reminderIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $$HealthEventsTableFilterComposer
-    extends Composer<_$AppDatabase, $HealthEventsTable> {
-  $$HealthEventsTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get farmId => $composableBuilder(
-    column: $table.farmId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get eventDate => $composableBuilder(
-    column: $table.eventDate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<HealthEventKind, HealthEventKind, String>
-  get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
-
-  ColumnFilters<String> get product => $composableBuilder(
-    column: $table.product,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get dose => $composableBuilder(
-    column: $table.dose,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get note => $composableBuilder(
-    column: $table.note,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$FlocksTableFilterComposer get flockId {
-    final $$FlocksTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableFilterComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$RemindersTableFilterComposer get reminderId {
-    final $$RemindersTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.reminderId,
-      referencedTable: $db.reminders,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RemindersTableFilterComposer(
-            $db: $db,
-            $table: $db.reminders,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$HealthEventsTableOrderingComposer
-    extends Composer<_$AppDatabase, $HealthEventsTable> {
-  $$HealthEventsTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get farmId => $composableBuilder(
-    column: $table.farmId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get eventDate => $composableBuilder(
-    column: $table.eventDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get product => $composableBuilder(
-    column: $table.product,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get dose => $composableBuilder(
-    column: $table.dose,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get note => $composableBuilder(
-    column: $table.note,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$FlocksTableOrderingComposer get flockId {
-    final $$FlocksTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableOrderingComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$RemindersTableOrderingComposer get reminderId {
-    final $$RemindersTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.reminderId,
-      referencedTable: $db.reminders,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RemindersTableOrderingComposer(
-            $db: $db,
-            $table: $db.reminders,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$HealthEventsTableAnnotationComposer
-    extends Composer<_$AppDatabase, $HealthEventsTable> {
-  $$HealthEventsTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get farmId =>
-      $composableBuilder(column: $table.farmId, builder: (column) => column);
-
-  GeneratedColumn<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get updatedBy =>
-      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
-
-  GeneratedColumn<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get eventDate =>
-      $composableBuilder(column: $table.eventDate, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<HealthEventKind, String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => column);
-
-  GeneratedColumn<String> get product =>
-      $composableBuilder(column: $table.product, builder: (column) => column);
-
-  GeneratedColumn<String> get dose =>
-      $composableBuilder(column: $table.dose, builder: (column) => column);
-
-  GeneratedColumn<String> get note =>
-      $composableBuilder(column: $table.note, builder: (column) => column);
-
-  $$FlocksTableAnnotationComposer get flockId {
-    final $$FlocksTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableAnnotationComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
-  $$RemindersTableAnnotationComposer get reminderId {
-    final $$RemindersTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.reminderId,
-      referencedTable: $db.reminders,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RemindersTableAnnotationComposer(
-            $db: $db,
-            $table: $db.reminders,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$HealthEventsTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $HealthEventsTable,
-          HealthEvent,
-          $$HealthEventsTableFilterComposer,
-          $$HealthEventsTableOrderingComposer,
-          $$HealthEventsTableAnnotationComposer,
-          $$HealthEventsTableCreateCompanionBuilder,
-          $$HealthEventsTableUpdateCompanionBuilder,
-          (HealthEvent, $$HealthEventsTableReferences),
-          HealthEvent,
-          PrefetchHooks Function({bool flockId, bool reminderId})
-        > {
-  $$HealthEventsTableTableManager(_$AppDatabase db, $HealthEventsTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$HealthEventsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$HealthEventsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$HealthEventsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> farmId = const Value.absent(),
-                Value<int?> serverVersion = const Value.absent(),
-                Value<int?> baseVersion = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String?> updatedBy = const Value.absent(),
-                Value<String?> deviceId = const Value.absent(),
-                Value<String> flockId = const Value.absent(),
-                Value<DateTime> eventDate = const Value.absent(),
-                Value<HealthEventKind> kind = const Value.absent(),
-                Value<String?> product = const Value.absent(),
-                Value<String?> dose = const Value.absent(),
-                Value<String?> reminderId = const Value.absent(),
-                Value<String?> note = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => HealthEventsCompanion(
-                id: id,
-                farmId: farmId,
-                serverVersion: serverVersion,
-                baseVersion: baseVersion,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                updatedBy: updatedBy,
-                deviceId: deviceId,
-                flockId: flockId,
-                eventDate: eventDate,
-                kind: kind,
-                product: product,
-                dose: dose,
-                reminderId: reminderId,
-                note: note,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                required String farmId,
-                Value<int?> serverVersion = const Value.absent(),
-                Value<int?> baseVersion = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String?> updatedBy = const Value.absent(),
-                Value<String?> deviceId = const Value.absent(),
-                required String flockId,
-                required DateTime eventDate,
-                required HealthEventKind kind,
-                Value<String?> product = const Value.absent(),
-                Value<String?> dose = const Value.absent(),
-                Value<String?> reminderId = const Value.absent(),
-                Value<String?> note = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => HealthEventsCompanion.insert(
-                id: id,
-                farmId: farmId,
-                serverVersion: serverVersion,
-                baseVersion: baseVersion,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                updatedBy: updatedBy,
-                deviceId: deviceId,
-                flockId: flockId,
-                eventDate: eventDate,
-                kind: kind,
-                product: product,
-                dose: dose,
-                reminderId: reminderId,
-                note: note,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$HealthEventsTable, HealthEvent>(table),
-                  $$HealthEventsTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({flockId = false, reminderId = false}) {
+          prefetchHooksCallback: ({enterpriseId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -9413,25 +7238,14 @@ class $$HealthEventsTableTableManager
                       dynamic
                     >
                   >(state) {
-                    if (flockId) {
+                    if (enterpriseId) {
                       state = state.withJoin(
                         currentTable: table,
-                        currentColumn: table.flockId,
-                        referencedTable: $$HealthEventsTableReferences
-                            ._flockIdTable(db),
-                        referencedColumn: $$HealthEventsTableReferences
-                            ._flockIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-                    if (reminderId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.reminderId,
-                        referencedTable: $$HealthEventsTableReferences
-                            ._reminderIdTable(db),
-                        referencedColumn: $$HealthEventsTableReferences
-                            ._reminderIdTable(db)
+                        currentColumn: table.enterpriseId,
+                        referencedTable: $$BatchesTableReferences
+                            ._enterpriseIdTable(db),
+                        referencedColumn: $$BatchesTableReferences
+                            ._enterpriseIdTable(db)
                             .id,
                       ) as T;
                     }
@@ -9447,1022 +7261,19 @@ class $$HealthEventsTableTableManager
       );
 }
 
-typedef $$HealthEventsTableProcessedTableManager =
+typedef $$BatchesTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $HealthEventsTable,
-      HealthEvent,
-      $$HealthEventsTableFilterComposer,
-      $$HealthEventsTableOrderingComposer,
-      $$HealthEventsTableAnnotationComposer,
-      $$HealthEventsTableCreateCompanionBuilder,
-      $$HealthEventsTableUpdateCompanionBuilder,
-      (HealthEvent, $$HealthEventsTableReferences),
-      HealthEvent,
-      PrefetchHooks Function({bool flockId, bool reminderId})
-    >;
-typedef $$ExpensesTableCreateCompanionBuilder = ExpensesCompanion Function({
-  Value<String> id,
-  required String farmId,
-  Value<int?> serverVersion,
-  Value<int?> baseVersion,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<String?> updatedBy,
-  Value<String?> deviceId,
-  Value<String?> flockId,
-  required DateTime spentOn,
-  required ExpenseCategory category,
-  required int amountCents,
-  Value<String?> description,
-  Value<int> rowid,
-});
-typedef $$ExpensesTableUpdateCompanionBuilder = ExpensesCompanion Function({
-  Value<String> id,
-  Value<String> farmId,
-  Value<int?> serverVersion,
-  Value<int?> baseVersion,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<String?> updatedBy,
-  Value<String?> deviceId,
-  Value<String?> flockId,
-  Value<DateTime> spentOn,
-  Value<ExpenseCategory> category,
-  Value<int> amountCents,
-  Value<String?> description,
-  Value<int> rowid,
-});
-
-final class $$ExpensesTableReferences
-    extends BaseReferences<_$AppDatabase, $ExpensesTable, Expense> {
-  $$ExpensesTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $FlocksTable _flockIdTable(_$AppDatabase db) =>
-      db.flocks.createAlias('expenses__flock_id__flocks__id');
-
-  $$FlocksTableProcessedTableManager? get flockId {
-    final $_column = $_itemColumn<String>('flock_id');
-    if ($_column == null) return null;
-    final manager = $$FlocksTableTableManager(
-      $_db,
-      $_db.flocks,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_flockIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $$ExpensesTableFilterComposer
-    extends Composer<_$AppDatabase, $ExpensesTable> {
-  $$ExpensesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get farmId => $composableBuilder(
-    column: $table.farmId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get spentOn => $composableBuilder(
-    column: $table.spentOn,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<ExpenseCategory, ExpenseCategory, String>
-  get category => $composableBuilder(
-    column: $table.category,
-    builder: (column) => ColumnWithTypeConverterFilters(column),
-  );
-
-  ColumnFilters<int> get amountCents => $composableBuilder(
-    column: $table.amountCents,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$FlocksTableFilterComposer get flockId {
-    final $$FlocksTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableFilterComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$ExpensesTableOrderingComposer
-    extends Composer<_$AppDatabase, $ExpensesTable> {
-  $$ExpensesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get farmId => $composableBuilder(
-    column: $table.farmId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get spentOn => $composableBuilder(
-    column: $table.spentOn,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get category => $composableBuilder(
-    column: $table.category,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get amountCents => $composableBuilder(
-    column: $table.amountCents,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$FlocksTableOrderingComposer get flockId {
-    final $$FlocksTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableOrderingComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$ExpensesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $ExpensesTable> {
-  $$ExpensesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get farmId =>
-      $composableBuilder(column: $table.farmId, builder: (column) => column);
-
-  GeneratedColumn<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get updatedBy =>
-      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
-
-  GeneratedColumn<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get spentOn =>
-      $composableBuilder(column: $table.spentOn, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<ExpenseCategory, String> get category =>
-      $composableBuilder(column: $table.category, builder: (column) => column);
-
-  GeneratedColumn<int> get amountCents => $composableBuilder(
-    column: $table.amountCents,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => column,
-  );
-
-  $$FlocksTableAnnotationComposer get flockId {
-    final $$FlocksTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableAnnotationComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$ExpensesTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $ExpensesTable,
-          Expense,
-          $$ExpensesTableFilterComposer,
-          $$ExpensesTableOrderingComposer,
-          $$ExpensesTableAnnotationComposer,
-          $$ExpensesTableCreateCompanionBuilder,
-          $$ExpensesTableUpdateCompanionBuilder,
-          (Expense, $$ExpensesTableReferences),
-          Expense,
-          PrefetchHooks Function({bool flockId})
-        > {
-  $$ExpensesTableTableManager(_$AppDatabase db, $ExpensesTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$ExpensesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ExpensesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ExpensesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> farmId = const Value.absent(),
-                Value<int?> serverVersion = const Value.absent(),
-                Value<int?> baseVersion = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String?> updatedBy = const Value.absent(),
-                Value<String?> deviceId = const Value.absent(),
-                Value<String?> flockId = const Value.absent(),
-                Value<DateTime> spentOn = const Value.absent(),
-                Value<ExpenseCategory> category = const Value.absent(),
-                Value<int> amountCents = const Value.absent(),
-                Value<String?> description = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => ExpensesCompanion(
-                id: id,
-                farmId: farmId,
-                serverVersion: serverVersion,
-                baseVersion: baseVersion,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                updatedBy: updatedBy,
-                deviceId: deviceId,
-                flockId: flockId,
-                spentOn: spentOn,
-                category: category,
-                amountCents: amountCents,
-                description: description,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                required String farmId,
-                Value<int?> serverVersion = const Value.absent(),
-                Value<int?> baseVersion = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String?> updatedBy = const Value.absent(),
-                Value<String?> deviceId = const Value.absent(),
-                Value<String?> flockId = const Value.absent(),
-                required DateTime spentOn,
-                required ExpenseCategory category,
-                required int amountCents,
-                Value<String?> description = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => ExpensesCompanion.insert(
-                id: id,
-                farmId: farmId,
-                serverVersion: serverVersion,
-                baseVersion: baseVersion,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                updatedBy: updatedBy,
-                deviceId: deviceId,
-                flockId: flockId,
-                spentOn: spentOn,
-                category: category,
-                amountCents: amountCents,
-                description: description,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$ExpensesTable, Expense>(table),
-                  $$ExpensesTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({flockId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (flockId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.flockId,
-                        referencedTable: $$ExpensesTableReferences
-                            ._flockIdTable(db),
-                        referencedColumn: $$ExpensesTableReferences
-                            ._flockIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$ExpensesTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $ExpensesTable,
-      Expense,
-      $$ExpensesTableFilterComposer,
-      $$ExpensesTableOrderingComposer,
-      $$ExpensesTableAnnotationComposer,
-      $$ExpensesTableCreateCompanionBuilder,
-      $$ExpensesTableUpdateCompanionBuilder,
-      (Expense, $$ExpensesTableReferences),
-      Expense,
-      PrefetchHooks Function({bool flockId})
-    >;
-typedef $$SalesTableCreateCompanionBuilder = SalesCompanion Function({
-  Value<String> id,
-  required String farmId,
-  Value<int?> serverVersion,
-  Value<int?> baseVersion,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<String?> updatedBy,
-  Value<String?> deviceId,
-  Value<String?> flockId,
-  required DateTime soldOn,
-  required SaleItem item,
-  required double quantity,
-  required int amountCents,
-  Value<String?> note,
-  Value<int> rowid,
-});
-typedef $$SalesTableUpdateCompanionBuilder = SalesCompanion Function({
-  Value<String> id,
-  Value<String> farmId,
-  Value<int?> serverVersion,
-  Value<int?> baseVersion,
-  Value<DateTime> createdAt,
-  Value<DateTime> updatedAt,
-  Value<DateTime?> deletedAt,
-  Value<String?> updatedBy,
-  Value<String?> deviceId,
-  Value<String?> flockId,
-  Value<DateTime> soldOn,
-  Value<SaleItem> item,
-  Value<double> quantity,
-  Value<int> amountCents,
-  Value<String?> note,
-  Value<int> rowid,
-});
-
-final class $$SalesTableReferences
-    extends BaseReferences<_$AppDatabase, $SalesTable, Sale> {
-  $$SalesTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $FlocksTable _flockIdTable(_$AppDatabase db) =>
-      db.flocks.createAlias('sales__flock_id__flocks__id');
-
-  $$FlocksTableProcessedTableManager? get flockId {
-    final $_column = $_itemColumn<String>('flock_id');
-    if ($_column == null) return null;
-    final manager = $$FlocksTableTableManager(
-      $_db,
-      $_db.flocks,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_flockIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $$SalesTableFilterComposer extends Composer<_$AppDatabase, $SalesTable> {
-  $$SalesTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get farmId => $composableBuilder(
-    column: $table.farmId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get soldOn => $composableBuilder(
-    column: $table.soldOn,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnWithTypeConverterFilters<SaleItem, SaleItem, String> get item =>
-      $composableBuilder(
-        column: $table.item,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
-
-  ColumnFilters<double> get quantity => $composableBuilder(
-    column: $table.quantity,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get amountCents => $composableBuilder(
-    column: $table.amountCents,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get note => $composableBuilder(
-    column: $table.note,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$FlocksTableFilterComposer get flockId {
-    final $$FlocksTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableFilterComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$SalesTableOrderingComposer
-    extends Composer<_$AppDatabase, $SalesTable> {
-  $$SalesTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get farmId => $composableBuilder(
-    column: $table.farmId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get soldOn => $composableBuilder(
-    column: $table.soldOn,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get item => $composableBuilder(
-    column: $table.item,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get quantity => $composableBuilder(
-    column: $table.quantity,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get amountCents => $composableBuilder(
-    column: $table.amountCents,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get note => $composableBuilder(
-    column: $table.note,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$FlocksTableOrderingComposer get flockId {
-    final $$FlocksTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableOrderingComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$SalesTableAnnotationComposer
-    extends Composer<_$AppDatabase, $SalesTable> {
-  $$SalesTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get farmId =>
-      $composableBuilder(column: $table.farmId, builder: (column) => column);
-
-  GeneratedColumn<int> get serverVersion => $composableBuilder(
-    column: $table.serverVersion,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get baseVersion => $composableBuilder(
-    column: $table.baseVersion,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get updatedBy =>
-      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
-
-  GeneratedColumn<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get soldOn =>
-      $composableBuilder(column: $table.soldOn, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<SaleItem, String> get item =>
-      $composableBuilder(column: $table.item, builder: (column) => column);
-
-  GeneratedColumn<double> get quantity =>
-      $composableBuilder(column: $table.quantity, builder: (column) => column);
-
-  GeneratedColumn<int> get amountCents => $composableBuilder(
-    column: $table.amountCents,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get note =>
-      $composableBuilder(column: $table.note, builder: (column) => column);
-
-  $$FlocksTableAnnotationComposer get flockId {
-    final $$FlocksTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.flockId,
-      referencedTable: $db.flocks,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$FlocksTableAnnotationComposer(
-            $db: $db,
-            $table: $db.flocks,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$SalesTableTableManager
-    extends
-        RootTableManager<
-          _$AppDatabase,
-          $SalesTable,
-          Sale,
-          $$SalesTableFilterComposer,
-          $$SalesTableOrderingComposer,
-          $$SalesTableAnnotationComposer,
-          $$SalesTableCreateCompanionBuilder,
-          $$SalesTableUpdateCompanionBuilder,
-          (Sale, $$SalesTableReferences),
-          Sale,
-          PrefetchHooks Function({bool flockId})
-        > {
-  $$SalesTableTableManager(_$AppDatabase db, $SalesTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$SalesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$SalesTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$SalesTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> farmId = const Value.absent(),
-                Value<int?> serverVersion = const Value.absent(),
-                Value<int?> baseVersion = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String?> updatedBy = const Value.absent(),
-                Value<String?> deviceId = const Value.absent(),
-                Value<String?> flockId = const Value.absent(),
-                Value<DateTime> soldOn = const Value.absent(),
-                Value<SaleItem> item = const Value.absent(),
-                Value<double> quantity = const Value.absent(),
-                Value<int> amountCents = const Value.absent(),
-                Value<String?> note = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => SalesCompanion(
-                id: id,
-                farmId: farmId,
-                serverVersion: serverVersion,
-                baseVersion: baseVersion,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                updatedBy: updatedBy,
-                deviceId: deviceId,
-                flockId: flockId,
-                soldOn: soldOn,
-                item: item,
-                quantity: quantity,
-                amountCents: amountCents,
-                note: note,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                required String farmId,
-                Value<int?> serverVersion = const Value.absent(),
-                Value<int?> baseVersion = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<DateTime?> deletedAt = const Value.absent(),
-                Value<String?> updatedBy = const Value.absent(),
-                Value<String?> deviceId = const Value.absent(),
-                Value<String?> flockId = const Value.absent(),
-                required DateTime soldOn,
-                required SaleItem item,
-                required double quantity,
-                required int amountCents,
-                Value<String?> note = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => SalesCompanion.insert(
-                id: id,
-                farmId: farmId,
-                serverVersion: serverVersion,
-                baseVersion: baseVersion,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                updatedBy: updatedBy,
-                deviceId: deviceId,
-                flockId: flockId,
-                soldOn: soldOn,
-                item: item,
-                quantity: quantity,
-                amountCents: amountCents,
-                note: note,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$SalesTable, Sale>(table),
-                  $$SalesTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({flockId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (flockId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.flockId,
-                        referencedTable: $$SalesTableReferences._flockIdTable(
-                          db,
-                        ),
-                        referencedColumn: $$SalesTableReferences
-                            ._flockIdTable(db)
-                            .id,
-                      ) as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$SalesTableProcessedTableManager =
-    ProcessedTableManager<
-      _$AppDatabase,
-      $SalesTable,
-      Sale,
-      $$SalesTableFilterComposer,
-      $$SalesTableOrderingComposer,
-      $$SalesTableAnnotationComposer,
-      $$SalesTableCreateCompanionBuilder,
-      $$SalesTableUpdateCompanionBuilder,
-      (Sale, $$SalesTableReferences),
-      Sale,
-      PrefetchHooks Function({bool flockId})
+      $BatchesTable,
+      Batch,
+      $$BatchesTableFilterComposer,
+      $$BatchesTableOrderingComposer,
+      $$BatchesTableAnnotationComposer,
+      $$BatchesTableCreateCompanionBuilder,
+      $$BatchesTableUpdateCompanionBuilder,
+      (Batch, $$BatchesTableReferences),
+      Batch,
+      PrefetchHooks Function({bool enterpriseId})
     >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<String> changeId,
@@ -10714,18 +7525,14 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$FarmsTableTableManager get farms =>
       $$FarmsTableTableManager(_db, _db.farms);
-  $$FlocksTableTableManager get flocks =>
-      $$FlocksTableTableManager(_db, _db.flocks);
-  $$DailyEntriesTableTableManager get dailyEntries =>
-      $$DailyEntriesTableTableManager(_db, _db.dailyEntries);
-  $$RemindersTableTableManager get reminders =>
-      $$RemindersTableTableManager(_db, _db.reminders);
-  $$HealthEventsTableTableManager get healthEvents =>
-      $$HealthEventsTableTableManager(_db, _db.healthEvents);
-  $$ExpensesTableTableManager get expenses =>
-      $$ExpensesTableTableManager(_db, _db.expenses);
-  $$SalesTableTableManager get sales =>
-      $$SalesTableTableManager(_db, _db.sales);
+  $$FarmMembersTableTableManager get farmMembers =>
+      $$FarmMembersTableTableManager(_db, _db.farmMembers);
+  $$EnterprisesTableTableManager get enterprises =>
+      $$EnterprisesTableTableManager(_db, _db.enterprises);
+  $$ConsentsTableTableManager get consents =>
+      $$ConsentsTableTableManager(_db, _db.consents);
+  $$BatchesTableTableManager get batches =>
+      $$BatchesTableTableManager(_db, _db.batches);
   $$OutboxTableTableManager get outbox =>
       $$OutboxTableTableManager(_db, _db.outbox);
 }

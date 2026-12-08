@@ -11,12 +11,12 @@ final databaseProvider = Provider<AppDatabase>(
 );
 
 /// What the home screen shows: is the database encrypted, and how many
-/// flocks are stored.
-final dbStatusProvider = FutureProvider<({String? cipher, int flocks})>((ref) async {
+/// batches are stored.
+final dbStatusProvider = FutureProvider<({String? cipher, int batches})>((ref) async {
   final db = ref.watch(databaseProvider);
   final cipher = await db.cipherVersion();
-  final flocks = await db.flocks.count().getSingle();
-  return (cipher: cipher, flocks: flocks);
+  final batches = await db.batches.count().getSingle();
+  return (cipher: cipher, batches: batches);
 });
 
 Future<void> main() async {
@@ -69,7 +69,7 @@ class HomeScreen extends ConsumerWidget {
                   child: ListTile(
                     leading: Icon(value.cipher != null ? Icons.lock : Icons.lock_open),
                     title: Text(value.cipher != null ? 'Farm records are encrypted' : 'Database is NOT encrypted'),
-                    subtitle: Text('Flocks saved: ${value.flocks}'),
+                    subtitle: Text('Batches saved: ${value.batches}'),
                   ),
                 ),
               AsyncError() => const Card(
