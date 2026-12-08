@@ -9,7 +9,21 @@ part 'database.g.dart';
 /// The phone's farm database. This is the source of truth for the farm;
 /// the server is a merge point and backup.
 @DriftDatabase(
-  tables: [Farms, FarmMembers, Enterprises, Consents, Batches, Outbox],
+  tables: [
+    Farms,
+    FarmMembers,
+    Enterprises,
+    Consents,
+    Batches,
+    ChecklistTemplates,
+    Rounds,
+    RoundChecks,
+    Events,
+    VaccinePlans,
+    Expenses,
+    Sales,
+    Outbox,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -29,6 +43,24 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  /// Birds alive is worked out, never stored:
+  /// chicks in - deaths (corrections included) - birds sold.
+  Future<int> birdsAlive(String batchId) async {
+    final row = await customSelect(
+      '''
+      SELECT b.chicks_in
+        - COALESCE((SELECT SUM(quantity) FROM events
+                    WHERE batch_id = b.id AND type = 'death' AND deleted_at IS NULL), 0)
+        - COALESCE((SELECT SUM(birds) FROM sales
+                    WHERE batch_id = b.id AND deleted_at IS NULL), 0) AS alive
+      FROM batches b WHERE b.id = ?
+      ''',
+      variables: [Variable.withString(batchId)],
+      readsFrom: {batches, events, sales},
+    ).getSingle();
+    return (row.data['alive'] as num).toInt();
+  }
 
   /// The SQLCipher version, or null if the database is not encrypted.
   Future<String?> cipherVersion() async {

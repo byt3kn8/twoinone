@@ -39,7 +39,7 @@ mixin SyncColumns on Table {
   TextColumn get deviceId => text().nullable()();
 
   @override
-  Set<Column<Object>> get primaryKey => {id};
+  Set<Column> get primaryKey => {id};
 }
 
 // ---- Enums (stored as text, so the database stays readable) ----
@@ -55,6 +55,18 @@ enum DocType { terms, privacy }
 enum PriceUnit { perKg, perBird }
 
 enum BatchStatus { active, sold, closed }
+
+enum RoundType { morning, evening }
+
+/// Missed is worked out from the due time and only saved once the day is over.
+enum RoundStatus { done, paused, missed }
+
+/// What kind of answer a checklist item takes.
+enum AnswerType { tick, number, text }
+
+enum EventType { death, sick, feedUsed, vaccineGiven, weight }
+
+enum ExpenseCategory { feed, chicks, vaccine, medicine, transport, labour, equipment, other }
 
 // ---- Tables ----
 
@@ -124,6 +136,100 @@ class Batches extends Table with SyncColumns {
   DateTimeColumn get endedAt => dateTime().nullable()();
 }
 
+/// One item on the morning or evening checklist. Stored as data so the
+/// owner can edit the list, and a milking round later is just new rows.
+@DataClassName('ChecklistItem')
+class ChecklistTemplates extends Table with SyncColumns {
+  TextColumn get enterpriseId => text().references(Enterprises, #id)();
+  TextColumn get roundType => textEnum<RoundType>()();
+  TextColumn get label => text().withLength(min: 1, max: 120)();
+  TextColumn get answerType => textEnum<AnswerType>()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+}
+
+/// A morning or evening round done by one person.
+@DataClassName('Round')
+class Rounds extends Table with SyncColumns {
+  TextColumn get batchId => text().references(Batches, #id)();
+  TextColumn get type => textEnum<RoundType>()();
+  TextColumn get doneBy => text().references(FarmMembers, #id)();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get finishedAt => dateTime().nullable()();
+  TextColumn get status => textEnum<RoundStatus>()();
+}
+
+/// One answer to one checklist item in a round.
+class RoundChecks extends Table with SyncColumns {
+  TextColumn get roundId => text().references(Rounds, #id)();
+  TextColumn get templateItemId => text().references(ChecklistTemplates, #id)();
+
+  /// "yes", a number or short text, depending on the item's answerType.
+  TextColumn get answer => text().withLength(max: 120).nullable()();
+  TextColumn get note => text().withLength(max: 280).nullable()();
+}
+
+/// Something that happened to a batch: deaths, sick birds, feed used,
+/// a vaccine given, a weigh-in. APPEND-ONLY: never update a row. A mistake
+/// is fixed with a new row, for example quantity -1 on a death event.
+@DataClassName('Event')
+class Events extends Table with SyncColumns {
+  TextColumn get batchId => text().references(Batches, #id)();
+  TextColumn get type => textEnum<EventType>()();
+
+  /// Can be negative, for corrections.
+  RealColumn get quantity => real()();
+
+  /// birds, kg or g.
+  TextColumn get unit => text().withLength(min: 1, max: 10)();
+
+  /// Null for things done outside a round, like a weekly weigh-in.
+  TextColumn get roundId => text().nullable().references(Rounds, #id)();
+  TextColumn get recordedBy => text().references(FarmMembers, #id)();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get note => text().withLength(max: 280).nullable()();
+}
+
+/// One vaccine on the batch's plan. Due date = batch startDate + dayOfAge.
+/// Copied from the PLACEHOLDER plan until the vet signs it off.
+class VaccinePlans extends Table with SyncColumns {
+  TextColumn get batchId => text().references(Batches, #id)();
+  IntColumn get dayOfAge => integer().check(dayOfAge.isBiggerOrEqualValue(0))();
+  TextColumn get vaccine => text().withLength(min: 1, max: 80)();
+
+  /// For example drinking water or eye drop.
+  TextColumn get route => text().withLength(max: 40).nullable()();
+  BoolColumn get vetSignedOff => boolean().withDefault(const Constant(false))();
+}
+
+/// Money out. Owner only: never synced to workers' phones.
+class Expenses extends Table with SyncColumns {
+  /// Null for farm-wide costs, like a new drinker.
+  TextColumn get batchId => text().nullable().references(Batches, #id)();
+  TextColumn get category => textEnum<ExpenseCategory>()();
+  IntColumn get amountCents => integer().check(amountCents.isBiggerOrEqualValue(0))();
+  TextColumn get currency => text().withLength(min: 3, max: 3).withDefault(const Constant('KES'))();
+  DateTimeColumn get spentAt => dateTime()();
+  TextColumn get recordedBy => text().references(FarmMembers, #id)();
+}
+
+/// Birds sold. priceCents is per kg or per bird, as priceUnit says.
+class Sales extends Table with SyncColumns {
+  TextColumn get batchId => text().references(Batches, #id)();
+  IntColumn get birds => integer().check(birds.isBiggerThanValue(0))();
+
+  /// Needed when the buyer pays per kg (checked below).
+  RealColumn get totalKg => real().nullable().check(totalKg.isBiggerThanValue(0))();
+  IntColumn get priceCents => integer().check(priceCents.isBiggerOrEqualValue(0))();
+  TextColumn get priceUnit => textEnum<PriceUnit>()();
+  TextColumn get currency => text().withLength(min: 3, max: 3).withDefault(const Constant('KES'))();
+  TextColumn get buyerName => text().withLength(max: 80).nullable()();
+  DateTimeColumn get soldAt => dateTime()();
+
+  @override
+  List<String> get customConstraints => ["CHECK (price_unit <> 'perKg' OR total_kg IS NOT NULL)"];
+}
+
 /// Changes waiting to be pushed to the server. Written in the same
 /// transaction as the change itself (used from Sprint 2, sent from Sprint 4).
 /// Not synced, so it does not use [SyncColumns].
@@ -143,5 +249,5 @@ class Outbox extends Table {
   IntColumn get attempts => integer().withDefault(const Constant(0))();
 
   @override
-  Set<Column<Object>> get primaryKey => {changeId};
+  Set<Column> get primaryKey => {changeId};
 }
