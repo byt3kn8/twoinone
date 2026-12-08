@@ -1,0 +1,8 @@
+# Settings for `flutter gen-l10n`. It runs on its own during
+# `flutter pub get` and `flutter run` because pubspec has `generate: true`.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+# AppLocalizations.of(context) never returns null, so no `!` needed.
+nullable-getter: false
