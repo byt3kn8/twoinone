@@ -1,0 +1,65 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Twoinone",
+  "@appTitle": {"description": "App name. Do not translate."},
+
+  "homeGreeting": "Hello, farm",
+  "@homeGreeting": {"description": "Big heading on the home screen."},
+
+  "homeTagline": "Farm and market, two in one.",
+  "@homeTagline": {"description": "Slogan under the home heading."},
+
+  "dbEncrypted": "Farm records are encrypted",
+  "@dbEncrypted": {"description": "Shown when the local database is encrypted."},
+
+  "dbNotEncrypted": "Database is NOT encrypted",
+  "@dbNotEncrypted": {"description": "Warning when the local database is not encrypted."},
+
+  "dbOpenError": "Could not open farm records",
+  "@dbOpenError": {"description": "Shown when the local database fails to open."},
+
+  "batchesSaved": "Batches saved: {count}",
+  "@batchesSaved": {
+    "description": "How many batches are stored on this phone.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+
+  "checkGear": "Boots and overalls on",
+  "@checkGear": {"description": "Morning round step 1: farm clothes on before entering."},
+  "checkFootbath": "Stepped through the footbath",
+  "@checkFootbath": {"description": "Morning round step 2: disinfectant footbath at the door."},
+  "checkDeadCount": "Dead birds",
+  "@checkDeadCount": {"description": "Morning round step 3: number of dead birds found."},
+  "checkSickCount": "Sick birds",
+  "@checkSickCount": {"description": "Morning round step 3: number of sick-looking birds."},
+  "checkFeeders": "Feeders topped up",
+  "@checkFeeders": {"description": "Morning comfort checklist."},
+  "checkDrinkers": "Drinkers washed and refilled",
+  "@checkDrinkers": {"description": "Morning comfort checklist."},
+  "checkNoLeaks": "No water leaks",
+  "@checkNoLeaks": {"description": "Morning comfort checklist."},
+  "checkLitter": "Wet litter turned or replaced",
+  "@checkLitter": {"description": "Morning comfort checklist. Litter = wood shavings on the floor."},
+  "checkVents": "Curtains and vents set",
+  "@checkVents": {"description": "Morning comfort checklist."},
+  "checkBirdsSpread": "Birds spread out, not huddling or panting",
+  "@checkBirdsSpread": {"description": "Morning comfort checklist. Huddling = cold, panting = hot."},
+  "checkNoPests": "Doors shut, no rodent or predator signs",
+  "@checkNoPests": {"description": "Morning comfort checklist."},
+
+  "eveningDeadCount": "Dead birds since morning",
+  "@eveningDeadCount": {"description": "Evening round: deaths since the morning round."},
+  "lockFeeders": "Feeders filled for the night",
+  "@lockFeeders": {"description": "Evening lock-up job."},
+  "lockDrinkers": "Drinkers full",
+  "@lockDrinkers": {"description": "Evening lock-up job."},
+  "lockCurtains": "Curtains lowered",
+  "@lockCurtains": {"description": "Evening lock-up job."},
+  "lockHeat": "Brooder heat or lights on",
+  "@lockHeat": {"description": "Evening lock-up job."},
+  "lockDoors": "Doors and windows locked",
+  "@lockDoors": {"description": "Evening lock-up job."},
+  "lockFootbath": "Footbath topped up",
+  "@lockFootbath": {"description": "Evening lock-up job."}
+}
