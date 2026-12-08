@@ -44,96 +44,84 @@ mixin SyncColumns on Table {
 
 // ---- Enums (stored as text, so the database stays readable) ----
 
-enum BirdType { broiler, layer, kienyeji }
+enum MemberRole { owner, supervisor, worker }
 
-enum FlockStatus { active, sold, closed }
+/// Only broilers in v0.1. Layers or dairy later = a new value, not new tables.
+enum EnterpriseType { broilers }
 
-/// One daily entry is one row. Totals are sums, so two people logging the
-/// same day never conflict.
-enum EntryKind { feed, water, deaths, eggs, weight }
+enum DocType { terms, privacy }
 
-enum HealthEventKind { vaccine, treatment, observation }
+/// Buyers in Kenya usually quote live broilers per kg.
+enum PriceUnit { perKg, perBird }
 
-/// Status only moves forward: pending -> done, or pending -> missed.
-enum ReminderStatus { pending, done, missed }
-
-enum ExpenseCategory { feed, chicks, vaccine, medicine, transport, labour, equipment, other }
-
-enum SaleItem { birds, eggs, manure, other }
+enum BatchStatus { active, sold, closed }
 
 // ---- Tables ----
 
-/// The farm. Location is county and ward only, never GPS (data minimisation).
+/// The farm. Location is county only, never GPS or ward (data minimisation).
 /// For this table, farmId is the same value as id.
 class Farms extends Table with SyncColumns {
   TextColumn get name => text().withLength(min: 1, max: 80)();
-  TextColumn get county => text().withLength(max: 40).nullable()();
-  TextColumn get ward => text().withLength(max: 40).nullable()();
+  TextColumn get county => text().withLength(max: 40).withDefault(const Constant('Nakuru'))();
+}
+
+/// A person on a farm and their role. No email or phone here: the email
+/// stays in Entra, and userId links to it once sign-in is built.
+class FarmMembers extends Table with SyncColumns {
+  /// Same farmId as SyncColumns, plus a foreign key to Farms.
+  @override
+  TextColumn get farmId => text().references(Farms, #id)();
+
+  /// Entra user id. Null until the person signs in for the first time.
+  TextColumn get userId => text().nullable()();
+
+  /// The farmer's real name, as they want it shown.
+  TextColumn get displayName => text().withLength(min: 1, max: 60)();
+  TextColumn get role => textEnum<MemberRole>()();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+}
+
+/// What the farm produces, for example broilers. Batches hang off this.
+class Enterprises extends Table with SyncColumns {
+  @override
+  TextColumn get farmId => text().references(Farms, #id)();
+
+  TextColumn get type => textEnum<EnterpriseType>()();
+  TextColumn get name => text().withLength(min: 1, max: 60)();
+  BoolColumn get active => boolean().withDefault(const Constant(true))();
+}
+
+/// A user accepting the terms or privacy notice. Never edited: withdrawing
+/// sets withdrawnAt, and a new version is a new row.
+class Consents extends Table with SyncColumns {
+  TextColumn get userId => text()();
+  TextColumn get docType => textEnum<DocType>()();
+  TextColumn get docVersion => text().withLength(min: 1, max: 20)();
+  DateTimeColumn get acceptedAt => dateTime()();
+  DateTimeColumn get withdrawnAt => dateTime().nullable()();
 }
 
 /// A batch of birds, for example 500 broilers placed on 1 April.
-class Flocks extends Table with SyncColumns {
+/// Birds alive is not stored: it is chicksIn minus deaths minus sold.
+@DataClassName('Batch')
+class Batches extends Table with SyncColumns {
+  TextColumn get enterpriseId => text().references(Enterprises, #id)();
   TextColumn get name => text().withLength(min: 1, max: 80)();
-  TextColumn get birdType => textEnum<BirdType>()();
-  TextColumn get breed => text().withLength(max: 60).nullable()();
-  TextColumn get hatchery => text().withLength(max: 80).nullable()();
   DateTimeColumn get startDate => dateTime()();
-  IntColumn get chicksPlaced => integer().check(chicksPlaced.isBiggerThanValue(0))();
-  TextColumn get status => textEnum<FlockStatus>().withDefault(Constant(FlockStatus.active.name))();
-}
+  IntColumn get chicksIn => integer().check(chicksIn.isBiggerThanValue(0))();
+  TextColumn get breed => text().withLength(max: 60).nullable()();
 
-/// Feed, water, deaths, eggs or a weight sample. Append-only.
-class DailyEntries extends Table with SyncColumns {
-  TextColumn get flockId => text().references(Flocks, #id)();
-  DateTimeColumn get entryDate => dateTime()();
-  TextColumn get kind => textEnum<EntryKind>()();
+  /// Money is whole cents plus a currency code. Never a float.
+  IntColumn get chickCostCents => integer().nullable().check(chickCostCents.isBiggerOrEqualValue(0))();
+  TextColumn get currency => text().withLength(min: 3, max: 3).withDefault(const Constant('KES'))();
+  TextColumn get priceUnit => textEnum<PriceUnit>().withDefault(Constant(PriceUnit.perKg.name))();
+  IntColumn get targetPriceCents => integer().nullable().check(targetPriceCents.isBiggerOrEqualValue(0))();
 
-  /// Feed in kg, water in litres, deaths and eggs as counts, weight in grams.
-  RealColumn get quantity => real().check(quantity.isBiggerOrEqualValue(0))();
-  TextColumn get note => text().withLength(max: 280).nullable()();
-}
-
-/// A vaccine, treatment or observation.
-class HealthEvents extends Table with SyncColumns {
-  TextColumn get flockId => text().references(Flocks, #id)();
-  DateTimeColumn get eventDate => dateTime()();
-  TextColumn get kind => textEnum<HealthEventKind>()();
-  TextColumn get product => text().withLength(max: 80).nullable()();
-  TextColumn get dose => text().withLength(max: 80).nullable()();
-  TextColumn get reminderId => text().nullable().references(Reminders, #id)();
-  TextColumn get note => text().withLength(max: 280).nullable()();
-}
-
-/// A dose or care reminder, made from the vet-approved template when a
-/// flock is created.
-class Reminders extends Table with SyncColumns {
-  TextColumn get flockId => text().references(Flocks, #id)();
-  TextColumn get title => text().withLength(min: 1, max: 120)();
-
-  /// Which template step made this reminder, for example "newcastle_1".
-  TextColumn get templateKey => text().withLength(max: 60).nullable()();
-  DateTimeColumn get dueDate => dateTime()();
-  TextColumn get status => textEnum<ReminderStatus>().withDefault(Constant(ReminderStatus.pending.name))();
-  DateTimeColumn get doneAt => dateTime().nullable()();
-}
-
-/// Money out, in KES. Stored as whole cents to avoid rounding errors.
-class Expenses extends Table with SyncColumns {
-  TextColumn get flockId => text().nullable().references(Flocks, #id)();
-  DateTimeColumn get spentOn => dateTime()();
-  TextColumn get category => textEnum<ExpenseCategory>()();
-  IntColumn get amountCents => integer().check(amountCents.isBiggerOrEqualValue(0))();
-  TextColumn get description => text().withLength(max: 140).nullable()();
-}
-
-/// Money in, in KES cents.
-class Sales extends Table with SyncColumns {
-  TextColumn get flockId => text().nullable().references(Flocks, #id)();
-  DateTimeColumn get soldOn => dateTime()();
-  TextColumn get item => textEnum<SaleItem>()();
-  RealColumn get quantity => real().check(quantity.isBiggerOrEqualValue(0))();
-  IntColumn get amountCents => integer().check(amountCents.isBiggerOrEqualValue(0))();
-  TextColumn get note => text().withLength(max: 140).nullable()();
+  /// Deaths in one day that trigger an alert. 3 is a PLACEHOLDER until the vet sets it.
+  IntColumn get alertDeathsDay =>
+      integer().withDefault(const Constant(3)).check(alertDeathsDay.isBiggerOrEqualValue(1))();
+  TextColumn get status => textEnum<BatchStatus>().withDefault(Constant(BatchStatus.active.name))();
+  DateTimeColumn get endedAt => dateTime().nullable()();
 }
 
 /// Changes waiting to be pushed to the server. Written in the same

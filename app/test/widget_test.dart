@@ -22,6 +22,6 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pump();
 
-    expect(find.text('Flocks saved: 0'), findsOneWidget);
+    expect(find.text('Batches saved: 0'), findsOneWidget);
   });
 }

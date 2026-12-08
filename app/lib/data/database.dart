@@ -9,7 +9,7 @@ part 'database.g.dart';
 /// The phone's farm database. This is the source of truth for the farm;
 /// the server is a merge point and backup.
 @DriftDatabase(
-  tables: [Farms, Flocks, DailyEntries, HealthEvents, Reminders, Expenses, Sales, Outbox],
+  tables: [Farms, FarmMembers, Enterprises, Consents, Batches, Outbox],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
