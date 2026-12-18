@@ -316,6 +316,156 @@ abstract class AppLocalizations {
   /// **'Add your first batch'**
   String get newBatchTitle;
 
+  /// New batch form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch name'**
+  String get batchNameLabel;
+
+  /// Suggested name for a new batch, e.g. Batch 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {number}'**
+  String batchDefaultName(int number);
+
+  /// Error when the batch name is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the batch a name'**
+  String get batchNameRequired;
+
+  /// New batch form: the day the chicks came to the farm.
+  ///
+  /// In en, this message translates to:
+  /// **'Chicks arrived on'**
+  String get batchArrivalLabel;
+
+  /// New batch form: number of day-old chicks placed.
+  ///
+  /// In en, this message translates to:
+  /// **'Chicks in'**
+  String get batchChicksLabel;
+
+  /// Error when chicks in is empty or 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many chicks came, more than 0'**
+  String get batchChicksError;
+
+  /// New batch form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Breed (optional)'**
+  String get batchBreedLabel;
+
+  /// Hint for the breed field. Common broiler breeds in Kenya.
+  ///
+  /// In en, this message translates to:
+  /// **'For example Cobb 500 or Ross 308'**
+  String get batchBreedHint;
+
+  /// New batch form: price paid per day-old chick.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per chick (optional)'**
+  String get batchChickCostLabel;
+
+  /// New batch form: heading for the price unit choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers pay'**
+  String get batchSellLabel;
+
+  /// Price unit: per kilogram of live weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Per kg'**
+  String get priceUnitPerKg;
+
+  /// Price unit: per whole bird.
+  ///
+  /// In en, this message translates to:
+  /// **'Per bird'**
+  String get priceUnitPerBird;
+
+  /// New batch form: the price the owner hopes to sell at.
+  ///
+  /// In en, this message translates to:
+  /// **'Target price'**
+  String get batchTargetPriceLabel;
+
+  /// Helper under the target price field.
+  ///
+  /// In en, this message translates to:
+  /// **'A first guess. Check with 2 local buyers.'**
+  String get batchTargetPriceHelp;
+
+  /// New batch form: deaths in one day that raise an alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me at deaths per day'**
+  String get batchAlertLabel;
+
+  /// Helper under the deaths alert field.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder. Set this with your vet.'**
+  String get batchAlertHelp;
+
+  /// Error when the deaths alert is empty or 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 or more'**
+  String get batchAlertError;
+
+  /// Error on a money field that is not a whole number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter whole shillings, for example 85'**
+  String get moneyInvalid;
+
+  /// Shown before money amounts. Kenyan shillings.
+  ///
+  /// In en, this message translates to:
+  /// **'KES '**
+  String get kesPrefix;
+
+  /// New batch form: the vaccines this batch will get.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccine plan'**
+  String get vaccinePlanTitle;
+
+  /// Badge on a vaccine plan the vet has not approved yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not vet-signed'**
+  String get notVetSigned;
+
+  /// Under the vaccine plan while it is a placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken from public guidance. Your vet must check it before you rely on it.'**
+  String get vaccinePlanPlaceholderNote;
+
+  /// New batch form: main button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save batch'**
+  String get saveBatch;
+
+  /// Error when a batch is already active. v0.1 runs one batch at a time.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is still running. Finish it before starting a new one.'**
+  String batchAlreadyActive(String name);
+
+  /// General error when a save fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get saveFailed;
+
   /// Temporary text on first run steps that are not built yet.
   ///
   /// In en, this message translates to:

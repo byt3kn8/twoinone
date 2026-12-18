@@ -123,6 +123,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newBatchTitle => 'Add your first batch';
 
   @override
+  String get batchNameLabel => 'Batch name';
+
+  @override
+  String batchDefaultName(int number) {
+    return 'Batch $number';
+  }
+
+  @override
+  String get batchNameRequired => 'Give the batch a name';
+
+  @override
+  String get batchArrivalLabel => 'Chicks arrived on';
+
+  @override
+  String get batchChicksLabel => 'Chicks in';
+
+  @override
+  String get batchChicksError => 'Enter how many chicks came, more than 0';
+
+  @override
+  String get batchBreedLabel => 'Breed (optional)';
+
+  @override
+  String get batchBreedHint => 'For example Cobb 500 or Ross 308';
+
+  @override
+  String get batchChickCostLabel => 'Cost per chick (optional)';
+
+  @override
+  String get batchSellLabel => 'Buyers pay';
+
+  @override
+  String get priceUnitPerKg => 'Per kg';
+
+  @override
+  String get priceUnitPerBird => 'Per bird';
+
+  @override
+  String get batchTargetPriceLabel => 'Target price';
+
+  @override
+  String get batchTargetPriceHelp =>
+      'A first guess. Check with 2 local buyers.';
+
+  @override
+  String get batchAlertLabel => 'Alert me at deaths per day';
+
+  @override
+  String get batchAlertHelp => 'Placeholder. Set this with your vet.';
+
+  @override
+  String get batchAlertError => 'Enter 1 or more';
+
+  @override
+  String get moneyInvalid => 'Enter whole shillings, for example 85';
+
+  @override
+  String get kesPrefix => 'KES ';
+
+  @override
+  String get vaccinePlanTitle => 'Vaccine plan';
+
+  @override
+  String get notVetSigned => 'Not vet-signed';
+
+  @override
+  String get vaccinePlanPlaceholderNote =>
+      'Taken from public guidance. Your vet must check it before you rely on it.';
+
+  @override
+  String get saveBatch => 'Save batch';
+
+  @override
+  String batchAlreadyActive(String name) {
+    return '$name is still running. Finish it before starting a new one.';
+  }
+
+  @override
+  String get saveFailed => 'Could not save. Please try again.';
+
+  @override
   String stepBuiltInTicket(int ticket) {
     return 'This step is still being built (ticket #$ticket).';
   }
