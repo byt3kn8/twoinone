@@ -1,5 +1,5 @@
 import 'package:drift/native.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twoinone/app/providers.dart';
@@ -43,9 +43,16 @@ void main() {
     await settle(tester);
   }
 
-  /// Uses the debug buttons to get through first run with test data.
+  /// Ticks both consent boxes and taps Continue.
+  Future<void> acceptConsent(WidgetTester tester) async {
+    await tapAndSettle(tester, find.byKey(const Key('consentTerms')));
+    await tapAndSettle(tester, find.byKey(const Key('consentPrivacy')));
+    await tapAndSettle(tester, find.byKey(const Key('consentContinue')));
+  }
+
+  /// Accepts consent, then uses the debug buttons for farm and batch.
   Future<void> finishFirstRun(WidgetTester tester) async {
-    await tapAndSettle(tester, find.text('Skip for now (debug)'));
+    await acceptConsent(tester);
     await tapAndSettle(tester, find.text('Fill with test data (debug)')); // farm
     await tapAndSettle(tester, find.text('Fill with test data (debug)')); // batch
   }
@@ -56,10 +63,28 @@ void main() {
     expect(find.text('Money'), findsNothing);
   });
 
+  testWidgets('Continue stays off until both boxes are ticked', (tester) async {
+    await startApp(tester);
+    bool continueEnabled() => tester.widget<FilledButton>(find.byKey(const Key('consentContinue'))).onPressed != null;
+
+    expect(find.textContaining('DRAFT'), findsOneWidget);
+    expect(continueEnabled(), isFalse);
+
+    await tapAndSettle(tester, find.byKey(const Key('consentTerms')));
+    expect(continueEnabled(), isFalse);
+
+    await tapAndSettle(tester, find.byKey(const Key('consentPrivacy')));
+    expect(continueEnabled(), isTrue);
+
+    // Untick one: off again.
+    await tapAndSettle(tester, find.byKey(const Key('consentTerms')));
+    expect(continueEnabled(), isFalse);
+  });
+
   testWidgets('first run goes consent, farm setup, new batch, then the app', (tester) async {
     await startApp(tester);
 
-    await tapAndSettle(tester, find.text('Skip for now (debug)'));
+    await acceptConsent(tester);
     expect(find.text('Set up your farm'), findsOneWidget);
 
     await tapAndSettle(tester, find.text('Fill with test data (debug)'));
@@ -78,6 +103,10 @@ void main() {
 
     await tapAndSettle(tester, find.byKey(const Key('debugMemberSwitch')));
     await tapAndSettle(tester, find.text('Test worker (Worker)'));
+
+    // Consent is per person, so the worker is asked too.
+    expect(find.text('Before we start'), findsOneWidget);
+    await acceptConsent(tester);
 
     for (final tab in ['Home', 'Flock', 'Round', 'Evening']) {
       expect(find.text(tab), findsWidgets, reason: tab);
