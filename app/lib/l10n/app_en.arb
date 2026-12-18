@@ -61,5 +61,56 @@
   "lockDoors": "Doors and windows locked",
   "@lockDoors": {"description": "Evening lock-up job."},
   "lockFootbath": "Footbath topped up",
-  "@lockFootbath": {"description": "Evening lock-up job."}
+  "@lockFootbath": {"description": "Evening lock-up job."},
+
+  "navHome": "Home",
+  "@navHome": {"description": "Worker bottom bar tab."},
+  "navFlock": "Flock",
+  "@navFlock": {"description": "Worker bottom bar tab: the birds in the current batch."},
+  "navRound": "Round",
+  "@navRound": {"description": "Worker bottom bar tab: the morning round."},
+  "navEvening": "Evening",
+  "@navEvening": {"description": "Worker bottom bar tab: the evening lock-up round."},
+  "navToday": "Today",
+  "@navToday": {"description": "Owner bottom bar tab."},
+  "navDashboard": "Dashboard",
+  "@navDashboard": {"description": "Owner bottom bar tab: batch numbers and charts."},
+  "navRounds": "Rounds",
+  "@navRounds": {"description": "Owner bottom bar tab: history of rounds done."},
+  "navMoney": "Money",
+  "@navMoney": {"description": "Owner bottom bar tab: costs and sales. Owner only."},
+
+  "comingSoon": "Coming soon",
+  "@comingSoon": {"description": "Shown on tabs that are not built yet."},
+
+  "consentTitle": "Before we start",
+  "@consentTitle": {"description": "First run step 1: terms and privacy."},
+  "farmSetupTitle": "Set up your farm",
+  "@farmSetupTitle": {"description": "First run step 2."},
+  "newBatchTitle": "Add your first batch",
+  "@newBatchTitle": {"description": "First run step 3."},
+  "stepBuiltInTicket": "This step is still being built (ticket #{ticket}).",
+  "@stepBuiltInTicket": {
+    "description": "Temporary text on first run steps that are not built yet.",
+    "placeholders": {"ticket": {"type": "int"}}
+  },
+
+  "roleOwner": "Owner",
+  "@roleOwner": {"description": "Farm member role."},
+  "roleSupervisor": "Supervisor",
+  "@roleSupervisor": {"description": "Farm member role."},
+  "roleWorker": "Worker",
+  "@roleWorker": {"description": "Farm member role."},
+  "memberWithRole": "{name} ({role})",
+  "@memberWithRole": {
+    "description": "A farm member and their role, e.g. Mama (Owner).",
+    "placeholders": {"name": {"type": "String"}, "role": {"type": "String"}}
+  },
+
+  "debugSkipStep": "Skip for now (debug)",
+  "@debugSkipStep": {"description": "Debug builds only. Not shown to farmers."},
+  "debugFillTestData": "Fill with test data (debug)",
+  "@debugFillTestData": {"description": "Debug builds only. Not shown to farmers."},
+  "debugSwitchPerson": "Switch person (debug)",
+  "@debugSwitchPerson": {"description": "Debug builds only. Not shown to farmers."}
 }

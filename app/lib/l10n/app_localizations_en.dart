@@ -85,4 +85,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lockFootbath => 'Footbath topped up';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navFlock => 'Flock';
+
+  @override
+  String get navRound => 'Round';
+
+  @override
+  String get navEvening => 'Evening';
+
+  @override
+  String get navToday => 'Today';
+
+  @override
+  String get navDashboard => 'Dashboard';
+
+  @override
+  String get navRounds => 'Rounds';
+
+  @override
+  String get navMoney => 'Money';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get consentTitle => 'Before we start';
+
+  @override
+  String get farmSetupTitle => 'Set up your farm';
+
+  @override
+  String get newBatchTitle => 'Add your first batch';
+
+  @override
+  String stepBuiltInTicket(int ticket) {
+    return 'This step is still being built (ticket #$ticket).';
+  }
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleSupervisor => 'Supervisor';
+
+  @override
+  String get roleWorker => 'Worker';
+
+  @override
+  String memberWithRole(String name, String role) {
+    return '$name ($role)';
+  }
+
+  @override
+  String get debugSkipStep => 'Skip for now (debug)';
+
+  @override
+  String get debugFillTestData => 'Fill with test data (debug)';
+
+  @override
+  String get debugSwitchPerson => 'Switch person (debug)';
 }

@@ -74,6 +74,19 @@ flutter:
   # Build lib/l10n/app_localizations.dart from the .arb files (see l10n.yaml).
   generate: true
 
+  # Bundled so the app never fetches fonts from the internet (offline-first).
+  # Both are SIL Open Font License; the licence texts sit next to the files.
+  assets:
+    - assets/fonts/Fraunces-OFL.txt
+    - assets/fonts/Inter-OFL.txt
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
