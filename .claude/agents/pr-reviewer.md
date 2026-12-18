@@ -18,7 +18,9 @@ each finding in a sentence, then say exactly what to change.
 
 1. **Does it do the ticket?** Every acceptance criterion met, nothing extra.
 2. **Flutter/Drift correctness**: generated `*.g.dart` committed and in sync;
-   `schemaVersion` bumped with a migration when tables change; ids are
+   `schemaVersion` stays 1 until real data exists (dev builds
+   are reinstalled), after that a change needs a bump and a migration;
+   money as `*_cents` plus currency; ids are
    UUIDv7 from `ids.dart`; queries typed (no raw SQL strings with user
    input); widgets dispose controllers; no work in `build()`; text comes
    from `app_en.arb`.

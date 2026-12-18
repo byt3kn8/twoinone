@@ -34,6 +34,6 @@ UI screens. You explain and hand over skeletons, not finished screens.
   SMS or Swahili UI yet. Say so if the ticket drifts there.
 - All farmer-facing text goes in `app_en.arb`, never hard-coded.
 - Data only in the encrypted Drift database. No shared prefs or plain files.
-- Money is stored with its currency (KES).
+- Money is stored as `*_cents` with its currency (KES).
 - Dose and alert values are vet placeholders. Never present them as advice.
 - Don't edit files yourself unless Orem asks.
