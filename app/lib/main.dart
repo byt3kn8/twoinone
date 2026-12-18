@@ -23,12 +23,7 @@ final dbStatusProvider = FutureProvider<({String? cipher, int batches})>((ref) a
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final db = await openAppDatabase();
-  runApp(
-    ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db)],
-      child: const TwoinoneApp(),
-    ),
-  );
+  runApp(ProviderScope(overrides: [databaseProvider.overrideWithValue(db)], child: const TwoinoneApp()));
 }
 
 class TwoinoneApp extends StatelessWidget {
@@ -43,10 +38,7 @@ class TwoinoneApp extends StatelessWidget {
       // button tooltips). The built-in ones come from material_ui, not the
       // older flutter_localizations classes. English only in v0.1: adding
       // lib/l10n/app_sw.arb later adds Kiswahili to supportedLocales.
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
+      localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2E7D32))),
@@ -78,18 +70,15 @@ class HomeScreen extends ConsumerWidget {
             const SizedBox(height: 24),
             switch (status) {
               AsyncData(:final value) => Card(
-                  child: ListTile(
-                    leading: Icon(value.cipher != null ? Icons.lock : Icons.lock_open),
-                    title: Text(value.cipher != null ? l.dbEncrypted : l.dbNotEncrypted),
-                    subtitle: Text(l.batchesSaved(value.batches)),
-                  ),
+                child: ListTile(
+                  leading: Icon(value.cipher != null ? Icons.lock : Icons.lock_open),
+                  title: Text(value.cipher != null ? l.dbEncrypted : l.dbNotEncrypted),
+                  subtitle: Text(l.batchesSaved(value.batches)),
                 ),
+              ),
               AsyncError() => Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.error_outline),
-                    title: Text(l.dbOpenError),
-                  ),
-                ),
+                child: ListTile(leading: const Icon(Icons.error_outline), title: Text(l.dbOpenError)),
+              ),
               _ => const LinearProgressIndicator(),
             },
           ],

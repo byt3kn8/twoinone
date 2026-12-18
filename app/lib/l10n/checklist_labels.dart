@@ -33,5 +33,4 @@ final Map<String, String Function(AppLocalizations)> checklistLabels = {
 };
 
 /// The words to show for a checklist item's stored label.
-String checklistLabel(AppLocalizations l, String label) =>
-    checklistLabels[label]?.call(l) ?? label;
+String checklistLabel(AppLocalizations l, String label) => checklistLabels[label]?.call(l) ?? label;

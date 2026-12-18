@@ -11,10 +11,7 @@ void main() {
     addTearDown(db.close);
 
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(db)],
-        child: const TwoinoneApp(),
-      ),
+      ProviderScope(overrides: [databaseProvider.overrideWithValue(db)], child: const TwoinoneApp()),
     );
     expect(find.text('Hello, farm'), findsOneWidget);
 
