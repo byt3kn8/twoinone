@@ -4,11 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/database.dart';
 import '../data/repos/batch_repo.dart';
-import '../data/repos/farm_repo.dart';
-import '../data/sync_writer.dart';
 import '../data/tables.dart';
 import '../l10n/app_localizations.dart';
 import 'consent_screen.dart';
+import 'farm_setup_screen.dart';
 import 'providers.dart';
 import 'shell.dart';
 import 'theme.dart';
@@ -106,33 +105,12 @@ class _PlaceholderStep extends StatelessWidget {
   }
 }
 
-/// DEBUG ONLY test data. Not real people or a real farm.
-const _testFarm = 'Test farm';
-const _testOwner = 'Test owner';
-const _testWorker = 'Test worker';
-
-class FarmSetupStep extends ConsumerWidget {
+/// Farm setup (#15). The screen lives in farm_setup_screen.dart.
+class FarmSetupStep extends StatelessWidget {
   const FarmSetupStep({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    return _PlaceholderStep(
-      title: l.farmSetupTitle,
-      ticket: 15,
-      debugLabel: l.debugFillTestData,
-      onDebug: () async {
-        final repo = FarmRepo(ref.read(databaseProvider), deviceId: ref.read(deviceIdProvider));
-        final f = await repo.createFarm(farmName: _testFarm, ownerName: _testOwner);
-        await repo.addMember(
-          Actor(memberId: f.owner.id, deviceId: ref.read(deviceIdProvider)),
-          farmId: f.farm.id,
-          name: _testWorker,
-          role: MemberRole.worker,
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => const FarmSetupScreen();
 }
 
 class NewBatchStep extends ConsumerWidget {
