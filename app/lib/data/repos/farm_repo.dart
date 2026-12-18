@@ -1,0 +1,51 @@
+import 'package:drift/drift.dart' hide Batch;
+
+import '../database.dart';
+import '../ids.dart';
+import '../seed.dart';
+import '../sync_writer.dart';
+import '../tables.dart';
+
+/// Everything Farm setup creates, returned together.
+typedef NewFarm = ({Farm farm, FarmMember owner, Enterprise enterprise});
+
+class FarmRepo {
+  FarmRepo(this.db, {required this.deviceId});
+
+  final AppDatabase db;
+  final String deviceId;
+
+  /// Creates a farm, its owner and a broilers enterprise with the default
+  /// checklists, all in one transaction. If any part fails, nothing is saved.
+  ///
+  /// The owner does not exist yet, so the owner's new member id is used as
+  /// the actor for these first rows.
+  Future<NewFarm> createFarm({
+    required String farmName,
+    required String ownerName,
+    String? county,
+    String enterpriseName = 'Broilers',
+  }) {
+    final farmId = newId();
+    final ownerId = newId();
+    final w = SyncWriter(db, Actor(memberId: ownerId, deviceId: deviceId));
+
+    return db.transaction(() async {
+      final farm = await w.insert(
+        db.farms,
+        // For the farm itself, farmId is its own id.
+        FarmsCompanion.insert(id: Value(farmId), farmId: farmId, name: farmName, county: Value.absentIfNull(county)),
+      );
+      final owner = await w.insert(
+        db.farmMembers,
+        FarmMembersCompanion.insert(id: Value(ownerId), farmId: farmId, displayName: ownerName, role: MemberRole.owner),
+      );
+      final enterprise = await w.insert(
+        db.enterprises,
+        EnterprisesCompanion.insert(farmId: farmId, type: EnterpriseType.broilers, name: enterpriseName),
+      );
+      await seedChecklists(w, enterprise);
+      return (farm: farm, owner: owner, enterprise: enterprise);
+    });
+  }
+}

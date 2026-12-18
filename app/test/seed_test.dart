@@ -1,29 +1,30 @@
-import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/drift.dart' hide Batch, isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twoinone/data/database.dart';
+import 'package:twoinone/data/repos/batch_repo.dart';
+import 'package:twoinone/data/repos/farm_repo.dart';
 import 'package:twoinone/data/seed.dart';
+import 'package:twoinone/data/sync_writer.dart';
 import 'package:twoinone/data/tables.dart';
 import 'package:twoinone/l10n/checklist_labels.dart';
 
 void main() {
   late AppDatabase db;
+  late SyncWriter w;
+  late Enterprise broilers;
   late String farmId;
 
   setUp(() async {
     // In-memory database: fast, and gone after each test.
     db = AppDatabase(NativeDatabase.memory());
-    final farm = await db
-        .into(db.farms)
-        .insertReturning(FarmsCompanion.insert(farmId: 'pending', name: 'Shamba la Mama'));
-    farmId = farm.id;
+    final f = await FarmRepo(db, deviceId: 'test-phone').createFarm(farmName: 'Shamba la Mama', ownerName: 'Mama');
+    farmId = f.farm.id;
+    broilers = f.enterprise;
+    w = SyncWriter(db, Actor(memberId: f.owner.id, deviceId: 'test-phone'));
   });
 
   tearDown(() => db.close());
-
-  Future<Enterprise> newBroilers() => db.createEnterprise(
-    EnterprisesCompanion.insert(farmId: farmId, type: EnterpriseType.broilers, name: 'Kuku wa nyama'),
-  );
 
   Future<List<ChecklistItem>> items(String enterpriseId, RoundType round) =>
       (db.select(db.checklistTemplates)
@@ -37,8 +38,8 @@ void main() {
     }
   });
 
-  test('a new broilers enterprise gets the morning and evening checklists', () async {
-    final e = await newBroilers();
+  test('a new farm\'s broilers enterprise gets the morning and evening checklists', () async {
+    final e = broilers;
 
     final morning = await items(e.id, RoundType.morning);
     expect(morning.map((t) => t.label), morningChecklist.map((s) => s.key));
@@ -55,29 +56,29 @@ void main() {
   });
 
   test('seeding twice does not duplicate checklist rows', () async {
-    final e = await newBroilers();
-    await db.seedChecklists(e);
-    await db.seedChecklists(e);
+    final e = broilers;
+    await seedChecklists(w, e);
+    await seedChecklists(w, e);
 
     final all = await db.select(db.checklistTemplates).get();
     expect(all, hasLength(morningChecklist.length + eveningChecklist.length));
   });
 
   test('an item the owner deleted is not added back', () async {
-    final e = await newBroilers();
+    final e = broilers;
     await (db.update(
       db.checklistTemplates,
     )..where((t) => t.label.equals('checkVents'))).write(ChecklistTemplatesCompanion(deletedAt: Value(DateTime.now())));
 
-    await db.seedChecklists(e);
+    await seedChecklists(w, e);
 
     final vents = await (db.select(db.checklistTemplates)..where((t) => t.label.equals('checkVents'))).get();
     expect(vents, hasLength(1));
   });
 
   test('a new batch gets the placeholder vaccine plan, not signed off', () async {
-    final e = await newBroilers();
-    final batch = await db.createBatch(
+    final e = broilers;
+    final batch = await BatchRepo(db, w.actor).createBatch(
       BatchesCompanion.insert(
         farmId: farmId,
         enterpriseId: e.id,
@@ -97,7 +98,7 @@ void main() {
     expect(plan.every((v) => v.farmId == farmId), isTrue);
 
     // Running it again adds nothing.
-    await db.seedVaccinePlan(batch);
+    await seedVaccinePlan(w, batch);
     expect(await db.select(db.vaccinePlans).get(), hasLength(placeholderVaccinePlan.length));
   });
 }

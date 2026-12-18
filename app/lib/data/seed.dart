@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide Batch;
 
 import 'database.dart';
+import 'sync_writer.dart';
 import 'tables.dart';
 
 /// One default checklist item. [key] is a key from the strings file
@@ -61,80 +62,65 @@ const placeholderVaccinePlan = [
   PlannedVaccine(18, 'Gumboro, optional (day 18 to 21)', 'Drinking water'),
 ];
 
-/// Starting data for a new farm. Each method is safe to run twice.
-extension SeedData on AppDatabase {
-  /// Adds the default morning and evening checklists to a broilers
-  /// enterprise. Items that already exist (even ones the owner deleted)
-  /// are left alone, so running it again adds nothing.
-  Future<void> seedChecklists(Enterprise enterprise) async {
-    if (enterprise.type != EnterpriseType.broilers) return;
+/// Adds the default morning and evening checklists to a broilers
+/// enterprise. Items that already exist (even ones the owner deleted)
+/// are left alone, so running it again adds nothing.
+///
+/// Writes through [w], so each new item is also queued for sync.
+Future<void> seedChecklists(SyncWriter w, Enterprise enterprise) async {
+  if (enterprise.type != EnterpriseType.broilers) return;
+  final db = w.db;
 
-    await transaction(() async {
-      final existing = await (select(checklistTemplates)..where((t) => t.enterpriseId.equals(enterprise.id))).get();
-      final have = {for (final t in existing) '${t.roundType.name}/${t.label}'};
+  await db.transaction(() async {
+    final existing = await (db.select(db.checklistTemplates)..where((t) => t.enterpriseId.equals(enterprise.id))).get();
+    final have = {for (final t in existing) '${t.roundType.name}/${t.label}'};
 
-      Future<void> addAll(RoundType round, List<SeedItem> items) async {
-        for (final (i, item) in items.indexed) {
-          if (have.contains('${round.name}/${item.key}')) continue;
-          await into(checklistTemplates).insert(
-            ChecklistTemplatesCompanion.insert(
-              farmId: enterprise.farmId,
-              enterpriseId: enterprise.id,
-              roundType: round,
-              label: item.key,
-              answerType: item.answerType,
-              sortOrder: Value(i),
-            ),
-          );
-        }
-      }
-
-      await addAll(RoundType.morning, morningChecklist);
-      await addAll(RoundType.evening, eveningChecklist);
-    });
-  }
-
-  /// Creates an enterprise and seeds its checklists in one transaction.
-  Future<Enterprise> createEnterprise(EnterprisesCompanion entry) {
-    return transaction(() async {
-      final enterprise = await into(enterprises).insertReturning(entry);
-      await seedChecklists(enterprise);
-      return enterprise;
-    });
-  }
-
-  /// Copies the placeholder vaccine plan into a batch, unsigned by the vet.
-  /// Does nothing if the batch already has a plan.
-  Future<void> seedVaccinePlan(Batch batch) async {
-    await transaction(() async {
-      final existing =
-          await (select(vaccinePlans)
-                ..where((v) => v.batchId.equals(batch.id))
-                ..limit(1))
-              .get();
-      if (existing.isNotEmpty) return;
-
-      for (final v in placeholderVaccinePlan) {
-        await into(vaccinePlans).insert(
-          VaccinePlansCompanion.insert(
-            farmId: batch.farmId,
-            batchId: batch.id,
-            dayOfAge: v.dayOfAge,
-            vaccine: v.vaccine,
-            route: Value(v.route),
-            vetSignedOff: const Value(false),
+    Future<void> addAll(RoundType round, List<SeedItem> items) async {
+      for (final (i, item) in items.indexed) {
+        if (have.contains('${round.name}/${item.key}')) continue;
+        await w.insert(
+          db.checklistTemplates,
+          ChecklistTemplatesCompanion.insert(
+            farmId: enterprise.farmId,
+            enterpriseId: enterprise.id,
+            roundType: round,
+            label: item.key,
+            answerType: item.answerType,
+            sortOrder: Value(i),
           ),
         );
       }
-    });
-  }
+    }
 
-  /// Creates a batch and gives it the placeholder vaccine plan.
-  Future<Batch> createBatch(BatchesCompanion entry) {
-    return transaction(() async {
-      final batch = await into(batches).insertReturning(entry);
-      await seedVaccinePlan(batch);
-      return batch;
-    });
-  }
+    await addAll(RoundType.morning, morningChecklist);
+    await addAll(RoundType.evening, eveningChecklist);
+  });
+}
+
+/// Copies the placeholder vaccine plan into a batch, unsigned by the vet.
+/// Does nothing if the batch already has a plan.
+Future<void> seedVaccinePlan(SyncWriter w, Batch batch) async {
+  final db = w.db;
+  await db.transaction(() async {
+    final existing =
+        await (db.select(db.vaccinePlans)
+              ..where((v) => v.batchId.equals(batch.id))
+              ..limit(1))
+            .get();
+    if (existing.isNotEmpty) return;
+
+    for (final v in placeholderVaccinePlan) {
+      await w.insert(
+        db.vaccinePlans,
+        VaccinePlansCompanion.insert(
+          farmId: batch.farmId,
+          batchId: batch.id,
+          dayOfAge: v.dayOfAge,
+          vaccine: v.vaccine,
+          route: Value(v.route),
+          vetSignedOff: const Value(false),
+        ),
+      );
+    }
+  });
 }
