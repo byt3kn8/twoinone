@@ -33,16 +33,16 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) async {
-      await m.createAll();
-      // Outbox is read oldest first by the sync worker.
-      await customStatement('CREATE INDEX outbox_created_at ON outbox (created_at)');
-    },
-    beforeOpen: (details) async {
-      // SQLite leaves foreign keys off unless asked.
-      await customStatement('PRAGMA foreign_keys = ON');
-    },
-  );
+        onCreate: (m) async {
+          await m.createAll();
+          // Outbox is read oldest first by the sync worker.
+          await customStatement('CREATE INDEX outbox_created_at ON outbox (created_at)');
+        },
+        beforeOpen: (details) async {
+          // SQLite leaves foreign keys off unless asked.
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
 
   /// Birds alive is worked out, never stored:
   /// chicks in - deaths (corrections included) - birds sold.

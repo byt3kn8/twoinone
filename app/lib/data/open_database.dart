@@ -34,6 +34,9 @@ Future<AppDatabase> openAppDatabase() async {
   final dir = await getApplicationSupportDirectory();
   final file = File(p.join(dir.path, 'twoinone.db'));
 
-  final executor = NativeDatabase.createInBackground(file, setup: (db) => applyEncryptionKey(db, key));
+  final executor = NativeDatabase.createInBackground(
+    file,
+    setup: (db) => applyEncryptionKey(db, key),
+  );
   return AppDatabase(executor);
 }
