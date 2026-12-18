@@ -2,12 +2,11 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/database.dart';
-import '../data/repos/batch_repo.dart';
 import '../data/repos/farm_repo.dart';
 import '../data/sync_writer.dart';
 import '../data/tables.dart';
 import '../l10n/app_localizations.dart';
+import 'new_batch_screen.dart';
 import 'providers.dart';
 import 'shell.dart';
 import 'theme.dart';
@@ -141,36 +140,6 @@ class FarmSetupStep extends ConsumerWidget {
           farmId: f.farm.id,
           name: _testWorker,
           role: MemberRole.worker,
-        );
-      },
-    );
-  }
-}
-
-class NewBatchStep extends ConsumerWidget {
-  const NewBatchStep({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    return _PlaceholderStep(
-      title: l.newBatchTitle,
-      ticket: 16,
-      debugLabel: l.debugFillTestData,
-      onDebug: () async {
-        final actor = ref.read(actorProvider);
-        final farm = ref.read(farmProvider).value;
-        if (actor == null || farm == null) return;
-        final db = ref.read(databaseProvider);
-        final enterprise = await (db.select(db.enterprises)..where((e) => e.farmId.equals(farm.id))).getSingle();
-        await BatchRepo(db, actor).createBatch(
-          BatchesCompanion.insert(
-            farmId: farm.id,
-            enterpriseId: enterprise.id,
-            name: 'Test batch',
-            startDate: DateTime.now(),
-            chicksIn: 500,
-          ),
         );
       },
     );

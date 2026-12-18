@@ -55,6 +55,10 @@ void main() {
   });
 
   test('the repo stamps who and which phone, not the caller', () async {
+    // v0.1 allows one active batch, so finish the first one.
+    await (db.update(
+      db.batches,
+    )..where((b) => b.id.equals(batch.id))).write(const BatchesCompanion(status: Value(BatchStatus.sold)));
     // Even if a screen tries to set updatedBy, the repo wins.
     final b = await BatchRepo(db, owner).createBatch(
       BatchesCompanion.insert(
