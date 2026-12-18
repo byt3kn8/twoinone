@@ -346,6 +346,168 @@ abstract class AppLocalizations {
   /// **'{name} ({role})'**
   String memberWithRole(String name, String role);
 
+  /// Under the Farm setup title.
+  ///
+  /// In en, this message translates to:
+  /// **'You only do this once. It works without internet.'**
+  String get farmSetupIntro;
+
+  /// Farm setup field.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm name'**
+  String get farmNameLabel;
+
+  /// Example farm name. Not a real farm.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, Mlima Poultry'**
+  String get farmNameHint;
+
+  /// Validation: farm name left empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please type the farm name.'**
+  String get farmNameRequired;
+
+  /// Farm setup field: the owner's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get ownerNameLabel;
+
+  /// Help text under Your name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workers will see this name.'**
+  String get ownerNameHelp;
+
+  /// Validation: owner name left empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please type your name.'**
+  String get ownerNameRequired;
+
+  /// Validation: a name over the length limit.
+  ///
+  /// In en, this message translates to:
+  /// **'That is too long. Use {max} letters or fewer.'**
+  String nameTooLong(int max);
+
+  /// Farm setup dropdown of Kenyan counties.
+  ///
+  /// In en, this message translates to:
+  /// **'County'**
+  String get countyLabel;
+
+  /// Farm setup: enterprise type.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you raise?'**
+  String get raiseLabel;
+
+  /// Meat chickens. The only type in v0.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Broilers'**
+  String get enterpriseBroilers;
+
+  /// Egg chickens. Coming later.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get enterpriseLayers;
+
+  /// Coming later.
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy cows'**
+  String get enterpriseDairy;
+
+  /// Coming later.
+  ///
+  /// In en, this message translates to:
+  /// **'Pigs'**
+  String get enterprisePigs;
+
+  /// A choice that cannot be picked yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (coming later)'**
+  String comingLater(String name);
+
+  /// Farm setup: workers section.
+  ///
+  /// In en, this message translates to:
+  /// **'People who work here'**
+  String get peopleLabel;
+
+  /// Shown when no workers are added.
+  ///
+  /// In en, this message translates to:
+  /// **'No one added yet. You can skip this.'**
+  String get peopleNone;
+
+  /// Button that opens the add worker form.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a worker'**
+  String get addWorker;
+
+  /// Add worker field.
+  ///
+  /// In en, this message translates to:
+  /// **'Their name'**
+  String get workerNameLabel;
+
+  /// Validation: worker name left empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please type their name.'**
+  String get workerNameRequired;
+
+  /// Add worker: worker or supervisor.
+  ///
+  /// In en, this message translates to:
+  /// **'Their job'**
+  String get roleLabel;
+
+  /// Screen reader label for the remove button.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String removePerson(String name);
+
+  /// Invites come with sign-in in Sprint 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Email invites are coming soon. For now, everyone uses this phone.'**
+  String get emailInvitesSoon;
+
+  /// Closes a form without saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Confirms adding a person.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// Main button on Farm setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Save farm'**
+  String get saveFarm;
+
+  /// A save to the phone failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get saveFailed;
+
   /// Debug builds only. Not shown to farmers.
   ///
   /// In en, this message translates to:
