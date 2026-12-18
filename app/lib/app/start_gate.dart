@@ -1,13 +1,11 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/database.dart';
-import '../data/repos/batch_repo.dart';
 import '../data/tables.dart';
 import '../l10n/app_localizations.dart';
 import 'consent_screen.dart';
 import 'farm_setup_screen.dart';
+import 'new_batch_screen.dart';
 import 'providers.dart';
 import 'shell.dart';
 import 'theme.dart';
@@ -70,75 +68,10 @@ class _OpenError extends StatelessWidget {
   }
 }
 
-/// A first-run step that another ticket will build. Shows what is coming,
-/// and in debug builds a button to get past it with test data.
-class _PlaceholderStep extends StatelessWidget {
-  const _PlaceholderStep({required this.title, required this.ticket, required this.debugLabel, this.onDebug});
-
-  final String title;
-  final int ticket;
-  final String debugLabel;
-  final Future<void> Function()? onDebug;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Spacer(),
-              Text(title, style: text.headlineMedium?.copyWith(color: FarmColors.leaf)),
-              const SizedBox(height: 8),
-              Text(l.stepBuiltInTicket(ticket), style: text.bodyLarge),
-              const Spacer(),
-              if (kDebugMode && onDebug != null) FilledButton(onPressed: onDebug, child: Text(debugLabel)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Farm setup (#15). The screen lives in farm_setup_screen.dart.
 class FarmSetupStep extends StatelessWidget {
   const FarmSetupStep({super.key});
 
   @override
   Widget build(BuildContext context) => const FarmSetupScreen();
-}
-
-class NewBatchStep extends ConsumerWidget {
-  const NewBatchStep({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    return _PlaceholderStep(
-      title: l.newBatchTitle,
-      ticket: 16,
-      debugLabel: l.debugFillTestData,
-      onDebug: () async {
-        final actor = ref.read(actorProvider);
-        final farm = ref.read(farmProvider).value;
-        if (actor == null || farm == null) return;
-        final db = ref.read(databaseProvider);
-        final enterprise = await (db.select(db.enterprises)..where((e) => e.farmId.equals(farm.id))).getSingle();
-        await BatchRepo(db, actor).createBatch(
-          BatchesCompanion.insert(
-            farmId: farm.id,
-            enterpriseId: enterprise.id,
-            name: 'Test batch',
-            startDate: DateTime.now(),
-            chicksIn: 500,
-          ),
-        );
-      },
-    );
-  }
 }
