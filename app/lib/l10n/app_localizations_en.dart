@@ -33,6 +33,137 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String batchDayOf(int day, int total) {
+    return 'Day $day of $total';
+  }
+
+  @override
+  String get flockStatusOk => 'OK';
+
+  @override
+  String get flockStatusCheck => 'Check';
+
+  @override
+  String get flockStatusDeaths => 'Deaths';
+
+  @override
+  String get birdsAliveLabel => 'Birds alive';
+
+  @override
+  String deathsTodayOfAlert(int count, int alert) {
+    return 'Deaths today: $count (alert at $alert)';
+  }
+
+  @override
+  String deathsYesterday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count deaths',
+      one: '1 death',
+      zero: 'no deaths',
+    );
+    return 'Yesterday: $_temp0';
+  }
+
+  @override
+  String vaccineDueToday(String vaccine) {
+    return 'Vaccine today: $vaccine';
+  }
+
+  @override
+  String vaccineNext(int day, String vaccine) {
+    return 'Next vaccine, day $day: $vaccine';
+  }
+
+  @override
+  String get vaccinePlanDone => 'All planned vaccines are past';
+
+  @override
+  String daysToMarket(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'About $days days to market',
+      one: 'About 1 day to market',
+      zero: 'Market day reached',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get placeholderVetTag => 'Placeholder, vet to confirm';
+
+  @override
+  String get morningRoundButton => 'Morning round';
+
+  @override
+  String get eveningRoundButton => 'Evening round';
+
+  @override
+  String get roundDoneToday => 'Done today';
+
+  @override
+  String get roundNotDone => 'Not done yet';
+
+  @override
+  String get noActiveBatch => 'No batch on the farm right now';
+
+  @override
+  String get flockBroilers => 'Broilers';
+
+  @override
+  String get flockLayers => 'Layers';
+
+  @override
+  String get flockKienyeji => 'Kienyeji';
+
+  @override
+  String flockTabLater(String name) {
+    return '$name · coming later';
+  }
+
+  @override
+  String get flockStatsTitle => 'This batch';
+
+  @override
+  String get statChicksIn => 'Chicks in';
+
+  @override
+  String get statDeathsTotal => 'Deaths so far';
+
+  @override
+  String get statMortality => 'Mortality';
+
+  @override
+  String get statSold => 'Sold';
+
+  @override
+  String get statDay => 'Day of age';
+
+  @override
+  String percentValue(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get vaccinePlanTitle => 'Vaccine plan';
+
+  @override
+  String vaccineDayLabel(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get vaccineToday => 'Today';
+
+  @override
+  String get vaccinePast => 'Past';
+
+  @override
+  String get vaccinePlanEmpty => 'No vaccine plan for this batch yet';
+
+  @override
   String get checkGear => 'Boots and overalls on';
 
   @override

@@ -25,6 +25,100 @@
     "placeholders": {"count": {"type": "int"}}
   },
 
+  "batchDayOf": "Day {day} of {total}",
+  "@batchDayOf": {
+    "description": "Home batch card: day of age (arrival = day 0) out of the usual days to market.",
+    "placeholders": {"day": {"type": "int"}, "total": {"type": "int"}}
+  },
+  "flockStatusOk": "OK",
+  "@flockStatusOk": {"description": "Batch status word, green: rounds done and deaths under the alert level."},
+  "flockStatusCheck": "Check",
+  "@flockStatusCheck": {"description": "Batch status word, amber: a round is late or missed."},
+  "flockStatusDeaths": "Deaths",
+  "@flockStatusDeaths": {"description": "Batch status word, red: deaths today at or above the alert level."},
+  "birdsAliveLabel": "Birds alive",
+  "@birdsAliveLabel": {"description": "Chicks in, minus deaths, minus birds sold."},
+  "deathsTodayOfAlert": "Deaths today: {count} (alert at {alert})",
+  "@deathsTodayOfAlert": {
+    "description": "Deaths counted today and the alert level, e.g. Deaths today: 1 (alert at 3).",
+    "placeholders": {"count": {"type": "int"}, "alert": {"type": "int"}}
+  },
+  "deathsYesterday": "Yesterday: {count, plural, =0{no deaths} =1{1 death} other{{count} deaths}}",
+  "@deathsYesterday": {
+    "description": "Deaths counted yesterday.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "vaccineDueToday": "Vaccine today: {vaccine}",
+  "@vaccineDueToday": {
+    "description": "A vaccine on the plan is due today.",
+    "placeholders": {"vaccine": {"type": "String"}}
+  },
+  "vaccineNext": "Next vaccine, day {day}: {vaccine}",
+  "@vaccineNext": {
+    "description": "The next vaccine on the plan and its day of age.",
+    "placeholders": {"day": {"type": "int"}, "vaccine": {"type": "String"}}
+  },
+  "vaccinePlanDone": "All planned vaccines are past",
+  "@vaccinePlanDone": {"description": "No more vaccines on the plan for this batch."},
+  "daysToMarket": "{days, plural, =0{Market day reached} =1{About 1 day to market} other{About {days} days to market}}",
+  "@daysToMarket": {
+    "description": "Countdown to the usual selling day.",
+    "placeholders": {"days": {"type": "int"}}
+  },
+  "placeholderVetTag": "Placeholder, vet to confirm",
+  "@placeholderVetTag": {"description": "Tag on the vaccine plan and death alert level until the vet signs them off."},
+  "morningRoundButton": "Morning round",
+  "@morningRoundButton": {"description": "Home button that opens the morning round."},
+  "eveningRoundButton": "Evening round",
+  "@eveningRoundButton": {"description": "Home button that opens the evening lock-up round."},
+  "roundDoneToday": "Done today",
+  "@roundDoneToday": {"description": "Under a round button when that round is finished today."},
+  "roundNotDone": "Not done yet",
+  "@roundNotDone": {"description": "Under a round button when that round is not done today."},
+  "noActiveBatch": "No batch on the farm right now",
+  "@noActiveBatch": {"description": "Home and My Flock when there is no active batch."},
+  "flockBroilers": "Broilers",
+  "@flockBroilers": {"description": "My Flock tab for meat chickens."},
+  "flockLayers": "Layers",
+  "@flockLayers": {"description": "My Flock tab for egg chickens. Not built yet."},
+  "flockKienyeji": "Kienyeji",
+  "@flockKienyeji": {"description": "My Flock tab for indigenous chickens. Kenyan word, do not translate."},
+  "flockTabLater": "{name} · coming later",
+  "@flockTabLater": {
+    "description": "My Flock tab that is not built yet, e.g. Layers · coming later.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "flockStatsTitle": "This batch",
+  "@flockStatsTitle": {"description": "My Flock heading over the batch numbers."},
+  "statChicksIn": "Chicks in",
+  "@statChicksIn": {"description": "Number of day-old chicks placed."},
+  "statDeathsTotal": "Deaths so far",
+  "@statDeathsTotal": {"description": "All deaths in this batch."},
+  "statMortality": "Mortality",
+  "@statMortality": {"description": "Deaths as a percentage of chicks in."},
+  "statSold": "Sold",
+  "@statSold": {"description": "Birds sold from this batch."},
+  "statDay": "Day of age",
+  "@statDay": {"description": "Days since the chicks arrived."},
+  "percentValue": "{value}%",
+  "@percentValue": {
+    "description": "A percentage, e.g. 1.2%.",
+    "placeholders": {"value": {"type": "String"}}
+  },
+  "vaccinePlanTitle": "Vaccine plan",
+  "@vaccinePlanTitle": {"description": "My Flock heading over the vaccine schedule."},
+  "vaccineDayLabel": "Day {day}",
+  "@vaccineDayLabel": {
+    "description": "Day of age on a vaccine plan row.",
+    "placeholders": {"day": {"type": "int"}}
+  },
+  "vaccineToday": "Today",
+  "@vaccineToday": {"description": "Vaccine plan row due today."},
+  "vaccinePast": "Past",
+  "@vaccinePast": {"description": "Vaccine plan row whose day has gone by."},
+  "vaccinePlanEmpty": "No vaccine plan for this batch yet",
+  "@vaccinePlanEmpty": {"description": "My Flock when the batch has no vaccine plan rows."},
+
   "checkGear": "Boots and overalls on",
   "@checkGear": {"description": "Morning round step 1: farm clothes on before entering."},
   "checkFootbath": "Stepped through the footbath",
