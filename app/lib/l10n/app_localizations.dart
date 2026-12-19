@@ -136,7 +136,7 @@ abstract class AppLocalizations {
   /// **'Batches saved: {count}'**
   String batchesSaved(int count);
 
-  /// Home batch card: day of age (arrival = day 0) out of the usual days to market.
+  /// Home batch card: day number (arrival day = Day 1) out of the usual days to market.
   ///
   /// In en, this message translates to:
   /// **'Day {day} of {total}'**

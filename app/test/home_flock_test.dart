@@ -61,19 +61,19 @@ void main() {
   }
 
   testWidgets('Home shows the batch card, then reacts to a morning round with deaths', (tester) async {
-    // The debug batch starts "now", so today is day 0. 9 AM: nothing late yet.
+    // The debug batch starts "now", so today is Day 1. 9 AM: nothing late yet.
     final t = DateTime.now();
     now = DateTime(t.year, t.month, t.day, 9);
     await startApp(tester);
     await toWorkerHome(tester);
 
-    expect(find.text('Day 0 of 42'), findsOneWidget);
+    expect(find.text('Day 1 of 42'), findsOneWidget);
     expect(find.text('500'), findsOneWidget);
     expect(find.byKey(const Key('flockStatus-ok')), findsOneWidget);
     expect(find.text('Deaths today: 0 (alert at 3)'), findsOneWidget);
     expect(find.text('Placeholder, vet to confirm'), findsOneWidget);
     expect(find.textContaining('Vaccine today:'), findsOneWidget);
-    expect(find.text('About 42 days to market'), findsOneWidget);
+    expect(find.text('About 41 days to market'), findsOneWidget);
     expect(find.byKey(const Key('roundTick-morning-open')), findsOneWidget);
 
     // Save a morning round with 3 deaths, as the round screen (#17) will.

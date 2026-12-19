@@ -27,7 +27,7 @@
 
   "batchDayOf": "Day {day} of {total}",
   "@batchDayOf": {
-    "description": "Home batch card: day of age (arrival = day 0) out of the usual days to market.",
+    "description": "Home batch card: day number (arrival day = Day 1) out of the usual days to market.",
     "placeholders": {"day": {"type": "int"}, "total": {"type": "int"}}
   },
   "flockStatusOk": "OK",

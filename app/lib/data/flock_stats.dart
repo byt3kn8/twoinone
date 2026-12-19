@@ -1,7 +1,7 @@
 import 'database.dart';
 import 'tables.dart';
 
-/// Broilers are usually sold around day 42. PLACEHOLDER until the owner
+/// Broilers are usually sold around Day 42 (arrival = Day 1). PLACEHOLDER until the owner
 /// sets a market day per batch (no column for it yet).
 const kMarketDay = 42;
 
@@ -9,6 +9,10 @@ const kMarketDay = 42;
 /// after these hours of the day. PLACEHOLDER.
 const kMorningDueHour = 10;
 const kEveningDueHour = 20;
+
+/// The day number a farmer says: arrival day is Day 1. Use this for every
+/// day shown on screen, vaccine rows included, so they always agree.
+int farmDay(int dayOfAge) => dayOfAge + 1;
 
 /// The word and colour on the Home batch card.
 enum FlockStatus {
@@ -26,8 +30,9 @@ enum FlockStatus {
 /// calendar day give the same value.
 DateTime dateOnly(DateTime t) => DateTime(t.year, t.month, t.day);
 
-/// Days since the chicks arrived. Arrival day is day 0, the same count the
-/// vaccine plan uses, so "Day 10" here matches "day 10" on the plan.
+/// Days since the chicks arrived (arrival = 0). This is the count stored
+/// in vaccine_plans.dayOfAge. Screens never show it raw: they show
+/// [farmDay], because farmers call arrival day "Day 1".
 ///
 /// Counts calendar days, not 24 hour blocks: chicks that arrive at 6 PM
 /// are on day 1 the next morning.
@@ -86,8 +91,11 @@ class FlockSummary {
 
   final Batch batch;
 
-  /// Day of age (arrival = 0).
+  /// Day of age (arrival = 0). Show [shownDay] on screen instead.
   final int day;
+
+  /// The day shown to farmers (arrival = Day 1).
+  int get shownDay => farmDay(day);
   final int birdsAlive;
   final int deathsTotal;
   final int soldTotal;
@@ -105,8 +113,9 @@ class FlockSummary {
 
   int get alertLevel => batch.alertDeathsDay;
 
-  /// "About N days to market". Zero once the market day is reached.
-  int get daysToMarket => day >= kMarketDay ? 0 : kMarketDay - day;
+  /// "About N days to market", counting to Day [kMarketDay]. Zero once
+  /// the market day is reached.
+  int get daysToMarket => shownDay >= kMarketDay ? 0 : kMarketDay - shownDay;
 
   /// True until the vet signs off every row of the plan. The 3/day alert
   /// level is a placeholder too, and has no sign-off column yet, so the

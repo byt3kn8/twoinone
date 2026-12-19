@@ -82,7 +82,7 @@ class BatchCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(s.batch.name, style: text.titleLarge?.copyWith(color: FarmColors.leaf)),
-                      Text(l.batchDayOf(s.day, kMarketDay), style: text.bodyMedium),
+                      Text(l.batchDayOf(s.shownDay, kMarketDay), style: text.bodyMedium),
                     ],
                   ),
                 ),
@@ -111,7 +111,7 @@ class BatchCard extends StatelessWidget {
                         ? l.vaccinePlanDone
                         : v.dayOfAge == s.day
                         ? l.vaccineDueToday(v.vaccine)
-                        : l.vaccineNext(v.dayOfAge, v.vaccine),
+                        : l.vaccineNext(farmDay(v.dayOfAge), v.vaccine),
                     style: text.bodyMedium?.copyWith(fontWeight: v?.dayOfAge == s.day ? FontWeight.w600 : null),
                   ),
                 ),

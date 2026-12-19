@@ -24,6 +24,11 @@ void main() {
     });
   });
 
+  test('farmDay: arrival day is Day 1', () {
+    expect(farmDay(0), 1);
+    expect(farmDay(41), 42);
+  });
+
   group('birdsAlive', () {
     test('is chicks in minus deaths minus sold', () {
       expect(birdsAlive(chicksIn: 500, deaths: [2, 1], sold: [100]), 397);
@@ -90,6 +95,7 @@ void main() {
 
       var s = await summary(DateTime(2027, 4, 6, 9));
       expect(s.day, 5);
+      expect(s.shownDay, 6, reason: 'farmers call arrival day Day 1');
       expect(s.deathsToday, 3);
       expect(s.deathsYesterday, 1);
       expect(s.birdsAlive, 496);
@@ -116,15 +122,16 @@ void main() {
     });
 
     test('next vaccine, placeholder flag and days to market', () async {
-      var s = await summary(DateTime(2027, 4, 4)); // day 3
+      var s = await summary(DateTime(2027, 4, 4)); // day of age 3 = Day 4
       expect(s.nextVaccine?.dayOfAge, 10);
       expect(s.placeholderPlan, isTrue, reason: 'seeded plan is not vet signed');
-      expect(s.daysToMarket, 39);
+      expect(s.shownDay, 4);
+      expect(s.daysToMarket, 38);
 
-      s = await summary(DateTime(2027, 4, 11)); // day 10: due today
+      s = await summary(DateTime(2027, 4, 11)); // day of age 10 = Day 11: due today
       expect(s.nextVaccine?.dayOfAge, 10);
 
-      s = await summary(DateTime(2027, 4, 25)); // day 24: plan done
+      s = await summary(DateTime(2027, 4, 25)); // Day 25: plan done
       expect(s.nextVaccine, isNull);
       expect((await summary(DateTime(2027, 6, 1))).daysToMarket, 0);
     });

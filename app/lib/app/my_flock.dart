@@ -64,7 +64,7 @@ class _FlockBody extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final stats = [
-      (l.statDay, l.batchDayOf(s.day, kMarketDay)),
+      (l.statDay, l.batchDayOf(s.shownDay, kMarketDay)),
       (l.statChicksIn, '${s.batch.chicksIn}'),
       (l.birdsAliveLabel, '${s.birdsAlive}'),
       (l.statDeathsTotal, '${s.deathsTotal}'),
@@ -128,7 +128,7 @@ class _VaccineRow extends StatelessWidget {
       leading: CircleAvatar(
         backgroundColor: isToday ? FarmColors.maize : FarmColors.leaf.withValues(alpha: isPast ? 0.1 : 0.15),
         foregroundColor: FarmColors.ink,
-        child: Text(v.dayOfAge.toString(), style: text.labelLarge),
+        child: Text(farmDay(v.dayOfAge).toString(), style: text.labelLarge),
       ),
       title: Text(
         v.vaccine,
@@ -139,7 +139,7 @@ class _VaccineRow extends StatelessWidget {
           ? Text(l.vaccineToday, style: text.labelLarge?.copyWith(color: FarmColors.alertDark))
           : isPast
           ? Text(l.vaccinePast, style: text.labelMedium)
-          : Text(l.vaccineDayLabel(v.dayOfAge), style: text.labelMedium),
+          : Text(l.vaccineDayLabel(farmDay(v.dayOfAge)), style: text.labelMedium),
     );
   }
 }
