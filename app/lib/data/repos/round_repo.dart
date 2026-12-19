@@ -43,6 +43,7 @@ class RoundRepo {
     RoundStatus status = RoundStatus.done,
     List<CheckAnswer> checks = const [],
     List<RoundEvent> events = const [],
+    String? note,
   }) {
     final w = SyncWriter(db, actor);
     return db.transaction(() async {
@@ -56,6 +57,7 @@ class RoundRepo {
           startedAt: startedAt,
           finishedAt: Value(finishedAt),
           status: status,
+          note: Value(note),
         ),
       );
       for (final c in checks) {
