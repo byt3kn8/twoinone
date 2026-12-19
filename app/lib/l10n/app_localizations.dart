@@ -304,6 +304,108 @@ abstract class AppLocalizations {
   /// **'Before we start'**
   String get consentTitle;
 
+  /// Warning shown on the consent screen until a Kenyan data protection lawyer approves the wording. Remove when the real text lands.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFT: this text is a placeholder. A lawyer in Kenya must check it before real farm records are kept.'**
+  String get consentDraftBanner;
+
+  /// Opening line on the consent screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Please read this short note. It says what the app keeps about your farm and what we ask of you.'**
+  String get consentIntro;
+
+  /// Heading for the terms section.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get consentTermsHeading;
+
+  /// Sub-heading: what the user must do.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part'**
+  String get consentTermsDuties;
+
+  /// User duty. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your phone and PIN safe. Do not share your PIN.'**
+  String get consentDutyPhone;
+
+  /// User duty. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'Record honestly: count deaths, feed and costs as they really are.'**
+  String get consentDutyHonest;
+
+  /// User duty / limit of the app. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'The app gives reminders and tips, not a vet\'s diagnosis. Call your vet when birds are sick.'**
+  String get consentDutyVet;
+
+  /// Heading for the privacy section.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy notice'**
+  String get consentPrivacyHeading;
+
+  /// What data is kept. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'We keep your farm records: rounds, deaths, feed, vaccines, costs and sales, plus the names and county you type in.'**
+  String get consentPrivacyKept;
+
+  /// Where data is stored. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'Records are locked (encrypted) on this phone. Later they will also be backed up to the Twoinone server.'**
+  String get consentPrivacyWhere;
+
+  /// Who sees data. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people on your farm see your records. Workers do not see money. We do not sell your data.'**
+  String get consentPrivacyWho;
+
+  /// User rights under the Kenya Data Protection Act. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask to see, fix or delete your records at any time.'**
+  String get consentPrivacyRights;
+
+  /// Tick box 1 on the consent screen.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the terms of use'**
+  String get consentAgreeTerms;
+
+  /// Tick box 2 on the consent screen.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read the privacy notice and agree'**
+  String get consentAgreePrivacy;
+
+  /// Button on the consent screen. Enabled only when both boxes are ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get consentContinue;
+
+  /// Small text showing which version of the terms is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String consentVersion(String version);
+
+  /// Shown if saving consent fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get consentSaveError;
+
   /// First run step 2.
   ///
   /// In en, this message translates to:
@@ -345,12 +447,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} ({role})'**
   String memberWithRole(String name, String role);
-
-  /// Debug builds only. Not shown to farmers.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip for now (debug)'**
-  String get debugSkipStep;
 
   /// Debug builds only. Not shown to farmers.
   ///
