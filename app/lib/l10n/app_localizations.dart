@@ -363,6 +363,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch person (debug)'**
   String get debugSwitchPerson;
+
+  /// Heading of the morning round screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning round'**
+  String get morningRoundTitle;
+
+  /// Morning round progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String roundStepOf(int step, int total);
+
+  /// Button that starts the morning round.
+  ///
+  /// In en, this message translates to:
+  /// **'Start morning round'**
+  String get roundStart;
+
+  /// Under the start button.
+  ///
+  /// In en, this message translates to:
+  /// **'About 3 minutes. Clean gear first, then the count.'**
+  String get roundStartHint;
+
+  /// Round tab once today's round is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning round done at {time}'**
+  String roundDoneToday(String time);
+
+  /// Round tab after a worker said they are not well.
+  ///
+  /// In en, this message translates to:
+  /// **'Round paused today. Someone else can do it.'**
+  String get roundPausedToday;
+
+  /// Round tab when there is no active batch.
+  ///
+  /// In en, this message translates to:
+  /// **'No batch yet. Ask the owner to add one.'**
+  String get roundNoBatch;
+
+  /// Go to the next round step.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get roundNext;
+
+  /// Morning round step 1 heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get roundCheckInTitle;
+
+  /// Step 1. The answer is never saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you feeling well today?'**
+  String get roundCheckInQuestion;
+
+  /// Step 1 answer. Never saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I\'m well'**
+  String get roundCheckInWell;
+
+  /// Step 1 answer. Pauses the round. Never saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not well'**
+  String get roundCheckInNotWell;
+
+  /// Step 1 privacy line.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer stays on this screen. It is not saved.'**
+  String get roundCheckInPrivacy;
+
+  /// Step 1, above the gear tick.
+  ///
+  /// In en, this message translates to:
+  /// **'Put on farm boots and overalls before you go in.'**
+  String get gearHint;
+
+  /// Shown after the worker taps Not well.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest today'**
+  String get notWellTitle;
+
+  /// Shown after Not well. owner = the owner's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask {owner} for cover. Someone else can do the round today.'**
+  String notWellBody(String owner);
+
+  /// Closes the round screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get roundClose;
+
+  /// Morning round step 2 heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Footbath'**
+  String get footbathTitle;
+
+  /// Step 2 help text.
+  ///
+  /// In en, this message translates to:
+  /// **'Step through the footbath at the door. If it is dry or dirty, refill it first.'**
+  String get footbathHint;
+
+  /// Morning round step 3 heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the birds'**
+  String get countTitle;
+
+  /// Step 3 help text.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a box, then type the number. 0 is fine.'**
+  String get countHint;
+
+  /// Step 3 warning at or above the batch alert level.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dead is a lot. Tell the owner today.'**
+  String deathAlert(int count);
+
+  /// Disabled photo button on the sick count.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo (coming soon)'**
+  String get photoComingSoon;
+
+  /// Step 3: bags of feed used.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed used this morning (bags)'**
+  String get feedUsedLabel;
+
+  /// No feed used.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get feedNone;
+
+  /// Morning round step 4 heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed, water, comfort'**
+  String get comfortTitle;
+
+  /// Step 4 help text.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick what you did or checked.'**
+  String get comfortHint;
+
+  /// Morning round step 5 heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and save'**
+  String get summaryTitle;
+
+  /// Summary answer for a ticked item.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get answerYes;
+
+  /// Summary answer for an unticked item.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get answerNo;
+
+  /// Summary of feed used.
+  ///
+  /// In en, this message translates to:
+  /// **'{bags} bags ({kg} kg)'**
+  String feedSummary(String bags, String kg);
+
+  /// Summary note field label. owner = the owner's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Note to {owner} (optional)'**
+  String noteToOwner(String owner);
+
+  /// Used when the owner's name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'the owner'**
+  String get theOwner;
+
+  /// Saves the morning round.
+  ///
+  /// In en, this message translates to:
+  /// **'Save round'**
+  String get roundSave;
+
+  /// Shown after saving. Asante = thank you.
+  ///
+  /// In en, this message translates to:
+  /// **'Round saved. Asante!'**
+  String get roundSaved;
+
+  /// Shown when saving fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Try again.'**
+  String get roundSaveError;
+
+  /// Number pad key that removes the last digit (screen readers).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get padDelete;
+
+  /// Number pad key that sets the number to 0 (screen readers).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get padClear;
 }
 
 class _AppLocalizationsDelegate
