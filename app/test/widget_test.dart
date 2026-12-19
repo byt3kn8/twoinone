@@ -85,8 +85,9 @@ void main() {
     expect(find.text('Money'), findsNothing);
     expect(find.text('Dashboard'), findsNothing);
 
-    // Worker Home still shows the Sprint 1 database card.
+    // Worker Home still shows the Sprint 1 database card, below the batch card.
     expect(find.text('Hello, farm'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Batches saved: 1'), 200);
     expect(find.text('Batches saved: 1'), findsOneWidget);
   });
 }
