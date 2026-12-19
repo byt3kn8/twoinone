@@ -149,4 +149,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debugSwitchPerson => 'Switch person (debug)';
+
+  @override
+  String get eveningTitle => 'Evening round';
+
+  @override
+  String get eveningIntro =>
+      'Count the birds that died since morning, then lock up for the night.';
+
+  @override
+  String get eveningNoBatch => 'No batch yet. Ask the owner to add one.';
+
+  @override
+  String get eveningLess => 'One less';
+
+  @override
+  String get eveningMore => 'One more';
+
+  @override
+  String eveningDeathsToday(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count deaths today',
+      one: '1 death today',
+      zero: 'No deaths today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eveningAlertTitle => 'Call the vet and tell the owner';
+
+  @override
+  String eveningAlertBody(int level) {
+    return 'Deaths today reached the alert level of $level birds. Call the vet now and tell the owner.';
+  }
+
+  @override
+  String get eveningLockUp => 'Lock-up jobs';
+
+  @override
+  String eveningJobsDone(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get eveningUnticked => 'Jobs left unticked are saved as not done.';
+
+  @override
+  String get eveningSave => 'Save evening round';
+
+  @override
+  String get eveningSaveFailed => 'Could not save. Please try again.';
+
+  @override
+  String get eveningSavedTitle => 'Lala salama';
+
+  @override
+  String get eveningSavedBody =>
+      'Evening round saved on this phone. It will sync when there is signal.';
+
+  @override
+  String get eveningStartAgain => 'Do another evening round';
 }
