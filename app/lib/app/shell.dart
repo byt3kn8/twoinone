@@ -1,0 +1,131 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/tables.dart';
+import '../l10n/app_localizations.dart';
+import 'providers.dart';
+import 'theme.dart';
+import 'worker_home.dart';
+
+/// One bottom bar tab.
+typedef _Tab = ({IconData icon, String label, Widget page});
+
+/// The worker's app: Home, Flock, Round, Evening. No money anywhere.
+class WorkerShell extends StatelessWidget {
+  const WorkerShell({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return _TabShell(
+      tabs: [
+        (icon: Icons.home_outlined, label: l.navHome, page: const WorkerHome()),
+        (icon: Icons.egg_outlined, label: l.navFlock, page: _ComingSoon(title: l.navFlock)),
+        (icon: Icons.wb_sunny_outlined, label: l.navRound, page: _ComingSoon(title: l.navRound)),
+        (icon: Icons.nightlight_outlined, label: l.navEvening, page: _ComingSoon(title: l.navEvening)),
+      ],
+    );
+  }
+}
+
+/// The owner's app: Today, Dashboard, Rounds, Money.
+/// All four are "coming soon" this sprint.
+class OwnerShell extends StatelessWidget {
+  const OwnerShell({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return _TabShell(
+      tabs: [
+        (icon: Icons.today_outlined, label: l.navToday, page: _ComingSoon(title: l.navToday)),
+        (icon: Icons.insights_outlined, label: l.navDashboard, page: _ComingSoon(title: l.navDashboard)),
+        (icon: Icons.checklist_outlined, label: l.navRounds, page: _ComingSoon(title: l.navRounds)),
+        (icon: Icons.payments_outlined, label: l.navMoney, page: _ComingSoon(title: l.navMoney)),
+      ],
+    );
+  }
+}
+
+/// Bottom bar plus the page for the chosen tab. IndexedStack keeps each
+/// tab's state (scroll position, half-filled forms) when you switch away.
+class _TabShell extends StatefulWidget {
+  const _TabShell({required this.tabs});
+
+  final List<_Tab> tabs;
+
+  @override
+  State<_TabShell> createState() => _TabShellState();
+}
+
+class _TabShellState extends State<_TabShell> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final tab = widget.tabs[_index];
+    return Scaffold(
+      appBar: AppBar(title: Text(tab.label), actions: [if (kDebugMode) const _DebugMemberSwitch()]),
+      body: IndexedStack(index: _index, children: [for (final t in widget.tabs) t.page]),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: [for (final t in widget.tabs) NavigationDestination(icon: Icon(t.icon), label: t.label)],
+      ),
+    );
+  }
+}
+
+class _ComingSoon extends StatelessWidget {
+  const _ComingSoon({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(title, style: text.headlineSmall?.copyWith(color: FarmColors.leaf)),
+            const SizedBox(height: 8),
+            Text(l.comingSoon, style: text.bodyLarge),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// DEBUG ONLY: pick which farm member is "signed in", to try the owner and
+/// worker apps on one phone. Sign-in replaces this in Sprint 4.
+class _DebugMemberSwitch extends ConsumerWidget {
+  const _DebugMemberSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final members = ref.watch(membersProvider).value ?? const [];
+    return PopupMenuButton<String>(
+      key: const Key('debugMemberSwitch'),
+      icon: const Icon(Icons.switch_account_outlined),
+      tooltip: l.debugSwitchPerson,
+      onSelected: (id) => ref.read(debugMemberIdProvider.notifier).pick(id),
+      itemBuilder: (context) => [
+        for (final m in members)
+          PopupMenuItem(value: m.id, child: Text(l.memberWithRole(m.displayName, _roleName(l, m.role)))),
+      ],
+    );
+  }
+}
+
+String _roleName(AppLocalizations l, MemberRole role) => switch (role) {
+  MemberRole.owner => l.roleOwner,
+  MemberRole.supervisor => l.roleSupervisor,
+  MemberRole.worker => l.roleWorker,
+};

@@ -48,4 +48,14 @@ class FarmRepo {
       return (farm: farm, owner: owner, enterprise: enterprise);
     });
   }
+
+  /// Adds a person to the farm, for example a worker. Done by [by], who
+  /// should be the owner (the screen checks the role; the server checks
+  /// it again once sync exists).
+  Future<FarmMember> addMember(Actor by, {required String farmId, required String name, required MemberRole role}) {
+    return SyncWriter(
+      db,
+      by,
+    ).insert(db.farmMembers, FarmMembersCompanion.insert(farmId: farmId, displayName: name, role: role));
+  }
 }

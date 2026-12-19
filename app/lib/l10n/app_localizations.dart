@@ -243,6 +243,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Footbath topped up'**
   String get lockFootbath;
+
+  /// Worker bottom bar tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// Worker bottom bar tab: the birds in the current batch.
+  ///
+  /// In en, this message translates to:
+  /// **'Flock'**
+  String get navFlock;
+
+  /// Worker bottom bar tab: the morning round.
+  ///
+  /// In en, this message translates to:
+  /// **'Round'**
+  String get navRound;
+
+  /// Worker bottom bar tab: the evening lock-up round.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get navEvening;
+
+  /// Owner bottom bar tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get navToday;
+
+  /// Owner bottom bar tab: batch numbers and charts.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get navDashboard;
+
+  /// Owner bottom bar tab: history of rounds done.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounds'**
+  String get navRounds;
+
+  /// Owner bottom bar tab: costs and sales. Owner only.
+  ///
+  /// In en, this message translates to:
+  /// **'Money'**
+  String get navMoney;
+
+  /// Shown on tabs that are not built yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// First run step 1: terms and privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Before we start'**
+  String get consentTitle;
+
+  /// First run step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your farm'**
+  String get farmSetupTitle;
+
+  /// First run step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first batch'**
+  String get newBatchTitle;
+
+  /// Temporary text on first run steps that are not built yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This step is still being built (ticket #{ticket}).'**
+  String stepBuiltInTicket(int ticket);
+
+  /// Farm member role.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get roleOwner;
+
+  /// Farm member role.
+  ///
+  /// In en, this message translates to:
+  /// **'Supervisor'**
+  String get roleSupervisor;
+
+  /// Farm member role.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker'**
+  String get roleWorker;
+
+  /// A farm member and their role, e.g. Mama (Owner).
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({role})'**
+  String memberWithRole(String name, String role);
+
+  /// Debug builds only. Not shown to farmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now (debug)'**
+  String get debugSkipStep;
+
+  /// Debug builds only. Not shown to farmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill with test data (debug)'**
+  String get debugFillTestData;
+
+  /// Debug builds only. Not shown to farmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch person (debug)'**
+  String get debugSwitchPerson;
 }
 
 class _AppLocalizationsDelegate
