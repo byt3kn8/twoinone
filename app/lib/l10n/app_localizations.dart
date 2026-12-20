@@ -952,10 +952,10 @@ abstract class AppLocalizations {
   /// **'Fill with test data (debug)'**
   String get debugFillTestData;
 
-  /// Debug builds only. Not shown to farmers.
+  /// Debug and test builds only (PERSON_SWITCH). Not shown to farmers.
   ///
   /// In en, this message translates to:
-  /// **'Switch person (debug)'**
+  /// **'Switch person (test build)'**
   String get debugSwitchPerson;
 
   /// Evening round screen heading.

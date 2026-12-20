@@ -502,7 +502,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debugFillTestData => 'Fill with test data (debug)';
 
   @override
-  String get debugSwitchPerson => 'Switch person (debug)';
+  String get debugSwitchPerson => 'Switch person (test build)';
 
   @override
   String get eveningTitle => 'Evening round';

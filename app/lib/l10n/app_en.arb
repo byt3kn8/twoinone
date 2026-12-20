@@ -354,8 +354,8 @@
 
   "debugFillTestData": "Fill with test data (debug)",
   "@debugFillTestData": {"description": "Debug builds only. Not shown to farmers."},
-  "debugSwitchPerson": "Switch person (debug)",
-  "@debugSwitchPerson": {"description": "Debug builds only. Not shown to farmers."},
+  "debugSwitchPerson": "Switch person (test build)",
+  "@debugSwitchPerson": {"description": "Debug and test builds only (PERSON_SWITCH). Not shown to farmers."},
   "eveningTitle": "Evening round",
   "@eveningTitle": {"description": "Evening round screen heading."},
   "eveningIntro": "Count the birds that died since morning, then lock up for the night.",

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,7 +76,7 @@ class _TabShellState extends State<_TabShell> {
   Widget build(BuildContext context) {
     final tab = widget.tabs[_index];
     return Scaffold(
-      appBar: AppBar(title: Text(tab.label), actions: [if (kDebugMode) const _DebugMemberSwitch()]),
+      appBar: AppBar(title: Text(tab.label), actions: [if (kPersonSwitch) const _DebugMemberSwitch()]),
       body: IndexedStack(index: _index, children: [for (final t in widget.tabs) t.page]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -113,7 +112,7 @@ class _ComingSoon extends StatelessWidget {
   }
 }
 
-/// DEBUG ONLY: pick which farm member is "signed in", to try the owner and
+/// TEST BUILDS ONLY (see [kPersonSwitch]): pick which farm member is "signed in", to try the owner and
 /// worker apps on one phone. Sign-in replaces this in Sprint 4.
 class _DebugMemberSwitch extends ConsumerWidget {
   const _DebugMemberSwitch();
