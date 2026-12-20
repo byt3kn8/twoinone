@@ -304,12 +304,6 @@ abstract class AppLocalizations {
   /// **'{value}%'**
   String percentValue(String value);
 
-  /// New batch form: the vaccines this batch will get.
-  ///
-  /// In en, this message translates to:
-  /// **'Vaccine plan'**
-  String get vaccinePlanTitle;
-
   /// Day of age on a vaccine plan row.
   ///
   /// In en, this message translates to:
@@ -730,6 +724,12 @@ abstract class AppLocalizations {
   /// **'KES '**
   String get kesPrefix;
 
+  /// Heading over a batch's vaccines: New batch form and My Flock.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccine plan'**
+  String get vaccinePlanTitle;
+
   /// Badge on a vaccine plan the vet has not approved yet.
   ///
   /// In en, this message translates to:
@@ -754,7 +754,7 @@ abstract class AppLocalizations {
   /// **'{name} is still running. Finish it before starting a new one.'**
   String batchAlreadyActive(String name);
 
-  /// A save to the phone failed.
+  /// General error when a save fails.
   ///
   /// In en, this message translates to:
   /// **'Could not save. Please try again.'**
@@ -957,6 +957,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch person (debug)'**
   String get debugSwitchPerson;
+
+  /// Evening round screen heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening round'**
+  String get eveningTitle;
+
+  /// Evening round screen intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the birds that died since morning, then lock up for the night.'**
+  String get eveningIntro;
+
+  /// Evening round when there is no active batch.
+  ///
+  /// In en, this message translates to:
+  /// **'No batch yet. Ask the owner to add one.'**
+  String get eveningNoBatch;
+
+  /// All deaths for the batch today, morning and evening together.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No deaths today} =1{1 death today} other{{count} deaths today}}'**
+  String eveningDeathsToday(int count);
+
+  /// Red alert when deaths today reach the vet alert level.
+  ///
+  /// In en, this message translates to:
+  /// **'Call the vet and tell the owner'**
+  String get eveningAlertTitle;
+
+  /// Red alert body. Level is the batch's deaths-per-day alert level.
+  ///
+  /// In en, this message translates to:
+  /// **'Deaths today reached the alert level of {level} birds. Call the vet now and tell the owner.'**
+  String eveningAlertBody(int level);
+
+  /// Heading above the evening lock-up checklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock-up jobs'**
+  String get eveningLockUp;
+
+  /// How many lock-up jobs are ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String eveningJobsDone(int done, int total);
+
+  /// Hint under the save button when some jobs are not ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs left unticked are saved as not done.'**
+  String get eveningUnticked;
+
+  /// Button that saves the evening round.
+  ///
+  /// In en, this message translates to:
+  /// **'Save evening round'**
+  String get eveningSave;
+
+  /// Kiswahili for 'sleep well'. Heading after the evening round is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Lala salama'**
+  String get eveningSavedTitle;
+
+  /// Shown after the evening round is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening round saved on this phone. It will sync when there is signal.'**
+  String get eveningSavedBody;
+
+  /// Button after saving, to record a second evening round.
+  ///
+  /// In en, this message translates to:
+  /// **'Do another evening round'**
+  String get eveningStartAgain;
 
   /// Heading of the morning round screens.
   ///
