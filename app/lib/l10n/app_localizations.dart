@@ -136,6 +136,198 @@ abstract class AppLocalizations {
   /// **'Batches saved: {count}'**
   String batchesSaved(int count);
 
+  /// Home batch card: batch day (arrival day = Day 1) out of the usual days to market.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of {total}'**
+  String batchDayOf(int day, int total);
+
+  /// Batch status word, green: rounds done and deaths under the alert level.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get flockStatusOk;
+
+  /// Batch status word, amber: a round is late or missed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get flockStatusCheck;
+
+  /// Batch status word, red: deaths today at or above the alert level.
+  ///
+  /// In en, this message translates to:
+  /// **'Deaths'**
+  String get flockStatusDeaths;
+
+  /// Chicks in, minus deaths, minus birds sold.
+  ///
+  /// In en, this message translates to:
+  /// **'Birds alive'**
+  String get birdsAliveLabel;
+
+  /// Deaths counted today and the alert level, e.g. Deaths today: 1 (alert at 3).
+  ///
+  /// In en, this message translates to:
+  /// **'Deaths today: {count} (alert at {alert})'**
+  String deathsTodayOfAlert(int count, int alert);
+
+  /// Deaths counted yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday: {count, plural, =0{no deaths} =1{1 death} other{{count} deaths}}'**
+  String deathsYesterday(int count);
+
+  /// A vaccine on the plan is due today.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccine today: {vaccine}'**
+  String vaccineDueToday(String vaccine);
+
+  /// The next vaccine on the plan and its day of age.
+  ///
+  /// In en, this message translates to:
+  /// **'Next vaccine, day {day}: {vaccine}'**
+  String vaccineNext(int day, String vaccine);
+
+  /// No more vaccines on the plan for this batch.
+  ///
+  /// In en, this message translates to:
+  /// **'All planned vaccines are past'**
+  String get vaccinePlanDone;
+
+  /// Countdown to the usual selling day.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Market day reached} =1{About 1 day to market} other{About {days} days to market}}'**
+  String daysToMarket(int days);
+
+  /// Tag on the vaccine plan and death alert level until the vet signs them off.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder, vet to confirm'**
+  String get placeholderVetTag;
+
+  /// Home button that opens the morning round.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning round'**
+  String get morningRoundButton;
+
+  /// Home button that opens the evening lock-up round.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening round'**
+  String get eveningRoundButton;
+
+  /// Home: under a round button when that round is finished today.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get roundButtonDone;
+
+  /// Home: under a round button when that round is not done today.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done yet'**
+  String get roundButtonNotDone;
+
+  /// Home and My Flock when there is no active batch.
+  ///
+  /// In en, this message translates to:
+  /// **'No batch on the farm right now'**
+  String get noActiveBatch;
+
+  /// My Flock tab for meat chickens.
+  ///
+  /// In en, this message translates to:
+  /// **'Broilers'**
+  String get flockBroilers;
+
+  /// My Flock tab for egg chickens. Not built yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get flockLayers;
+
+  /// My Flock tab for indigenous chickens. Kenyan word, do not translate.
+  ///
+  /// In en, this message translates to:
+  /// **'Kienyeji'**
+  String get flockKienyeji;
+
+  /// My Flock tab that is not built yet, e.g. Layers · coming later.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · coming later'**
+  String flockTabLater(String name);
+
+  /// My Flock heading over the batch numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'This batch'**
+  String get flockStatsTitle;
+
+  /// Number of day-old chicks placed.
+  ///
+  /// In en, this message translates to:
+  /// **'Chicks in'**
+  String get statChicksIn;
+
+  /// All deaths in this batch.
+  ///
+  /// In en, this message translates to:
+  /// **'Deaths so far'**
+  String get statDeathsTotal;
+
+  /// Deaths as a percentage of chicks in.
+  ///
+  /// In en, this message translates to:
+  /// **'Mortality'**
+  String get statMortality;
+
+  /// Birds sold from this batch.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold'**
+  String get statSold;
+
+  /// Days since the chicks arrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of age'**
+  String get statDay;
+
+  /// A percentage, e.g. 1.2%.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String percentValue(String value);
+
+  /// Day of age on a vaccine plan row.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String vaccineDayLabel(int day);
+
+  /// Vaccine plan row due today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get vaccineToday;
+
+  /// Vaccine plan row whose day has gone by.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get vaccinePast;
+
+  /// My Flock when the batch has no vaccine plan rows.
+  ///
+  /// In en, this message translates to:
+  /// **'No vaccine plan for this batch yet'**
+  String get vaccinePlanEmpty;
+
   /// Morning round step 1: farm clothes on before entering.
   ///
   /// In en, this message translates to:
@@ -532,7 +724,7 @@ abstract class AppLocalizations {
   /// **'KES '**
   String get kesPrefix;
 
-  /// New batch form: the vaccines this batch will get.
+  /// Heading over a batch's vaccines: New batch form and My Flock.
   ///
   /// In en, this message translates to:
   /// **'Vaccine plan'**

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/tables.dart';
 import '../l10n/app_localizations.dart';
 import 'providers.dart';
+import 'my_flock.dart';
 import 'rounds/evening_round_screen.dart';
 import 'rounds/morning_round_tab.dart';
 import 'theme.dart';
@@ -23,7 +24,7 @@ class WorkerShell extends StatelessWidget {
     return _TabShell(
       tabs: [
         (icon: Icons.home_outlined, label: l.navHome, page: const WorkerHome()),
-        (icon: Icons.egg_outlined, label: l.navFlock, page: _ComingSoon(title: l.navFlock)),
+        (icon: Icons.egg_outlined, label: l.navFlock, page: const MyFlockScreen()),
         (icon: Icons.wb_sunny_outlined, label: l.navRound, page: const MorningRoundTab()),
         (icon: Icons.nightlight_outlined, label: l.navEvening, page: const EveningRoundScreen()),
       ],
@@ -50,6 +51,10 @@ class OwnerShell extends StatelessWidget {
   }
 }
 
+/// Switches the bottom bar to tab [index], from any page inside it.
+/// Example: the Home round buttons open the Round tab.
+void openTab(BuildContext context, int index) => context.findAncestorStateOfType<_TabShellState>()?.select(index);
+
 /// Bottom bar plus the page for the chosen tab. IndexedStack keeps each
 /// tab's state (scroll position, half-filled forms) when you switch away.
 class _TabShell extends StatefulWidget {
@@ -64,6 +69,10 @@ class _TabShell extends StatefulWidget {
 class _TabShellState extends State<_TabShell> {
   int _index = 0;
 
+  void select(int i) {
+    if (i >= 0 && i < widget.tabs.length) setState(() => _index = i);
+  }
+
   @override
   Widget build(BuildContext context) {
     final tab = widget.tabs[_index];
@@ -72,7 +81,7 @@ class _TabShellState extends State<_TabShell> {
       body: IndexedStack(index: _index, children: [for (final t in widget.tabs) t.page]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: select,
         destinations: [for (final t in widget.tabs) NavigationDestination(icon: Icon(t.icon), label: t.label)],
       ),
     );
