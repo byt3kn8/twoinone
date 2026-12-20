@@ -166,6 +166,9 @@ class Rounds extends Table with SyncColumns {
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get finishedAt => dateTime().nullable()();
   TextColumn get status => textEnum<RoundStatus>()();
+
+  /// Optional note from the worker to the owner, for example "Feed is low".
+  TextColumn get note => text().withLength(max: 280).nullable()();
 }
 
 /// One answer to one checklist item in a round.

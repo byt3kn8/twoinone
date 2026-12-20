@@ -5310,6 +5310,16 @@ class $RoundsTable extends Rounds with TableInfo<$RoundsTable, Round> {
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<RoundStatus>($RoundsTable.$converterstatus);
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 280),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5327,6 +5337,7 @@ class $RoundsTable extends Rounds with TableInfo<$RoundsTable, Round> {
     startedAt,
     finishedAt,
     status,
+    note,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5429,6 +5440,12 @@ class $RoundsTable extends Rounds with TableInfo<$RoundsTable, Round> {
         finishedAt.isAcceptableOrUnknown(data['finished_at']!, _finishedAtMeta),
       );
     }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -5502,6 +5519,10 @@ class $RoundsTable extends Rounds with TableInfo<$RoundsTable, Round> {
           data['${effectivePrefix}status'],
         )!,
       ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
     );
   }
 
@@ -5545,6 +5566,9 @@ class Round extends DataClass implements Insertable<Round> {
   final DateTime startedAt;
   final DateTime? finishedAt;
   final RoundStatus status;
+
+  /// Optional note from the worker to the owner, for example "Feed is low".
+  final String? note;
   const Round({
     required this.id,
     required this.farmId,
@@ -5561,6 +5585,7 @@ class Round extends DataClass implements Insertable<Round> {
     required this.startedAt,
     this.finishedAt,
     required this.status,
+    this.note,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5598,6 +5623,9 @@ class Round extends DataClass implements Insertable<Round> {
         $RoundsTable.$converterstatus.toSql(status),
       );
     }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
     return map;
   }
 
@@ -5630,6 +5658,7 @@ class Round extends DataClass implements Insertable<Round> {
           ? const Value.absent()
           : Value(finishedAt),
       status: Value(status),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
 
@@ -5658,6 +5687,7 @@ class Round extends DataClass implements Insertable<Round> {
       status: $RoundsTable.$converterstatus.fromJson(
         serializer.fromJson<String>(json['status']),
       ),
+      note: serializer.fromJson<String?>(json['note']),
     );
   }
   @override
@@ -5683,6 +5713,7 @@ class Round extends DataClass implements Insertable<Round> {
       'status': serializer.toJson<String>(
         $RoundsTable.$converterstatus.toJson(status),
       ),
+      'note': serializer.toJson<String?>(note),
     };
   }
 
@@ -5702,6 +5733,7 @@ class Round extends DataClass implements Insertable<Round> {
     DateTime? startedAt,
     Value<DateTime?> finishedAt = const Value.absent(),
     RoundStatus? status,
+    Value<String?> note = const Value.absent(),
   }) => Round(
     id: id ?? this.id,
     farmId: farmId ?? this.farmId,
@@ -5720,6 +5752,7 @@ class Round extends DataClass implements Insertable<Round> {
     startedAt: startedAt ?? this.startedAt,
     finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
     status: status ?? this.status,
+    note: note.present ? note.value : this.note,
   );
   Round copyWithCompanion(RoundsCompanion data) {
     return Round(
@@ -5744,6 +5777,7 @@ class Round extends DataClass implements Insertable<Round> {
           ? data.finishedAt.value
           : this.finishedAt,
       status: data.status.present ? data.status.value : this.status,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -5764,7 +5798,8 @@ class Round extends DataClass implements Insertable<Round> {
           ..write('doneBy: $doneBy, ')
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
@@ -5786,6 +5821,7 @@ class Round extends DataClass implements Insertable<Round> {
     startedAt,
     finishedAt,
     status,
+    note,
   );
   @override
   bool operator ==(Object other) =>
@@ -5805,7 +5841,8 @@ class Round extends DataClass implements Insertable<Round> {
           other.doneBy == this.doneBy &&
           other.startedAt == this.startedAt &&
           other.finishedAt == this.finishedAt &&
-          other.status == this.status);
+          other.status == this.status &&
+          other.note == this.note);
 }
 
 class RoundsCompanion extends UpdateCompanion<Round> {
@@ -5824,6 +5861,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
   final Value<DateTime> startedAt;
   final Value<DateTime?> finishedAt;
   final Value<RoundStatus> status;
+  final Value<String?> note;
   final Value<int> rowid;
   const RoundsCompanion({
     this.id = const Value.absent(),
@@ -5841,6 +5879,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
     this.startedAt = const Value.absent(),
     this.finishedAt = const Value.absent(),
     this.status = const Value.absent(),
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RoundsCompanion.insert({
@@ -5859,6 +5898,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
     required DateTime startedAt,
     this.finishedAt = const Value.absent(),
     required RoundStatus status,
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : farmId = Value(farmId),
        batchId = Value(batchId),
@@ -5882,6 +5922,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
     Expression<DateTime>? startedAt,
     Expression<DateTime>? finishedAt,
     Expression<String>? status,
+    Expression<String>? note,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5900,6 +5941,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
       if (startedAt != null) 'started_at': startedAt,
       if (finishedAt != null) 'finished_at': finishedAt,
       if (status != null) 'status': status,
+      if (note != null) 'note': note,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5920,6 +5962,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
     Value<DateTime>? startedAt,
     Value<DateTime?>? finishedAt,
     Value<RoundStatus>? status,
+    Value<String?>? note,
     Value<int>? rowid,
   }) {
     return RoundsCompanion(
@@ -5938,6 +5981,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
       startedAt: startedAt ?? this.startedAt,
       finishedAt: finishedAt ?? this.finishedAt,
       status: status ?? this.status,
+      note: note ?? this.note,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5994,6 +6038,9 @@ class RoundsCompanion extends UpdateCompanion<Round> {
         $RoundsTable.$converterstatus.toSql(status.value),
       );
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6018,6 +6065,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
           ..write('status: $status, ')
+          ..write('note: $note, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15051,6 +15099,7 @@ typedef $$RoundsTableCreateCompanionBuilder = RoundsCompanion Function({
   required DateTime startedAt,
   Value<DateTime?> finishedAt,
   required RoundStatus status,
+  Value<String?> note,
   Value<int> rowid,
 });
 typedef $$RoundsTableUpdateCompanionBuilder = RoundsCompanion Function({
@@ -15069,6 +15118,7 @@ typedef $$RoundsTableUpdateCompanionBuilder = RoundsCompanion Function({
   Value<DateTime> startedAt,
   Value<DateTime?> finishedAt,
   Value<RoundStatus> status,
+  Value<String?> note,
   Value<int> rowid,
 });
 
@@ -15223,6 +15273,11 @@ class $$RoundsTableFilterComposer
         column: $table.status,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$BatchesTableFilterComposer get batchId {
     final $$BatchesTableFilterComposer composer = $composerBuilder(
@@ -15395,6 +15450,11 @@ class $$RoundsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$BatchesTableOrderingComposer get batchId {
     final $$BatchesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -15495,6 +15555,9 @@ class $$RoundsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<RoundStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 
   $$BatchesTableAnnotationComposer get batchId {
     final $$BatchesTableAnnotationComposer composer = $composerBuilder(
@@ -15641,6 +15704,7 @@ class $$RoundsTableTableManager
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<RoundStatus> status = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RoundsCompanion(
                 id: id,
@@ -15658,6 +15722,7 @@ class $$RoundsTableTableManager
                 startedAt: startedAt,
                 finishedAt: finishedAt,
                 status: status,
+                note: note,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -15677,6 +15742,7 @@ class $$RoundsTableTableManager
                 required DateTime startedAt,
                 Value<DateTime?> finishedAt = const Value.absent(),
                 required RoundStatus status,
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RoundsCompanion.insert(
                 id: id,
@@ -15694,6 +15760,7 @@ class $$RoundsTableTableManager
                 startedAt: startedAt,
                 finishedAt: finishedAt,
                 status: status,
+                note: note,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

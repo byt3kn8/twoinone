@@ -375,4 +375,138 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debugSwitchPerson => 'Switch person (debug)';
+
+  @override
+  String get morningRoundTitle => 'Morning round';
+
+  @override
+  String roundStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get roundStart => 'Start morning round';
+
+  @override
+  String get roundStartHint =>
+      'About 3 minutes. Clean gear first, then the count.';
+
+  @override
+  String roundDoneToday(String time) {
+    return 'Morning round done at $time';
+  }
+
+  @override
+  String get roundPausedToday => 'Round paused today. Someone else can do it.';
+
+  @override
+  String get roundNoBatch => 'No batch yet. Ask the owner to add one.';
+
+  @override
+  String get roundNext => 'Next';
+
+  @override
+  String get roundCheckInTitle => 'Check in';
+
+  @override
+  String get roundCheckInQuestion => 'Are you feeling well today?';
+
+  @override
+  String get roundCheckInWell => 'Yes, I\'m well';
+
+  @override
+  String get roundCheckInNotWell => 'Not well';
+
+  @override
+  String get roundCheckInPrivacy =>
+      'Your answer stays on this screen. It is not saved.';
+
+  @override
+  String get gearHint => 'Put on farm boots and overalls before you go in.';
+
+  @override
+  String get notWellTitle => 'Rest today';
+
+  @override
+  String notWellBody(String owner) {
+    return 'Ask $owner for cover. Someone else can do the round today.';
+  }
+
+  @override
+  String get roundClose => 'Back to Home';
+
+  @override
+  String get footbathTitle => 'Footbath';
+
+  @override
+  String get footbathHint =>
+      'Step through the footbath at the door. If it is dry or dirty, refill it first.';
+
+  @override
+  String get countTitle => 'Count the birds';
+
+  @override
+  String get countHint => 'Tap a box, then type the number. 0 is fine.';
+
+  @override
+  String deathAlert(int count) {
+    return '$count dead is a lot. Tell the owner today.';
+  }
+
+  @override
+  String get photoComingSoon => 'Add a photo (coming soon)';
+
+  @override
+  String get feedUsedLabel => 'Feed used this morning (bags)';
+
+  @override
+  String get feedNone => 'None';
+
+  @override
+  String get comfortTitle => 'Feed, water, comfort';
+
+  @override
+  String get comfortHint => 'Tick what you did or checked.';
+
+  @override
+  String get summaryTitle => 'Check and save';
+
+  @override
+  String get answerYes => 'Yes';
+
+  @override
+  String get answerNo => 'No';
+
+  @override
+  String feedSummary(String bags, String kg) {
+    return '$bags bags ($kg kg)';
+  }
+
+  @override
+  String noteToOwner(String owner) {
+    return 'Note to $owner (optional)';
+  }
+
+  @override
+  String get theOwner => 'the owner';
+
+  @override
+  String get roundSave => 'Save round';
+
+  @override
+  String get roundSaved => 'Round saved. Asante!';
+
+  @override
+  String get roundSaveError => 'Could not save. Try again.';
+
+  @override
+  String get padDelete => 'Delete';
+
+  @override
+  String get padClear => 'Clear';
+
+  @override
+  String roundBatchDay(String batch, int day) {
+    return '$batch · Day $day';
+  }
 }
