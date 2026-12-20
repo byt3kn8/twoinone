@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/tables.dart';
 import '../l10n/app_localizations.dart';
 import 'providers.dart';
+import 'rounds/evening_round_screen.dart';
 import 'rounds/morning_round_tab.dart';
 import 'theme.dart';
 import 'worker_home.dart';
@@ -24,7 +25,7 @@ class WorkerShell extends StatelessWidget {
         (icon: Icons.home_outlined, label: l.navHome, page: const WorkerHome()),
         (icon: Icons.egg_outlined, label: l.navFlock, page: _ComingSoon(title: l.navFlock)),
         (icon: Icons.wb_sunny_outlined, label: l.navRound, page: const MorningRoundTab()),
-        (icon: Icons.nightlight_outlined, label: l.navEvening, page: _ComingSoon(title: l.navEvening)),
+        (icon: Icons.nightlight_outlined, label: l.navEvening, page: const EveningRoundScreen()),
       ],
     );
   }
