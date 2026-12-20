@@ -103,7 +103,11 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
                 if (kDebugMode)
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: TextButton(onPressed: _saving ? null : _debugFill, child: Text(l.debugFillTestData)),
+                    child: TextButton.icon(
+                      onPressed: _saving ? null : _debugFill,
+                      icon: const Icon(Icons.bug_report_outlined),
+                      label: Text(l.debugFillTestData),
+                    ),
                   ),
                 const SizedBox(height: 24),
                 TextFormField(
@@ -160,12 +164,13 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
                 const SizedBox(height: 8),
                 Text(l.emailInvitesSoon, style: text.bodySmall),
                 const SizedBox(height: 32),
-                FilledButton(
+                FilledButton.icon(
                   key: const Key('saveFarm'),
                   onPressed: _saving ? null : _save,
-                  child: _saving
-                      ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 3))
-                      : Text(l.saveFarm),
+                  icon: _saving
+                      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 3))
+                      : const Icon(Icons.check),
+                  label: Text(l.saveFarm),
                 ),
               ],
             ),
@@ -278,11 +283,16 @@ class _AddPersonDialogState extends State<_AddPersonDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.cancel)),
-        FilledButton(
+        TextButton.icon(
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.close),
+          label: Text(l.cancel),
+        ),
+        FilledButton.icon(
           onPressed: _add,
           style: FilledButton.styleFrom(minimumSize: const Size(96, kTapHeight)),
-          child: Text(l.add),
+          icon: const Icon(Icons.person_add_alt),
+          label: Text(l.add),
         ),
       ],
     );

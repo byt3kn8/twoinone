@@ -148,6 +148,7 @@ class RoundButton extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final label = type == RoundType.morning ? l.morningRoundButton : l.eveningRoundButton;
     final icon = type == RoundType.morning ? Icons.wb_sunny_outlined : Icons.nightlight_outlined;
+    // icon-rule: the icon sits in the Row below, next to two lines of text.
     return OutlinedButton(
       key: Key('roundButton-${type.name}'),
       onPressed: onPressed,

@@ -143,10 +143,11 @@ class _MorningRoundScreenState extends ConsumerState<MorningRoundScreen> {
         if (_step > 0 || _feltWell)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-            child: FilledButton(
+            child: FilledButton.icon(
               key: const Key('roundNext'),
               onPressed: canGoOn ? (isLast ? () => _save(draft) : () => setState(() => _step++)) : null,
-              child: Text(isLast ? l.roundSave : l.roundNext),
+              icon: Icon(isLast ? Icons.check : Icons.arrow_forward),
+              label: Text(isLast ? l.roundSave : l.roundNext),
             ),
           ),
       ],
@@ -160,17 +161,20 @@ class _MorningRoundScreenState extends ConsumerState<MorningRoundScreen> {
     return [
       Text(l.roundCheckInQuestion, style: text.titleLarge),
       const SizedBox(height: 16),
-      _feltWell
-          ? FilledButton.icon(onPressed: null, icon: const Icon(Icons.check), label: Text(l.roundCheckInWell))
-          : FilledButton(onPressed: () => setState(() => _feltWell = true), child: Text(l.roundCheckInWell)),
+      FilledButton.icon(
+        onPressed: _feltWell ? null : () => setState(() => _feltWell = true),
+        icon: Icon(_feltWell ? Icons.check : Icons.sentiment_satisfied_alt),
+        label: Text(l.roundCheckInWell),
+      ),
       const SizedBox(height: 12),
-      OutlinedButton(
+      OutlinedButton.icon(
         onPressed: _saving ? null : _pause,
         style: OutlinedButton.styleFrom(
           foregroundColor: FarmColors.alertDark,
           side: const BorderSide(color: FarmColors.alertDark, width: 1.5),
         ),
-        child: Text(l.roundCheckInNotWell),
+        icon: const Icon(Icons.sick_outlined),
+        label: Text(l.roundCheckInNotWell),
       ),
       const SizedBox(height: 8),
       Text(l.roundCheckInPrivacy, style: text.bodySmall),
@@ -514,7 +518,11 @@ class _EndView extends StatelessWidget {
             Text(body!, textAlign: TextAlign.center, style: text.bodyLarge),
           ],
           const SizedBox(height: 32),
-          FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.roundClose)),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.done),
+            label: Text(l.roundClose),
+          ),
         ],
       ),
     );
