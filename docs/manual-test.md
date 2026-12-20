@@ -48,7 +48,8 @@ until step 10. Dates: "today" is the day you test.
 | 5 | **Morning round**: Yes I'm well, footbath, count **2 dead, 1 sick**, feed **1 bag**, tick a few, **Save round**. | "Round saved. Asante!". Home: birds alive **498**, deaths today 2 (alert at 3), morning "Done today". |
 | 6 | **Evening** tab: dead since morning **1**. | "3 deaths today" and the red **Call the vet** box (alert level 3 reached). |
 |   | Tick some jobs. **Save evening round**. | "Lala salama". |
-| 7 | **Weigh birds** (ticket #28): weigh a sample of 10, average **180 g**, save. | Saved. Shows on the batch. If #28 is not merged yet, write "skipped, #28". |
+| 7 | **Flock** tab > **Weigh birds** (ticket #28). First enter `0` in Average weight and tap **Save weigh-in**. | An error shows. Nothing is saved. |
+|   | Keep **10 birds**, enter `180` in Average weight, tap **Save weigh-in**. | "Weigh-in saved. Asante!". The Avg weight row shows **180 g** and today's date. If #28 is not merged yet, write "skipped, #28". |
 | 8 | **Restart**: swipe the app away, then Settings > Apps > Twoinone > **Force stop**. Open it again. Switch to Test Worker. | No consent or farm setup again. Day 3, birds alive **497**, both rounds "Done today". |
 | 9 | **Reboot the phone** (airplane mode still on). Open Twoinone. Switch to Test Worker. | Same as step 8. This proves the database key in the Android Keystore survives a reboot. |
 | 10 | **Flock** tab. Then turn airplane mode off and reopen the app. | Chicks in 500, deaths so far **3**, mortality **0.6%**, day of age 3, vaccine plan says "Not vet-signed". Nothing changes with signal back (sync comes in Sprint 4). |
