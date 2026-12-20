@@ -204,6 +204,95 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get farmSetupIntro =>
+      'You only do this once. It works without internet.';
+
+  @override
+  String get farmNameLabel => 'Farm name';
+
+  @override
+  String get farmNameHint => 'For example, Mlima Poultry';
+
+  @override
+  String get farmNameRequired => 'Please type the farm name.';
+
+  @override
+  String get ownerNameLabel => 'Your name';
+
+  @override
+  String get ownerNameHelp => 'Your workers will see this name.';
+
+  @override
+  String get ownerNameRequired => 'Please type your name.';
+
+  @override
+  String nameTooLong(int max) {
+    return 'That is too long. Use $max letters or fewer.';
+  }
+
+  @override
+  String get countyLabel => 'County';
+
+  @override
+  String get raiseLabel => 'What do you raise?';
+
+  @override
+  String get enterpriseBroilers => 'Broilers';
+
+  @override
+  String get enterpriseLayers => 'Layers';
+
+  @override
+  String get enterpriseDairy => 'Dairy cows';
+
+  @override
+  String get enterprisePigs => 'Pigs';
+
+  @override
+  String comingLater(String name) {
+    return '$name (coming later)';
+  }
+
+  @override
+  String get peopleLabel => 'People who work here';
+
+  @override
+  String get peopleNone => 'No one added yet. You can skip this.';
+
+  @override
+  String get addWorker => 'Add a worker';
+
+  @override
+  String get workerNameLabel => 'Their name';
+
+  @override
+  String get workerNameRequired => 'Please type their name.';
+
+  @override
+  String get roleLabel => 'Their job';
+
+  @override
+  String removePerson(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get emailInvitesSoon =>
+      'Email invites are coming soon. For now, everyone uses this phone.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get saveFarm => 'Save farm';
+
+  @override
+  String get saveFailed => 'Could not save. Please try again.';
+
+  @override
   String get debugFillTestData => 'Fill with test data (debug)';
 
   @override
