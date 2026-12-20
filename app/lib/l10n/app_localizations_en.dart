@@ -463,6 +463,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get roundTimesLabel => 'Round times';
+
+  @override
+  String get roundTimesHelp =>
+      'If a round is not done by this time, Home shows Check.';
+
+  @override
+  String get morningDueLabel => 'Morning round done by';
+
+  @override
+  String get eveningDueLabel => 'Evening round done by';
+
+  @override
+  String get roundTimesOrder =>
+      'The morning time must be before the evening time.';
+
+  @override
   String get peopleLabel => 'People who work here';
 
   @override

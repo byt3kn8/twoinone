@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide Batch;
 
 import '../database.dart';
 import '../ids.dart';
+import '../round_times.dart';
 import '../seed.dart';
 import '../sync_writer.dart';
 import '../tables.dart';
@@ -20,7 +21,7 @@ class FarmRepo {
 
   /// Creates a farm, its owner, any [workers] and a broilers enterprise with
   /// the default checklists, all in one transaction. If any part fails,
-  /// nothing is saved.
+  /// nothing is saved. [roundTimes] are when the rounds should be done by.
   ///
   /// The owner does not exist yet, so the owner's new member id is used as
   /// the actor for these first rows.
@@ -29,6 +30,7 @@ class FarmRepo {
     required String ownerName,
     String? county,
     List<NewMember> workers = const [],
+    RoundTimes roundTimes = RoundTimes.defaults,
     String enterpriseName = 'Broilers',
   }) {
     assert(workers.every((m) => m.role != MemberRole.owner), 'a farm has one owner');
@@ -40,7 +42,14 @@ class FarmRepo {
       final farm = await w.insert(
         db.farms,
         // For the farm itself, farmId is its own id.
-        FarmsCompanion.insert(id: Value(farmId), farmId: farmId, name: farmName, county: Value.absentIfNull(county)),
+        FarmsCompanion.insert(
+          id: Value(farmId),
+          farmId: farmId,
+          name: farmName,
+          county: Value.absentIfNull(county),
+          morningDueMinute: Value(roundTimes.morning),
+          eveningDueMinute: Value(roundTimes.evening),
+        ),
       );
       final owner = await w.insert(
         db.farmMembers,

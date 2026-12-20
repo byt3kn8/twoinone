@@ -6,6 +6,7 @@ import 'package:twoinone/data/repos/batch_repo.dart';
 import 'package:twoinone/data/repos/event_repo.dart';
 import 'package:twoinone/data/repos/farm_repo.dart';
 import 'package:twoinone/data/repos/round_repo.dart';
+import 'package:twoinone/data/round_times.dart';
 import 'package:twoinone/data/sync_writer.dart';
 import 'package:twoinone/data/tables.dart';
 
@@ -99,6 +100,24 @@ void main() {
       final s = await summary(DateTime(2027, 4, 3, 11));
       expect(s.status, FlockStatus.check);
       expect((await summary(DateTime(2027, 4, 3, 9))).status, FlockStatus.ok);
+    });
+
+    test("the farm's own round times decide Check, to the minute", () async {
+      const early = RoundTimes(morning: 7 * 60 + 30, evening: 18 * 60);
+      Future<FlockStatus> at(int h, int m) async => summarize(
+        batch: batch,
+        deathEvents: const [],
+        soldBirds: const [],
+        rounds: const [],
+        plan: const [],
+        now: DateTime(2027, 4, 3, h, m),
+        roundTimes: early,
+      ).status;
+
+      expect(await at(7, 29), FlockStatus.ok);
+      expect(await at(7, 30), FlockStatus.check, reason: 'morning not done by 7:30 AM');
+      // With the default 10 AM time the same moment is still fine.
+      expect((await summary(DateTime(2027, 4, 3, 7, 30))).status, FlockStatus.ok);
     });
 
     test('next vaccine, placeholder flag and days to market', () async {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/database.dart';
 import '../data/flock_stats.dart';
+import '../data/round_times.dart';
 import '../data/tables.dart';
 import 'providers.dart';
 
@@ -59,11 +60,14 @@ AsyncValue<FlockSummary?> _combine(Ref ref, Batch b) {
   final sold = ref.watch(_soldBirdsProvider(b.id));
   final rounds = ref.watch(_roundsProvider(b.id));
   final plan = ref.watch(_vaccinePlanProvider(b.id));
+  final farm = ref.watch(farmProvider);
 
-  for (final part in [deaths, sold, rounds, plan]) {
+  for (final part in [deaths, sold, rounds, plan, farm]) {
     if (part case AsyncError(:final error, :final stackTrace)) return AsyncError(error, stackTrace);
   }
-  if (!deaths.hasValue || !sold.hasValue || !rounds.hasValue || !plan.hasValue) return const AsyncLoading();
+  if (!deaths.hasValue || !sold.hasValue || !rounds.hasValue || !plan.hasValue || !farm.hasValue) {
+    return const AsyncLoading();
+  }
 
   return AsyncData(
     summarize(
@@ -73,6 +77,11 @@ AsyncValue<FlockSummary?> _combine(Ref ref, Batch b) {
       rounds: rounds.requireValue,
       plan: plan.requireValue,
       now: ref.watch(clockProvider)(),
+      // A batch always has a farm; the fallback only keeps the types happy.
+      roundTimes: switch (farm.value) {
+        final Farm f => RoundTimes.of(f),
+        null => RoundTimes.defaults,
+      },
     ),
   );
 }

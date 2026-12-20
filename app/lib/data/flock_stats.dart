@@ -1,15 +1,11 @@
 import 'batch_day.dart';
 import 'database.dart';
+import 'round_times.dart';
 import 'tables.dart';
 
 /// Broilers are usually sold around Day 42 (arrival = Day 1). PLACEHOLDER until the owner
 /// sets a market day per batch (no column for it yet).
 const kMarketDay = 42;
-
-/// Until round times are stored (see #15 notes), a round counts as missed
-/// after these hours of the day. PLACEHOLDER.
-const kMorningDueHour = 10;
-const kEveningDueHour = 20;
 
 /// The word and colour on the Home batch card.
 enum FlockStatus {
@@ -118,7 +114,7 @@ class FlockSummary {
 }
 
 /// Works out the [FlockSummary] from raw rows. Pure: no database, no clock,
-/// so tests can pass any [now].
+/// so tests can pass any [now]. [roundTimes] come from the farm row.
 FlockSummary summarize({
   required Batch batch,
   required List<Event> deathEvents,
@@ -126,6 +122,7 @@ FlockSummary summarize({
   required List<Round> rounds,
   required List<VaccinePlan> plan,
   required DateTime now,
+  RoundTimes roundTimes = RoundTimes.defaults,
 }) {
   final deaths = deathEvents.where((e) => e.type == EventType.death).toList();
   final today = dateOnly(now);
@@ -136,7 +133,7 @@ FlockSummary summarize({
   final morningDone = roundDoneOn(rounds, RoundType.morning, today);
   final eveningDone = roundDoneOn(rounds, RoundType.evening, today);
 
-  final late = (now.hour >= kMorningDueHour && !morningDone) || (now.hour >= kEveningDueHour && !eveningDone);
+  final late = roundTimes.isLate(now, morningDone: morningDone, eveningDone: eveningDone);
   final status = deathsToday >= batch.alertDeathsDay
       ? FlockStatus.deaths
       : late

@@ -28,7 +28,7 @@ templates, not new tables.
 
 | Table | Columns (besides sync columns) | Notes |
 |---|---|---|
-| `farm` | id, name, county, created_at | county defaults to Nakuru. No GPS or address. farmId = id. |
+| `farm` | id, name, county, morning_due_minute, evening_due_minute, created_at | county defaults to Nakuru. No GPS or address. farmId = id. Round due times are minutes after midnight, phone time (defaults 600 = 10:00 AM, 1200 = 8:00 PM); morning must be before evening. Home shows Check when a round is not done by then (#47). |
 | `farm_member` | id, farm_id, user_id, display_name, role, active | role: owner / supervisor / worker. user_id links to Entra later. |
 | `enterprise` | id, farm_id, type, name, active | type: broilers (only one in v0.1). |
 | `consent` | id, user_id, doc_type, doc_version, accepted_at, withdrawn_at | doc_type: terms / privacy. Wording needs a lawyer before real users. Owner accepts before the farm exists, so farm_id and user_id are null (pending, not synced) until farm setup claims the rows. |
@@ -170,7 +170,6 @@ Not part of the approved design yet. Each needs a short decision before its scre
 
 - Record sale and Invoice (Sprint 3): buyer phone, payment method, pay-later due date, invoice number that works offline on two phones.
 - Feed left: bags bought need a quantity on `expense` (or a feed event).
-- Farm setup round times: where the due times for morning and evening live.
 - Owner's "Who changed what" view: is `updatedBy` + append-only enough, or do we need an edit log?
 - Photos (receipt, signed invoice, sick bird): files plus a link table.
 - National ID (Phase 2): server-side only, encrypted, never on phones.

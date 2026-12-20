@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/counties.dart';
 import '../data/repos/farm_repo.dart';
+import '../data/round_times.dart';
 import '../data/tables.dart';
 import '../l10n/app_localizations.dart';
 import 'providers.dart';
@@ -31,6 +32,7 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
   final _ownerName = TextEditingController();
   String _county = defaultCounty;
   final _people = <NewMember>[];
+  RoundTimes _times = RoundTimes.defaults;
   bool _saving = false;
 
   @override
@@ -41,7 +43,8 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
   }
 
   Future<void> _save() async {
-    if (!(_form.currentState?.validate() ?? false)) return;
+    final formOk = _form.currentState?.validate() ?? false;
+    if (!formOk || !_times.isValid) return;
     setState(() => _saving = true);
     try {
       // No actorProvider here: nobody exists on the farm yet. createFarm
@@ -51,6 +54,7 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
         ownerName: _ownerName.text.trim(),
         county: _county,
         workers: List.of(_people),
+        roundTimes: _times,
       );
     } catch (_) {
       if (!mounted) return;
@@ -64,6 +68,21 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
   Future<void> _addPerson() async {
     final person = await showDialog<NewMember>(context: context, builder: (_) => const _AddPersonDialog());
     if (person != null) setState(() => _people.add(person));
+  }
+
+  Future<void> _pickTime({required bool morning}) async {
+    final current = morning ? _times.morning : _times.evening;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
+    );
+    if (picked == null) return;
+    final minute = picked.hour * 60 + picked.minute;
+    setState(
+      () => _times = morning
+          ? RoundTimes(morning: minute, evening: _times.evening)
+          : RoundTimes(morning: _times.morning, evening: minute),
+    );
   }
 
   /// DEBUG ONLY: fills the form with test data and saves. Not a real farm
@@ -136,6 +155,27 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
                 const SizedBox(height: 8),
                 _EnterpriseChoice(l),
                 const SizedBox(height: 28),
+                Text(l.roundTimesLabel, style: text.titleMedium),
+                const SizedBox(height: 4),
+                Text(l.roundTimesHelp, style: text.bodyMedium),
+                const SizedBox(height: 8),
+                _TimeRow(
+                  key: const Key('morningDue'),
+                  label: l.morningDueLabel,
+                  minute: _times.morning,
+                  icon: Icons.wb_sunny_outlined,
+                  onTap: () => _pickTime(morning: true),
+                ),
+                _TimeRow(
+                  key: const Key('eveningDue'),
+                  label: l.eveningDueLabel,
+                  minute: _times.evening,
+                  icon: Icons.nightlight_outlined,
+                  onTap: () => _pickTime(morning: false),
+                ),
+                if (!_times.isValid)
+                  Text(l.roundTimesOrder, style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
+                const SizedBox(height: 28),
                 Text(l.peopleLabel, style: text.titleMedium),
                 const SizedBox(height: 4),
                 if (_people.isEmpty) Text(l.peopleNone, style: text.bodyMedium),
@@ -198,6 +238,33 @@ String _roleName(AppLocalizations l, MemberRole role) => switch (role) {
   MemberRole.supervisor => l.roleSupervisor,
   MemberRole.worker => l.roleWorker,
 };
+
+/// One round time: a label and the time, shown in the phone's 12 or 24
+/// hour style. Tapping it opens the time picker.
+class _TimeRow extends StatelessWidget {
+  const _TimeRow({super.key, required this.label, required this.minute, required this.icon, required this.onTap});
+
+  final String label;
+  final int minute;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final time = MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      minTileHeight: kTapHeight,
+      leading: Icon(icon, color: FarmColors.leaf),
+      title: Text(label),
+      trailing: Text(time, style: Theme.of(context).textTheme.titleMedium),
+      onTap: onTap,
+    );
+  }
+}
 
 /// Broilers is the only choice in v0.1. The others show the farm where the
 /// app is going, but cannot be picked yet.

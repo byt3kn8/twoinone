@@ -130,6 +130,32 @@ class $FarmsTable extends Farms with TableInfo<$FarmsTable, Farm> {
     requiredDuringInsert: false,
     defaultValue: const Constant('Nakuru'),
   );
+  static const VerificationMeta _morningDueMinuteMeta = const VerificationMeta(
+    'morningDueMinute',
+  );
+  @override
+  late final GeneratedColumn<int> morningDueMinute = GeneratedColumn<int>(
+    'morning_due_minute',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(morningDueMinute).isBetweenValues(0, 1439),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(600),
+  );
+  static const VerificationMeta _eveningDueMinuteMeta = const VerificationMeta(
+    'eveningDueMinute',
+  );
+  @override
+  late final GeneratedColumn<int> eveningDueMinute = GeneratedColumn<int>(
+    'evening_due_minute',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(eveningDueMinute).isBetweenValues(0, 1439),
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1200),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -143,6 +169,8 @@ class $FarmsTable extends Farms with TableInfo<$FarmsTable, Farm> {
     deviceId,
     name,
     county,
+    morningDueMinute,
+    eveningDueMinute,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -229,6 +257,24 @@ class $FarmsTable extends Farms with TableInfo<$FarmsTable, Farm> {
         county.isAcceptableOrUnknown(data['county']!, _countyMeta),
       );
     }
+    if (data.containsKey('morning_due_minute')) {
+      context.handle(
+        _morningDueMinuteMeta,
+        morningDueMinute.isAcceptableOrUnknown(
+          data['morning_due_minute']!,
+          _morningDueMinuteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('evening_due_minute')) {
+      context.handle(
+        _eveningDueMinuteMeta,
+        eveningDueMinute.isAcceptableOrUnknown(
+          data['evening_due_minute']!,
+          _eveningDueMinuteMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -282,6 +328,14 @@ class $FarmsTable extends Farms with TableInfo<$FarmsTable, Farm> {
         DriftSqlType.string,
         data['${effectivePrefix}county'],
       )!,
+      morningDueMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}morning_due_minute'],
+      )!,
+      eveningDueMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}evening_due_minute'],
+      )!,
     );
   }
 
@@ -316,6 +370,12 @@ class Farm extends DataClass implements Insertable<Farm> {
   final String? deviceId;
   final String name;
   final String county;
+
+  /// When the morning and evening rounds should be done by, as minutes after
+  /// midnight in phone time (600 = 10:00 AM). After this, Home shows "Check"
+  /// if the round is not done. Defaults live in data/round_times.dart.
+  final int morningDueMinute;
+  final int eveningDueMinute;
   const Farm({
     required this.id,
     required this.farmId,
@@ -328,6 +388,8 @@ class Farm extends DataClass implements Insertable<Farm> {
     this.deviceId,
     required this.name,
     required this.county,
+    required this.morningDueMinute,
+    required this.eveningDueMinute,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -353,6 +415,8 @@ class Farm extends DataClass implements Insertable<Farm> {
     }
     map['name'] = Variable<String>(name);
     map['county'] = Variable<String>(county);
+    map['morning_due_minute'] = Variable<int>(morningDueMinute);
+    map['evening_due_minute'] = Variable<int>(eveningDueMinute);
     return map;
   }
 
@@ -379,6 +443,8 @@ class Farm extends DataClass implements Insertable<Farm> {
           : Value(deviceId),
       name: Value(name),
       county: Value(county),
+      morningDueMinute: Value(morningDueMinute),
+      eveningDueMinute: Value(eveningDueMinute),
     );
   }
 
@@ -399,6 +465,8 @@ class Farm extends DataClass implements Insertable<Farm> {
       deviceId: serializer.fromJson<String?>(json['deviceId']),
       name: serializer.fromJson<String>(json['name']),
       county: serializer.fromJson<String>(json['county']),
+      morningDueMinute: serializer.fromJson<int>(json['morningDueMinute']),
+      eveningDueMinute: serializer.fromJson<int>(json['eveningDueMinute']),
     );
   }
   @override
@@ -416,6 +484,8 @@ class Farm extends DataClass implements Insertable<Farm> {
       'deviceId': serializer.toJson<String?>(deviceId),
       'name': serializer.toJson<String>(name),
       'county': serializer.toJson<String>(county),
+      'morningDueMinute': serializer.toJson<int>(morningDueMinute),
+      'eveningDueMinute': serializer.toJson<int>(eveningDueMinute),
     };
   }
 
@@ -431,6 +501,8 @@ class Farm extends DataClass implements Insertable<Farm> {
     Value<String?> deviceId = const Value.absent(),
     String? name,
     String? county,
+    int? morningDueMinute,
+    int? eveningDueMinute,
   }) => Farm(
     id: id ?? this.id,
     farmId: farmId ?? this.farmId,
@@ -445,6 +517,8 @@ class Farm extends DataClass implements Insertable<Farm> {
     deviceId: deviceId.present ? deviceId.value : this.deviceId,
     name: name ?? this.name,
     county: county ?? this.county,
+    morningDueMinute: morningDueMinute ?? this.morningDueMinute,
+    eveningDueMinute: eveningDueMinute ?? this.eveningDueMinute,
   );
   Farm copyWithCompanion(FarmsCompanion data) {
     return Farm(
@@ -463,6 +537,12 @@ class Farm extends DataClass implements Insertable<Farm> {
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
       name: data.name.present ? data.name.value : this.name,
       county: data.county.present ? data.county.value : this.county,
+      morningDueMinute: data.morningDueMinute.present
+          ? data.morningDueMinute.value
+          : this.morningDueMinute,
+      eveningDueMinute: data.eveningDueMinute.present
+          ? data.eveningDueMinute.value
+          : this.eveningDueMinute,
     );
   }
 
@@ -479,7 +559,9 @@ class Farm extends DataClass implements Insertable<Farm> {
           ..write('updatedBy: $updatedBy, ')
           ..write('deviceId: $deviceId, ')
           ..write('name: $name, ')
-          ..write('county: $county')
+          ..write('county: $county, ')
+          ..write('morningDueMinute: $morningDueMinute, ')
+          ..write('eveningDueMinute: $eveningDueMinute')
           ..write(')'))
         .toString();
   }
@@ -497,6 +579,8 @@ class Farm extends DataClass implements Insertable<Farm> {
     deviceId,
     name,
     county,
+    morningDueMinute,
+    eveningDueMinute,
   );
   @override
   bool operator ==(Object other) =>
@@ -512,7 +596,9 @@ class Farm extends DataClass implements Insertable<Farm> {
           other.updatedBy == this.updatedBy &&
           other.deviceId == this.deviceId &&
           other.name == this.name &&
-          other.county == this.county);
+          other.county == this.county &&
+          other.morningDueMinute == this.morningDueMinute &&
+          other.eveningDueMinute == this.eveningDueMinute);
 }
 
 class FarmsCompanion extends UpdateCompanion<Farm> {
@@ -527,6 +613,8 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
   final Value<String?> deviceId;
   final Value<String> name;
   final Value<String> county;
+  final Value<int> morningDueMinute;
+  final Value<int> eveningDueMinute;
   final Value<int> rowid;
   const FarmsCompanion({
     this.id = const Value.absent(),
@@ -540,6 +628,8 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
     this.deviceId = const Value.absent(),
     this.name = const Value.absent(),
     this.county = const Value.absent(),
+    this.morningDueMinute = const Value.absent(),
+    this.eveningDueMinute = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FarmsCompanion.insert({
@@ -554,6 +644,8 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
     this.deviceId = const Value.absent(),
     required String name,
     this.county = const Value.absent(),
+    this.morningDueMinute = const Value.absent(),
+    this.eveningDueMinute = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : farmId = Value(farmId),
        name = Value(name);
@@ -569,6 +661,8 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
     Expression<String>? deviceId,
     Expression<String>? name,
     Expression<String>? county,
+    Expression<int>? morningDueMinute,
+    Expression<int>? eveningDueMinute,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -583,6 +677,8 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
       if (deviceId != null) 'device_id': deviceId,
       if (name != null) 'name': name,
       if (county != null) 'county': county,
+      if (morningDueMinute != null) 'morning_due_minute': morningDueMinute,
+      if (eveningDueMinute != null) 'evening_due_minute': eveningDueMinute,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -599,6 +695,8 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
     Value<String?>? deviceId,
     Value<String>? name,
     Value<String>? county,
+    Value<int>? morningDueMinute,
+    Value<int>? eveningDueMinute,
     Value<int>? rowid,
   }) {
     return FarmsCompanion(
@@ -613,6 +711,8 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
       deviceId: deviceId ?? this.deviceId,
       name: name ?? this.name,
       county: county ?? this.county,
+      morningDueMinute: morningDueMinute ?? this.morningDueMinute,
+      eveningDueMinute: eveningDueMinute ?? this.eveningDueMinute,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -653,6 +753,12 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
     if (county.present) {
       map['county'] = Variable<String>(county.value);
     }
+    if (morningDueMinute.present) {
+      map['morning_due_minute'] = Variable<int>(morningDueMinute.value);
+    }
+    if (eveningDueMinute.present) {
+      map['evening_due_minute'] = Variable<int>(eveningDueMinute.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -673,6 +779,8 @@ class FarmsCompanion extends UpdateCompanion<Farm> {
           ..write('deviceId: $deviceId, ')
           ..write('name: $name, ')
           ..write('county: $county, ')
+          ..write('morningDueMinute: $morningDueMinute, ')
+          ..write('eveningDueMinute: $eveningDueMinute, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -11074,6 +11182,8 @@ typedef $$FarmsTableCreateCompanionBuilder = FarmsCompanion Function({
   Value<String?> deviceId,
   required String name,
   Value<String> county,
+  Value<int> morningDueMinute,
+  Value<int> eveningDueMinute,
   Value<int> rowid,
 });
 typedef $$FarmsTableUpdateCompanionBuilder = FarmsCompanion Function({
@@ -11088,6 +11198,8 @@ typedef $$FarmsTableUpdateCompanionBuilder = FarmsCompanion Function({
   Value<String?> deviceId,
   Value<String> name,
   Value<String> county,
+  Value<int> morningDueMinute,
+  Value<int> eveningDueMinute,
   Value<int> rowid,
 });
 
@@ -11192,6 +11304,16 @@ class $$FarmsTableFilterComposer extends Composer<_$AppDatabase, $FarmsTable> {
 
   ColumnFilters<String> get county => $composableBuilder(
     column: $table.county,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get morningDueMinute => $composableBuilder(
+    column: $table.morningDueMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get eveningDueMinute => $composableBuilder(
+    column: $table.eveningDueMinute,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11309,6 +11431,16 @@ class $$FarmsTableOrderingComposer
     column: $table.county,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get morningDueMinute => $composableBuilder(
+    column: $table.morningDueMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get eveningDueMinute => $composableBuilder(
+    column: $table.eveningDueMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FarmsTableAnnotationComposer
@@ -11356,6 +11488,16 @@ class $$FarmsTableAnnotationComposer
 
   GeneratedColumn<String> get county =>
       $composableBuilder(column: $table.county, builder: (column) => column);
+
+  GeneratedColumn<int> get morningDueMinute => $composableBuilder(
+    column: $table.morningDueMinute,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get eveningDueMinute => $composableBuilder(
+    column: $table.eveningDueMinute,
+    builder: (column) => column,
+  );
 
   Expression<T> farmMembersRefs<T extends Object>(
     Expression<T> Function($$FarmMembersTableAnnotationComposer a) f,
@@ -11447,6 +11589,8 @@ class $$FarmsTableTableManager
                 Value<String?> deviceId = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> county = const Value.absent(),
+                Value<int> morningDueMinute = const Value.absent(),
+                Value<int> eveningDueMinute = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FarmsCompanion(
                 id: id,
@@ -11460,6 +11604,8 @@ class $$FarmsTableTableManager
                 deviceId: deviceId,
                 name: name,
                 county: county,
+                morningDueMinute: morningDueMinute,
+                eveningDueMinute: eveningDueMinute,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -11475,6 +11621,8 @@ class $$FarmsTableTableManager
                 Value<String?> deviceId = const Value.absent(),
                 required String name,
                 Value<String> county = const Value.absent(),
+                Value<int> morningDueMinute = const Value.absent(),
+                Value<int> eveningDueMinute = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FarmsCompanion.insert(
                 id: id,
@@ -11488,6 +11636,8 @@ class $$FarmsTableTableManager
                 deviceId: deviceId,
                 name: name,
                 county: county,
+                morningDueMinute: morningDueMinute,
+                eveningDueMinute: eveningDueMinute,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
