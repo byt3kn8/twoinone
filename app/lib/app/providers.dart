@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/database.dart';
+import '../data/repos/consent_repo.dart';
 import '../data/sync_writer.dart';
 import '../data/tables.dart';
 
@@ -16,15 +17,6 @@ final deviceIdProvider = Provider<String>((ref) => throw UnimplementedError('dev
 
 // The providers below WATCH the database: when a repo saves a row, Drift
 // re-runs the query and the screen rebuilds by itself. No manual refresh.
-
-/// Has the user accepted the terms? Until the consent screen exists (#26),
-/// debug builds can skip this step.
-final consentDoneProvider = StreamProvider<bool>((ref) {
-  final db = ref.watch(databaseProvider);
-  final skipped = ref.watch(debugConsentSkippedProvider);
-  final accepted = (db.select(db.consents)..where((c) => c.withdrawnAt.isNull() & c.deletedAt.isNull())).watch();
-  return accepted.map((rows) => rows.isNotEmpty || skipped);
-});
 
 /// The farm on this phone, or null on a fresh install. v0.1 has one farm.
 final farmProvider = StreamProvider<Farm?>((ref) {
@@ -70,6 +62,28 @@ final actorProvider = Provider<Actor?>((ref) {
   return Actor(memberId: member.id, deviceId: ref.watch(deviceIdProvider));
 });
 
+/// Has the person using the app accepted the current terms and privacy
+/// notice? Before farm setup, that is whoever is holding the phone.
+final consentDoneProvider = StreamProvider<bool>((ref) {
+  final member = ref.watch(currentMemberProvider);
+  // Wait for the member list to load, or a worker could briefly count as
+  // "nobody yet".
+  if (!member.hasValue) return const Stream<bool>.empty();
+  return ConsentRepo(
+    ref.watch(databaseProvider),
+    deviceId: ref.watch(deviceIdProvider),
+  ).watchAccepted(member.value?.id);
+});
+
+/// Links first-run (pending) consent rows to the owner once the farm is
+/// saved. StartGate watches this so it runs by itself. Safe to re-run.
+final consentClaimProvider = FutureProvider<void>((ref) async {
+  final actor = ref.watch(actorProvider);
+  final farm = ref.watch(farmProvider).value;
+  if (actor == null || farm == null) return;
+  await ConsentRepo(ref.watch(databaseProvider), deviceId: actor.deviceId).claimPending(actor, farmId: farm.id);
+});
+
 /// What the worker Home card shows: is the database encrypted, and how many
 /// batches are stored.
 final dbStatusProvider = FutureProvider<({String? cipher, int batches})>((ref) async {
@@ -79,8 +93,8 @@ final dbStatusProvider = FutureProvider<({String? cipher, int batches})>((ref) a
   return (cipher: cipher, batches: batches);
 });
 
-// ---- Debug-only helpers. Removed when sign-in (Sprint 4) and the consent
-// screen (#26) land. Release builds ignore them. ----
+// ---- Debug-only helpers. Removed when sign-in (Sprint 4) lands.
+// Release builds ignore them. ----
 
 /// DEBUG ONLY: the member picked in the "switch person" menu.
 final debugMemberIdProvider = NotifierProvider<_DebugMemberId, String?>(_DebugMemberId.new);
@@ -91,18 +105,5 @@ class _DebugMemberId extends Notifier<String?> {
 
   void pick(String memberId) {
     if (kDebugMode) state = memberId;
-  }
-}
-
-/// DEBUG ONLY: skip the consent step until #26 builds it. Kept in memory,
-/// never saved, so no fake consent record is ever created.
-final debugConsentSkippedProvider = NotifierProvider<_DebugConsentSkipped, bool>(_DebugConsentSkipped.new);
-
-class _DebugConsentSkipped extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  void skip() {
-    if (kDebugMode) state = true;
   }
 }

@@ -117,10 +117,153 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consentTitle => 'Before we start';
 
   @override
+  String get consentDraftBanner =>
+      'DRAFT: this text is a placeholder. A lawyer in Kenya must check it before real farm records are kept.';
+
+  @override
+  String get consentIntro =>
+      'Please read this short note. It says what the app keeps about your farm and what we ask of you.';
+
+  @override
+  String get consentTermsHeading => 'Terms of use';
+
+  @override
+  String get consentTermsDuties => 'Your part';
+
+  @override
+  String get consentDutyPhone =>
+      'Keep your phone and PIN safe. Do not share your PIN.';
+
+  @override
+  String get consentDutyHonest =>
+      'Record honestly: count deaths, feed and costs as they really are.';
+
+  @override
+  String get consentDutyVet =>
+      'The app gives reminders and tips, not a vet\'s diagnosis. Call your vet when birds are sick.';
+
+  @override
+  String get consentPrivacyHeading => 'Privacy notice';
+
+  @override
+  String get consentPrivacyKept =>
+      'We keep your farm records: rounds, deaths, feed, vaccines, costs and sales, plus the names and county you type in.';
+
+  @override
+  String get consentPrivacyWhere =>
+      'Records are locked (encrypted) on this phone. Later they will also be backed up to the Twoinone server.';
+
+  @override
+  String get consentPrivacyWho =>
+      'Only people on your farm see your records. Workers do not see money. We do not sell your data.';
+
+  @override
+  String get consentPrivacyRights =>
+      'You can ask to see, fix or delete your records at any time.';
+
+  @override
+  String get consentAgreeTerms => 'I agree to the terms of use';
+
+  @override
+  String get consentAgreePrivacy => 'I have read the privacy notice and agree';
+
+  @override
+  String get consentContinue => 'Continue';
+
+  @override
+  String consentVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get consentSaveError => 'Could not save. Please try again.';
+
+  @override
   String get farmSetupTitle => 'Set up your farm';
 
   @override
   String get newBatchTitle => 'Add your first batch';
+
+  @override
+  String get batchNameLabel => 'Batch name';
+
+  @override
+  String batchDefaultName(int number) {
+    return 'Batch $number';
+  }
+
+  @override
+  String get batchNameRequired => 'Give the batch a name';
+
+  @override
+  String get batchArrivalLabel => 'Chicks arrived on';
+
+  @override
+  String get batchChicksLabel => 'Chicks in';
+
+  @override
+  String get batchChicksError => 'Enter how many chicks came, more than 0';
+
+  @override
+  String get batchBreedLabel => 'Breed (optional)';
+
+  @override
+  String get batchBreedHint => 'For example Cobb 500 or Ross 308';
+
+  @override
+  String get batchChickCostLabel => 'Cost per chick (optional)';
+
+  @override
+  String get batchSellLabel => 'Buyers pay';
+
+  @override
+  String get priceUnitPerKg => 'Per kg';
+
+  @override
+  String get priceUnitPerBird => 'Per bird';
+
+  @override
+  String get batchTargetPriceLabel => 'Target price';
+
+  @override
+  String get batchTargetPriceHelp =>
+      'A first guess. Check with 2 local buyers.';
+
+  @override
+  String get batchAlertLabel => 'Alert me at deaths per day';
+
+  @override
+  String get batchAlertHelp => 'Placeholder. Set this with your vet.';
+
+  @override
+  String get batchAlertError => 'Enter 1 or more';
+
+  @override
+  String get moneyInvalid => 'Enter whole shillings, for example 85';
+
+  @override
+  String get kesPrefix => 'KES ';
+
+  @override
+  String get vaccinePlanTitle => 'Vaccine plan';
+
+  @override
+  String get notVetSigned => 'Not vet-signed';
+
+  @override
+  String get vaccinePlanPlaceholderNote =>
+      'Taken from public guidance. Your vet must check it before you rely on it.';
+
+  @override
+  String get saveBatch => 'Save batch';
+
+  @override
+  String batchAlreadyActive(String name) {
+    return '$name is still running. Finish it before starting a new one.';
+  }
+
+  @override
+  String get saveFailed => 'Could not save. Please try again.';
 
   @override
   String stepBuiltInTicket(int ticket) {
@@ -142,7 +285,90 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get debugSkipStep => 'Skip for now (debug)';
+  String get farmSetupIntro =>
+      'You only do this once. It works without internet.';
+
+  @override
+  String get farmNameLabel => 'Farm name';
+
+  @override
+  String get farmNameHint => 'For example, Mlima Poultry';
+
+  @override
+  String get farmNameRequired => 'Please type the farm name.';
+
+  @override
+  String get ownerNameLabel => 'Your name';
+
+  @override
+  String get ownerNameHelp => 'Your workers will see this name.';
+
+  @override
+  String get ownerNameRequired => 'Please type your name.';
+
+  @override
+  String nameTooLong(int max) {
+    return 'That is too long. Use $max letters or fewer.';
+  }
+
+  @override
+  String get countyLabel => 'County';
+
+  @override
+  String get raiseLabel => 'What do you raise?';
+
+  @override
+  String get enterpriseBroilers => 'Broilers';
+
+  @override
+  String get enterpriseLayers => 'Layers';
+
+  @override
+  String get enterpriseDairy => 'Dairy cows';
+
+  @override
+  String get enterprisePigs => 'Pigs';
+
+  @override
+  String comingLater(String name) {
+    return '$name (coming later)';
+  }
+
+  @override
+  String get peopleLabel => 'People who work here';
+
+  @override
+  String get peopleNone => 'No one added yet. You can skip this.';
+
+  @override
+  String get addWorker => 'Add a worker';
+
+  @override
+  String get workerNameLabel => 'Their name';
+
+  @override
+  String get workerNameRequired => 'Please type their name.';
+
+  @override
+  String get roleLabel => 'Their job';
+
+  @override
+  String removePerson(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get emailInvitesSoon =>
+      'Email invites are coming soon. For now, everyone uses this phone.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get saveFarm => 'Save farm';
 
   @override
   String get debugFillTestData => 'Fill with test data (debug)';
@@ -159,12 +385,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eveningNoBatch => 'No batch yet. Ask the owner to add one.';
-
-  @override
-  String get eveningLess => 'One less';
-
-  @override
-  String get eveningMore => 'One more';
 
   @override
   String eveningDeathsToday(int count) {
@@ -201,9 +421,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eveningSave => 'Save evening round';
 
   @override
-  String get eveningSaveFailed => 'Could not save. Please try again.';
-
-  @override
   String get eveningSavedTitle => 'Lala salama';
 
   @override
@@ -212,4 +429,138 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eveningStartAgain => 'Do another evening round';
+
+  @override
+  String get morningRoundTitle => 'Morning round';
+
+  @override
+  String roundStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get roundStart => 'Start morning round';
+
+  @override
+  String get roundStartHint =>
+      'About 3 minutes. Clean gear first, then the count.';
+
+  @override
+  String roundDoneToday(String time) {
+    return 'Morning round done at $time';
+  }
+
+  @override
+  String get roundPausedToday => 'Round paused today. Someone else can do it.';
+
+  @override
+  String get roundNoBatch => 'No batch yet. Ask the owner to add one.';
+
+  @override
+  String get roundNext => 'Next';
+
+  @override
+  String get roundCheckInTitle => 'Check in';
+
+  @override
+  String get roundCheckInQuestion => 'Are you feeling well today?';
+
+  @override
+  String get roundCheckInWell => 'Yes, I\'m well';
+
+  @override
+  String get roundCheckInNotWell => 'Not well';
+
+  @override
+  String get roundCheckInPrivacy =>
+      'Your answer stays on this screen. It is not saved.';
+
+  @override
+  String get gearHint => 'Put on farm boots and overalls before you go in.';
+
+  @override
+  String get notWellTitle => 'Rest today';
+
+  @override
+  String notWellBody(String owner) {
+    return 'Ask $owner for cover. Someone else can do the round today.';
+  }
+
+  @override
+  String get roundClose => 'Back to Home';
+
+  @override
+  String get footbathTitle => 'Footbath';
+
+  @override
+  String get footbathHint =>
+      'Step through the footbath at the door. If it is dry or dirty, refill it first.';
+
+  @override
+  String get countTitle => 'Count the birds';
+
+  @override
+  String get countHint => 'Tap a box, then type the number. 0 is fine.';
+
+  @override
+  String deathAlert(int count) {
+    return '$count dead is a lot. Tell the owner today.';
+  }
+
+  @override
+  String get photoComingSoon => 'Add a photo (coming soon)';
+
+  @override
+  String get feedUsedLabel => 'Feed used this morning (bags)';
+
+  @override
+  String get feedNone => 'None';
+
+  @override
+  String get comfortTitle => 'Feed, water, comfort';
+
+  @override
+  String get comfortHint => 'Tick what you did or checked.';
+
+  @override
+  String get summaryTitle => 'Check and save';
+
+  @override
+  String get answerYes => 'Yes';
+
+  @override
+  String get answerNo => 'No';
+
+  @override
+  String feedSummary(String bags, String kg) {
+    return '$bags bags ($kg kg)';
+  }
+
+  @override
+  String noteToOwner(String owner) {
+    return 'Note to $owner (optional)';
+  }
+
+  @override
+  String get theOwner => 'the owner';
+
+  @override
+  String get roundSave => 'Save round';
+
+  @override
+  String get roundSaved => 'Round saved. Asante!';
+
+  @override
+  String get roundSaveError => 'Could not save. Try again.';
+
+  @override
+  String get padDelete => 'Delete';
+
+  @override
+  String get padClear => 'Clear';
+
+  @override
+  String roundBatchDay(String batch, int day) {
+    return '$batch · Day $day';
+  }
 }

@@ -304,6 +304,108 @@ abstract class AppLocalizations {
   /// **'Before we start'**
   String get consentTitle;
 
+  /// Warning shown on the consent screen until a Kenyan data protection lawyer approves the wording. Remove when the real text lands.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFT: this text is a placeholder. A lawyer in Kenya must check it before real farm records are kept.'**
+  String get consentDraftBanner;
+
+  /// Opening line on the consent screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Please read this short note. It says what the app keeps about your farm and what we ask of you.'**
+  String get consentIntro;
+
+  /// Heading for the terms section.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get consentTermsHeading;
+
+  /// Sub-heading: what the user must do.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part'**
+  String get consentTermsDuties;
+
+  /// User duty. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your phone and PIN safe. Do not share your PIN.'**
+  String get consentDutyPhone;
+
+  /// User duty. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'Record honestly: count deaths, feed and costs as they really are.'**
+  String get consentDutyHonest;
+
+  /// User duty / limit of the app. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'The app gives reminders and tips, not a vet\'s diagnosis. Call your vet when birds are sick.'**
+  String get consentDutyVet;
+
+  /// Heading for the privacy section.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy notice'**
+  String get consentPrivacyHeading;
+
+  /// What data is kept. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'We keep your farm records: rounds, deaths, feed, vaccines, costs and sales, plus the names and county you type in.'**
+  String get consentPrivacyKept;
+
+  /// Where data is stored. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'Records are locked (encrypted) on this phone. Later they will also be backed up to the Twoinone server.'**
+  String get consentPrivacyWhere;
+
+  /// Who sees data. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people on your farm see your records. Workers do not see money. We do not sell your data.'**
+  String get consentPrivacyWho;
+
+  /// User rights under the Kenya Data Protection Act. PLACEHOLDER legal text.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask to see, fix or delete your records at any time.'**
+  String get consentPrivacyRights;
+
+  /// Tick box 1 on the consent screen.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the terms of use'**
+  String get consentAgreeTerms;
+
+  /// Tick box 2 on the consent screen.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read the privacy notice and agree'**
+  String get consentAgreePrivacy;
+
+  /// Button on the consent screen. Enabled only when both boxes are ticked.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get consentContinue;
+
+  /// Small text showing which version of the terms is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String consentVersion(String version);
+
+  /// Shown if saving consent fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get consentSaveError;
+
   /// First run step 2.
   ///
   /// In en, this message translates to:
@@ -315,6 +417,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add your first batch'**
   String get newBatchTitle;
+
+  /// New batch form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch name'**
+  String get batchNameLabel;
+
+  /// Suggested name for a new batch, e.g. Batch 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {number}'**
+  String batchDefaultName(int number);
+
+  /// Error when the batch name is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the batch a name'**
+  String get batchNameRequired;
+
+  /// New batch form: the day the chicks came to the farm.
+  ///
+  /// In en, this message translates to:
+  /// **'Chicks arrived on'**
+  String get batchArrivalLabel;
+
+  /// New batch form: number of day-old chicks placed.
+  ///
+  /// In en, this message translates to:
+  /// **'Chicks in'**
+  String get batchChicksLabel;
+
+  /// Error when chicks in is empty or 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many chicks came, more than 0'**
+  String get batchChicksError;
+
+  /// New batch form field.
+  ///
+  /// In en, this message translates to:
+  /// **'Breed (optional)'**
+  String get batchBreedLabel;
+
+  /// Hint for the breed field. Common broiler breeds in Kenya.
+  ///
+  /// In en, this message translates to:
+  /// **'For example Cobb 500 or Ross 308'**
+  String get batchBreedHint;
+
+  /// New batch form: price paid per day-old chick.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per chick (optional)'**
+  String get batchChickCostLabel;
+
+  /// New batch form: heading for the price unit choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Buyers pay'**
+  String get batchSellLabel;
+
+  /// Price unit: per kilogram of live weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Per kg'**
+  String get priceUnitPerKg;
+
+  /// Price unit: per whole bird.
+  ///
+  /// In en, this message translates to:
+  /// **'Per bird'**
+  String get priceUnitPerBird;
+
+  /// New batch form: the price the owner hopes to sell at.
+  ///
+  /// In en, this message translates to:
+  /// **'Target price'**
+  String get batchTargetPriceLabel;
+
+  /// Helper under the target price field.
+  ///
+  /// In en, this message translates to:
+  /// **'A first guess. Check with 2 local buyers.'**
+  String get batchTargetPriceHelp;
+
+  /// New batch form: deaths in one day that raise an alert.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert me at deaths per day'**
+  String get batchAlertLabel;
+
+  /// Helper under the deaths alert field.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholder. Set this with your vet.'**
+  String get batchAlertHelp;
+
+  /// Error when the deaths alert is empty or 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 or more'**
+  String get batchAlertError;
+
+  /// Error on a money field that is not a whole number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter whole shillings, for example 85'**
+  String get moneyInvalid;
+
+  /// Shown before money amounts. Kenyan shillings.
+  ///
+  /// In en, this message translates to:
+  /// **'KES '**
+  String get kesPrefix;
+
+  /// New batch form: the vaccines this batch will get.
+  ///
+  /// In en, this message translates to:
+  /// **'Vaccine plan'**
+  String get vaccinePlanTitle;
+
+  /// Badge on a vaccine plan the vet has not approved yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not vet-signed'**
+  String get notVetSigned;
+
+  /// Under the vaccine plan while it is a placeholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken from public guidance. Your vet must check it before you rely on it.'**
+  String get vaccinePlanPlaceholderNote;
+
+  /// New batch form: main button.
+  ///
+  /// In en, this message translates to:
+  /// **'Save batch'**
+  String get saveBatch;
+
+  /// Error when a batch is already active. v0.1 runs one batch at a time.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is still running. Finish it before starting a new one.'**
+  String batchAlreadyActive(String name);
+
+  /// General error when a save fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get saveFailed;
 
   /// Temporary text on first run steps that are not built yet.
   ///
@@ -346,11 +598,161 @@ abstract class AppLocalizations {
   /// **'{name} ({role})'**
   String memberWithRole(String name, String role);
 
-  /// Debug builds only. Not shown to farmers.
+  /// Under the Farm setup title.
   ///
   /// In en, this message translates to:
-  /// **'Skip for now (debug)'**
-  String get debugSkipStep;
+  /// **'You only do this once. It works without internet.'**
+  String get farmSetupIntro;
+
+  /// Farm setup field.
+  ///
+  /// In en, this message translates to:
+  /// **'Farm name'**
+  String get farmNameLabel;
+
+  /// Example farm name. Not a real farm.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, Mlima Poultry'**
+  String get farmNameHint;
+
+  /// Validation: farm name left empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please type the farm name.'**
+  String get farmNameRequired;
+
+  /// Farm setup field: the owner's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get ownerNameLabel;
+
+  /// Help text under Your name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workers will see this name.'**
+  String get ownerNameHelp;
+
+  /// Validation: owner name left empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please type your name.'**
+  String get ownerNameRequired;
+
+  /// Validation: a name over the length limit.
+  ///
+  /// In en, this message translates to:
+  /// **'That is too long. Use {max} letters or fewer.'**
+  String nameTooLong(int max);
+
+  /// Farm setup dropdown of Kenyan counties.
+  ///
+  /// In en, this message translates to:
+  /// **'County'**
+  String get countyLabel;
+
+  /// Farm setup: enterprise type.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you raise?'**
+  String get raiseLabel;
+
+  /// Meat chickens. The only type in v0.1.
+  ///
+  /// In en, this message translates to:
+  /// **'Broilers'**
+  String get enterpriseBroilers;
+
+  /// Egg chickens. Coming later.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get enterpriseLayers;
+
+  /// Coming later.
+  ///
+  /// In en, this message translates to:
+  /// **'Dairy cows'**
+  String get enterpriseDairy;
+
+  /// Coming later.
+  ///
+  /// In en, this message translates to:
+  /// **'Pigs'**
+  String get enterprisePigs;
+
+  /// A choice that cannot be picked yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (coming later)'**
+  String comingLater(String name);
+
+  /// Farm setup: workers section.
+  ///
+  /// In en, this message translates to:
+  /// **'People who work here'**
+  String get peopleLabel;
+
+  /// Shown when no workers are added.
+  ///
+  /// In en, this message translates to:
+  /// **'No one added yet. You can skip this.'**
+  String get peopleNone;
+
+  /// Button that opens the add worker form.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a worker'**
+  String get addWorker;
+
+  /// Add worker field.
+  ///
+  /// In en, this message translates to:
+  /// **'Their name'**
+  String get workerNameLabel;
+
+  /// Validation: worker name left empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please type their name.'**
+  String get workerNameRequired;
+
+  /// Add worker: worker or supervisor.
+  ///
+  /// In en, this message translates to:
+  /// **'Their job'**
+  String get roleLabel;
+
+  /// Screen reader label for the remove button.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String removePerson(String name);
+
+  /// Invites come with sign-in in Sprint 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Email invites are coming soon. For now, everyone uses this phone.'**
+  String get emailInvitesSoon;
+
+  /// Closes a form without saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Confirms adding a person.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// Main button on Farm setup.
+  ///
+  /// In en, this message translates to:
+  /// **'Save farm'**
+  String get saveFarm;
 
   /// Debug builds only. Not shown to farmers.
   ///
@@ -381,18 +783,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No batch yet. Ask the owner to add one.'**
   String get eveningNoBatch;
-
-  /// Tooltip on the minus button for the deaths count.
-  ///
-  /// In en, this message translates to:
-  /// **'One less'**
-  String get eveningLess;
-
-  /// Tooltip on the plus button for the deaths count.
-  ///
-  /// In en, this message translates to:
-  /// **'One more'**
-  String get eveningMore;
 
   /// All deaths for the batch today, morning and evening together.
   ///
@@ -436,12 +826,6 @@ abstract class AppLocalizations {
   /// **'Save evening round'**
   String get eveningSave;
 
-  /// Shown if saving the evening round fails.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save. Please try again.'**
-  String get eveningSaveFailed;
-
   /// Kiswahili for 'sleep well'. Heading after the evening round is saved.
   ///
   /// In en, this message translates to:
@@ -459,6 +843,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Do another evening round'**
   String get eveningStartAgain;
+
+  /// Heading of the morning round screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning round'**
+  String get morningRoundTitle;
+
+  /// Morning round progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String roundStepOf(int step, int total);
+
+  /// Button that starts the morning round.
+  ///
+  /// In en, this message translates to:
+  /// **'Start morning round'**
+  String get roundStart;
+
+  /// Under the start button.
+  ///
+  /// In en, this message translates to:
+  /// **'About 3 minutes. Clean gear first, then the count.'**
+  String get roundStartHint;
+
+  /// Round tab once today's round is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning round done at {time}'**
+  String roundDoneToday(String time);
+
+  /// Round tab after a worker said they are not well.
+  ///
+  /// In en, this message translates to:
+  /// **'Round paused today. Someone else can do it.'**
+  String get roundPausedToday;
+
+  /// Round tab when there is no active batch.
+  ///
+  /// In en, this message translates to:
+  /// **'No batch yet. Ask the owner to add one.'**
+  String get roundNoBatch;
+
+  /// Go to the next round step.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get roundNext;
+
+  /// Morning round step 1 heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get roundCheckInTitle;
+
+  /// Step 1. The answer is never saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you feeling well today?'**
+  String get roundCheckInQuestion;
+
+  /// Step 1 answer. Never saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I\'m well'**
+  String get roundCheckInWell;
+
+  /// Step 1 answer. Pauses the round. Never saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not well'**
+  String get roundCheckInNotWell;
+
+  /// Step 1 privacy line.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer stays on this screen. It is not saved.'**
+  String get roundCheckInPrivacy;
+
+  /// Step 1, above the gear tick.
+  ///
+  /// In en, this message translates to:
+  /// **'Put on farm boots and overalls before you go in.'**
+  String get gearHint;
+
+  /// Shown after the worker taps Not well.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest today'**
+  String get notWellTitle;
+
+  /// Shown after Not well. owner = the owner's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask {owner} for cover. Someone else can do the round today.'**
+  String notWellBody(String owner);
+
+  /// Closes the round screens.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get roundClose;
+
+  /// Morning round step 2 heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Footbath'**
+  String get footbathTitle;
+
+  /// Step 2 help text.
+  ///
+  /// In en, this message translates to:
+  /// **'Step through the footbath at the door. If it is dry or dirty, refill it first.'**
+  String get footbathHint;
+
+  /// Morning round step 3 heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the birds'**
+  String get countTitle;
+
+  /// Step 3 help text.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a box, then type the number. 0 is fine.'**
+  String get countHint;
+
+  /// Step 3 warning at or above the batch alert level.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dead is a lot. Tell the owner today.'**
+  String deathAlert(int count);
+
+  /// Disabled photo button on the sick count.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo (coming soon)'**
+  String get photoComingSoon;
+
+  /// Step 3: bags of feed used.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed used this morning (bags)'**
+  String get feedUsedLabel;
+
+  /// No feed used.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get feedNone;
+
+  /// Morning round step 4 heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed, water, comfort'**
+  String get comfortTitle;
+
+  /// Step 4 help text.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick what you did or checked.'**
+  String get comfortHint;
+
+  /// Morning round step 5 heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and save'**
+  String get summaryTitle;
+
+  /// Summary answer for a ticked item.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get answerYes;
+
+  /// Summary answer for an unticked item.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get answerNo;
+
+  /// Summary of feed used.
+  ///
+  /// In en, this message translates to:
+  /// **'{bags} bags ({kg} kg)'**
+  String feedSummary(String bags, String kg);
+
+  /// Summary note field label. owner = the owner's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Note to {owner} (optional)'**
+  String noteToOwner(String owner);
+
+  /// Used when the owner's name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'the owner'**
+  String get theOwner;
+
+  /// Saves the morning round.
+  ///
+  /// In en, this message translates to:
+  /// **'Save round'**
+  String get roundSave;
+
+  /// Shown after saving. Asante = thank you.
+  ///
+  /// In en, this message translates to:
+  /// **'Round saved. Asante!'**
+  String get roundSaved;
+
+  /// Shown when saving fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Try again.'**
+  String get roundSaveError;
+
+  /// Number pad key that removes the last digit (screen readers).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get padDelete;
+
+  /// Number pad key that sets the number to 0 (screen readers).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get padClear;
+
+  /// Under the round heading. The chicks' arrival day is Day 1.
+  ///
+  /// In en, this message translates to:
+  /// **'{batch} · Day {day}'**
+  String roundBatchDay(String batch, int day);
 }
 
 class _AppLocalizationsDelegate

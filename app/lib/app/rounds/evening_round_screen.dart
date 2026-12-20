@@ -1,15 +1,16 @@
 import 'package:drift/drift.dart' hide Batch, Column;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/database.dart';
-import '../data/repos/round_repo.dart';
-import '../data/tables.dart';
-import '../l10n/app_localizations.dart';
-import '../l10n/checklist_labels.dart';
-import 'providers.dart';
-import 'theme.dart';
+import '../../data/batch_day.dart';
+import '../../data/database.dart';
+import '../../data/repos/round_repo.dart';
+import '../../data/tables.dart';
+import '../../l10n/app_localizations.dart';
+import '../../l10n/checklist_labels.dart';
+import '../providers.dart';
+import '../theme.dart';
+import 'number_pad.dart';
 
 /// The evening items for this batch's enterprise, in checklist order.
 /// Watched, so an owner edit to the list shows up straight away.
@@ -90,7 +91,7 @@ class _EveningForm extends ConsumerStatefulWidget {
 }
 
 class _EveningFormState extends ConsumerState<_EveningForm> {
-  final _deaths = TextEditingController(text: '0');
+  int _deaths = 0;
   final _ticked = <String>{};
   DateTime? _startedAt;
   bool _saving = false;
@@ -101,21 +102,16 @@ class _EveningFormState extends ConsumerState<_EveningForm> {
   ChecklistItem? get _deathItem => widget.items.where((i) => i.answerType == AnswerType.number).firstOrNull;
   List<ChecklistItem> get _jobs => widget.items.where((i) => i.answerType == AnswerType.tick).toList();
 
-  int get _enteredDeaths => int.tryParse(_deaths.text) ?? 0;
-
-  @override
-  void dispose() {
-    _deaths.dispose();
-    super.dispose();
-  }
+  int get _enteredDeaths => _deaths;
 
   /// The round starts at the first tap, not when the tab is opened.
   void _touch() => _startedAt ??= DateTime.now();
 
-  void _setDeaths(int n) {
+  /// A count can never be more birds than the batch started with.
+  void _onKey(String key) => setState(() {
     _touch();
-    setState(() => _deaths.text = '${n.clamp(0, 9999)}');
-  }
+    _deaths = applyKey(_deaths, key, max: widget.batch.chicksIn);
+  });
 
   Future<void> _save() async {
     final actor = ref.read(actorProvider);
@@ -139,8 +135,7 @@ class _EveningFormState extends ConsumerState<_EveningForm> {
       if (mounted) setState(() => _saved = true);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).eveningSaveFailed)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).saveFailed)));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -150,7 +145,7 @@ class _EveningFormState extends ConsumerState<_EveningForm> {
     _saved = false;
     _startedAt = null;
     _ticked.clear();
-    _deaths.text = '0';
+    _deaths = 0;
   });
 
   @override
@@ -183,45 +178,24 @@ class _EveningFormState extends ConsumerState<_EveningForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.eveningTitle, style: text.headlineSmall?.copyWith(color: FarmColors.leaf)),
+          Text(l.eveningTitle, style: text.headlineMedium?.copyWith(color: FarmColors.leaf)),
           const SizedBox(height: 4),
+          Text(
+            l.roundBatchDay(widget.batch.name, batchDay(widget.batch.startDate, DateTime.now())),
+            style: text.titleMedium,
+          ),
+          const SizedBox(height: 8),
           Text(l.eveningIntro, style: text.bodyLarge),
           const SizedBox(height: 24),
 
           // 1. Deaths since morning.
           Text(_deathItem == null ? l.eveningDeadCount : checklistLabel(l, _deathItem!.label), style: text.titleMedium),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              _CountButton(
-                key: const Key('deathsMinus'),
-                icon: Icons.remove,
-                tooltip: l.eveningLess,
-                onPressed: _enteredDeaths > 0 ? () => _setDeaths(_enteredDeaths - 1) : null,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  key: const Key('deathsField'),
-                  controller: _deaths,
-                  textAlign: TextAlign.center,
-                  style: text.headlineMedium,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4)],
-                  decoration: const InputDecoration(border: OutlineInputBorder()),
-                  onTap: () => _deaths.selection = TextSelection(baseOffset: 0, extentOffset: _deaths.text.length),
-                  onChanged: (_) => setState(_touch),
-                ),
-              ),
-              const SizedBox(width: 12),
-              _CountButton(
-                key: const Key('deathsPlus'),
-                icon: Icons.add,
-                tooltip: l.eveningMore,
-                onPressed: () => _setDeaths(_enteredDeaths + 1),
-              ),
-            ],
+          Center(
+            child: Text(_deaths.toString(), key: const Key('deathsValue'), style: text.displaySmall),
           ),
+          const SizedBox(height: 8),
+          NumberPad(onKey: _onKey),
           const SizedBox(height: 12),
           _DeathsTodayLine(deathsToday: deathsToday),
           if (alert) ...[const SizedBox(height: 12), _VetAlert(level: widget.batch.alertDeathsDay)],
@@ -253,20 +227,6 @@ class _EveningFormState extends ConsumerState<_EveningForm> {
       ),
     );
   }
-}
-
-class _CountButton extends StatelessWidget {
-  const _CountButton({super.key, required this.icon, required this.tooltip, required this.onPressed});
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: kTapHeight + 8,
-    child: IconButton.filledTonal(onPressed: onPressed, tooltip: tooltip, icon: Icon(icon, size: 32)),
-  );
 }
 
 class _DeathsTodayLine extends StatelessWidget {

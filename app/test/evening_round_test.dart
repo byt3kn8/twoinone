@@ -3,7 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:twoinone/app/evening_round_screen.dart';
+import 'package:twoinone/app/rounds/evening_round_screen.dart';
 import 'package:twoinone/app/providers.dart';
 import 'package:twoinone/app/theme.dart';
 import 'package:twoinone/data/database.dart';
@@ -84,12 +84,14 @@ void main() {
   }
 
   final alert = find.byKey(const Key('vetAlert'));
-  final plus = find.byKey(const Key('deathsPlus'));
+  Finder key(String k) => find.byKey(Key('pad-$k'));
 
   testWidgets('shows deaths count and the 6 lock-up jobs, no alert at 0', (tester) async {
     await makeFarm(tester);
     await openScreen(tester);
 
+    // Chicks arrived 10 days ago. Arrival day is Day 1, so today is Day 11.
+    expect(find.text('Batch 1 · Day 11'), findsOneWidget);
     expect(find.text('Dead birds since morning'), findsOneWidget);
     expect(find.byType(CheckboxListTile), findsNWidgets(6));
     expect(find.text('Doors and windows locked'), findsOneWidget);
@@ -103,10 +105,11 @@ void main() {
     await openScreen(tester);
     expect(find.text('1 death today'), findsOneWidget);
 
-    await tap(tester, plus); // 2 today: below 3
+    await tap(tester, key('1')); // 2 today: below 3
     expect(alert, findsNothing);
 
-    await tap(tester, plus); // 3 today: at the level
+    await tap(tester, key('clear'));
+    await tap(tester, key('2')); // 3 today: at the level
     expect(alert, findsOneWidget);
     expect(find.text('Call the vet and tell the owner'), findsOneWidget);
     expect(find.text('3 deaths today'), findsOneWidget);
@@ -116,8 +119,7 @@ void main() {
     await makeFarm(tester);
     await openScreen(tester);
 
-    await tap(tester, plus);
-    await tap(tester, plus);
+    await tap(tester, key('2'));
     await tap(tester, find.text('Doors and windows locked'));
     await tap(tester, find.text('Drinkers full'));
     expect(find.text('2 of 6 done'), findsOneWidget);

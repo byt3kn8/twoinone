@@ -2225,9 +2225,9 @@ class $ConsentsTable extends Consents with TableInfo<$ConsentsTable, Consent> {
   late final GeneratedColumn<String> farmId = GeneratedColumn<String>(
     'farm_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _serverVersionMeta = const VerificationMeta(
     'serverVersion',
@@ -2313,9 +2313,9 @@ class $ConsentsTable extends Consents with TableInfo<$ConsentsTable, Consent> {
   late final GeneratedColumn<String> userId = GeneratedColumn<String>(
     'user_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   @override
   late final GeneratedColumnWithTypeConverter<DocType, String> docType =
@@ -2400,8 +2400,6 @@ class $ConsentsTable extends Consents with TableInfo<$ConsentsTable, Consent> {
         _farmIdMeta,
         farmId.isAcceptableOrUnknown(data['farm_id']!, _farmIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_farmIdMeta);
     }
     if (data.containsKey('server_version')) {
       context.handle(
@@ -2456,8 +2454,6 @@ class $ConsentsTable extends Consents with TableInfo<$ConsentsTable, Consent> {
         _userIdMeta,
         userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_userIdMeta);
     }
     if (data.containsKey('doc_version')) {
       context.handle(
@@ -2500,7 +2496,7 @@ class $ConsentsTable extends Consents with TableInfo<$ConsentsTable, Consent> {
       farmId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}farm_id'],
-      )!,
+      ),
       serverVersion: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}server_version'],
@@ -2532,7 +2528,7 @@ class $ConsentsTable extends Consents with TableInfo<$ConsentsTable, Consent> {
       userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}user_id'],
-      )!,
+      ),
       docType: $ConsentsTable.$converterdocType.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -2566,9 +2562,7 @@ class $ConsentsTable extends Consents with TableInfo<$ConsentsTable, Consent> {
 class Consent extends DataClass implements Insertable<Consent> {
   /// UUIDv7 made on the phone, so records can be created offline.
   final String id;
-
-  /// The farm this row belongs to. Drives access control on the server.
-  final String farmId;
+  final String? farmId;
 
   /// Stamped by the server on each write. Null until the row first syncs.
   final int? serverVersion;
@@ -2586,14 +2580,16 @@ class Consent extends DataClass implements Insertable<Consent> {
   /// Who changed it and on which phone, for audit.
   final String? updatedBy;
   final String? deviceId;
-  final String userId;
+
+  /// The farm_member.id who accepted. Null while pending.
+  final String? userId;
   final DocType docType;
   final String docVersion;
   final DateTime acceptedAt;
   final DateTime? withdrawnAt;
   const Consent({
     required this.id,
-    required this.farmId,
+    this.farmId,
     this.serverVersion,
     this.baseVersion,
     required this.createdAt,
@@ -2601,7 +2597,7 @@ class Consent extends DataClass implements Insertable<Consent> {
     this.deletedAt,
     this.updatedBy,
     this.deviceId,
-    required this.userId,
+    this.userId,
     required this.docType,
     required this.docVersion,
     required this.acceptedAt,
@@ -2611,7 +2607,9 @@ class Consent extends DataClass implements Insertable<Consent> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['farm_id'] = Variable<String>(farmId);
+    if (!nullToAbsent || farmId != null) {
+      map['farm_id'] = Variable<String>(farmId);
+    }
     if (!nullToAbsent || serverVersion != null) {
       map['server_version'] = Variable<int>(serverVersion);
     }
@@ -2629,7 +2627,9 @@ class Consent extends DataClass implements Insertable<Consent> {
     if (!nullToAbsent || deviceId != null) {
       map['device_id'] = Variable<String>(deviceId);
     }
-    map['user_id'] = Variable<String>(userId);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
     {
       map['doc_type'] = Variable<String>(
         $ConsentsTable.$converterdocType.toSql(docType),
@@ -2646,7 +2646,9 @@ class Consent extends DataClass implements Insertable<Consent> {
   ConsentsCompanion toCompanion(bool nullToAbsent) {
     return ConsentsCompanion(
       id: Value(id),
-      farmId: Value(farmId),
+      farmId: farmId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(farmId),
       serverVersion: serverVersion == null && nullToAbsent
           ? const Value.absent()
           : Value(serverVersion),
@@ -2664,7 +2666,9 @@ class Consent extends DataClass implements Insertable<Consent> {
       deviceId: deviceId == null && nullToAbsent
           ? const Value.absent()
           : Value(deviceId),
-      userId: Value(userId),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
       docType: Value(docType),
       docVersion: Value(docVersion),
       acceptedAt: Value(acceptedAt),
@@ -2681,7 +2685,7 @@ class Consent extends DataClass implements Insertable<Consent> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Consent(
       id: serializer.fromJson<String>(json['id']),
-      farmId: serializer.fromJson<String>(json['farmId']),
+      farmId: serializer.fromJson<String?>(json['farmId']),
       serverVersion: serializer.fromJson<int?>(json['serverVersion']),
       baseVersion: serializer.fromJson<int?>(json['baseVersion']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -2689,7 +2693,7 @@ class Consent extends DataClass implements Insertable<Consent> {
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       updatedBy: serializer.fromJson<String?>(json['updatedBy']),
       deviceId: serializer.fromJson<String?>(json['deviceId']),
-      userId: serializer.fromJson<String>(json['userId']),
+      userId: serializer.fromJson<String?>(json['userId']),
       docType: $ConsentsTable.$converterdocType.fromJson(
         serializer.fromJson<String>(json['docType']),
       ),
@@ -2703,7 +2707,7 @@ class Consent extends DataClass implements Insertable<Consent> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'farmId': serializer.toJson<String>(farmId),
+      'farmId': serializer.toJson<String?>(farmId),
       'serverVersion': serializer.toJson<int?>(serverVersion),
       'baseVersion': serializer.toJson<int?>(baseVersion),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -2711,7 +2715,7 @@ class Consent extends DataClass implements Insertable<Consent> {
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'updatedBy': serializer.toJson<String?>(updatedBy),
       'deviceId': serializer.toJson<String?>(deviceId),
-      'userId': serializer.toJson<String>(userId),
+      'userId': serializer.toJson<String?>(userId),
       'docType': serializer.toJson<String>(
         $ConsentsTable.$converterdocType.toJson(docType),
       ),
@@ -2723,7 +2727,7 @@ class Consent extends DataClass implements Insertable<Consent> {
 
   Consent copyWith({
     String? id,
-    String? farmId,
+    Value<String?> farmId = const Value.absent(),
     Value<int?> serverVersion = const Value.absent(),
     Value<int?> baseVersion = const Value.absent(),
     DateTime? createdAt,
@@ -2731,14 +2735,14 @@ class Consent extends DataClass implements Insertable<Consent> {
     Value<DateTime?> deletedAt = const Value.absent(),
     Value<String?> updatedBy = const Value.absent(),
     Value<String?> deviceId = const Value.absent(),
-    String? userId,
+    Value<String?> userId = const Value.absent(),
     DocType? docType,
     String? docVersion,
     DateTime? acceptedAt,
     Value<DateTime?> withdrawnAt = const Value.absent(),
   }) => Consent(
     id: id ?? this.id,
-    farmId: farmId ?? this.farmId,
+    farmId: farmId.present ? farmId.value : this.farmId,
     serverVersion: serverVersion.present
         ? serverVersion.value
         : this.serverVersion,
@@ -2748,7 +2752,7 @@ class Consent extends DataClass implements Insertable<Consent> {
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
     deviceId: deviceId.present ? deviceId.value : this.deviceId,
-    userId: userId ?? this.userId,
+    userId: userId.present ? userId.value : this.userId,
     docType: docType ?? this.docType,
     docVersion: docVersion ?? this.docVersion,
     acceptedAt: acceptedAt ?? this.acceptedAt,
@@ -2843,7 +2847,7 @@ class Consent extends DataClass implements Insertable<Consent> {
 
 class ConsentsCompanion extends UpdateCompanion<Consent> {
   final Value<String> id;
-  final Value<String> farmId;
+  final Value<String?> farmId;
   final Value<int?> serverVersion;
   final Value<int?> baseVersion;
   final Value<DateTime> createdAt;
@@ -2851,7 +2855,7 @@ class ConsentsCompanion extends UpdateCompanion<Consent> {
   final Value<DateTime?> deletedAt;
   final Value<String?> updatedBy;
   final Value<String?> deviceId;
-  final Value<String> userId;
+  final Value<String?> userId;
   final Value<DocType> docType;
   final Value<String> docVersion;
   final Value<DateTime> acceptedAt;
@@ -2876,7 +2880,7 @@ class ConsentsCompanion extends UpdateCompanion<Consent> {
   });
   ConsentsCompanion.insert({
     this.id = const Value.absent(),
-    required String farmId,
+    this.farmId = const Value.absent(),
     this.serverVersion = const Value.absent(),
     this.baseVersion = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -2884,15 +2888,13 @@ class ConsentsCompanion extends UpdateCompanion<Consent> {
     this.deletedAt = const Value.absent(),
     this.updatedBy = const Value.absent(),
     this.deviceId = const Value.absent(),
-    required String userId,
+    this.userId = const Value.absent(),
     required DocType docType,
     required String docVersion,
     required DateTime acceptedAt,
     this.withdrawnAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : farmId = Value(farmId),
-       userId = Value(userId),
-       docType = Value(docType),
+  }) : docType = Value(docType),
        docVersion = Value(docVersion),
        acceptedAt = Value(acceptedAt);
   static Insertable<Consent> custom({
@@ -2933,7 +2935,7 @@ class ConsentsCompanion extends UpdateCompanion<Consent> {
 
   ConsentsCompanion copyWith({
     Value<String>? id,
-    Value<String>? farmId,
+    Value<String?>? farmId,
     Value<int?>? serverVersion,
     Value<int?>? baseVersion,
     Value<DateTime>? createdAt,
@@ -2941,7 +2943,7 @@ class ConsentsCompanion extends UpdateCompanion<Consent> {
     Value<DateTime?>? deletedAt,
     Value<String?>? updatedBy,
     Value<String?>? deviceId,
-    Value<String>? userId,
+    Value<String?>? userId,
     Value<DocType>? docType,
     Value<String>? docVersion,
     Value<DateTime>? acceptedAt,
@@ -5308,6 +5310,16 @@ class $RoundsTable extends Rounds with TableInfo<$RoundsTable, Round> {
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<RoundStatus>($RoundsTable.$converterstatus);
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(maxTextLength: 280),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5325,6 +5337,7 @@ class $RoundsTable extends Rounds with TableInfo<$RoundsTable, Round> {
     startedAt,
     finishedAt,
     status,
+    note,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5427,6 +5440,12 @@ class $RoundsTable extends Rounds with TableInfo<$RoundsTable, Round> {
         finishedAt.isAcceptableOrUnknown(data['finished_at']!, _finishedAtMeta),
       );
     }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     return context;
   }
 
@@ -5500,6 +5519,10 @@ class $RoundsTable extends Rounds with TableInfo<$RoundsTable, Round> {
           data['${effectivePrefix}status'],
         )!,
       ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
     );
   }
 
@@ -5543,6 +5566,9 @@ class Round extends DataClass implements Insertable<Round> {
   final DateTime startedAt;
   final DateTime? finishedAt;
   final RoundStatus status;
+
+  /// Optional note from the worker to the owner, for example "Feed is low".
+  final String? note;
   const Round({
     required this.id,
     required this.farmId,
@@ -5559,6 +5585,7 @@ class Round extends DataClass implements Insertable<Round> {
     required this.startedAt,
     this.finishedAt,
     required this.status,
+    this.note,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5596,6 +5623,9 @@ class Round extends DataClass implements Insertable<Round> {
         $RoundsTable.$converterstatus.toSql(status),
       );
     }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
     return map;
   }
 
@@ -5628,6 +5658,7 @@ class Round extends DataClass implements Insertable<Round> {
           ? const Value.absent()
           : Value(finishedAt),
       status: Value(status),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
 
@@ -5656,6 +5687,7 @@ class Round extends DataClass implements Insertable<Round> {
       status: $RoundsTable.$converterstatus.fromJson(
         serializer.fromJson<String>(json['status']),
       ),
+      note: serializer.fromJson<String?>(json['note']),
     );
   }
   @override
@@ -5681,6 +5713,7 @@ class Round extends DataClass implements Insertable<Round> {
       'status': serializer.toJson<String>(
         $RoundsTable.$converterstatus.toJson(status),
       ),
+      'note': serializer.toJson<String?>(note),
     };
   }
 
@@ -5700,6 +5733,7 @@ class Round extends DataClass implements Insertable<Round> {
     DateTime? startedAt,
     Value<DateTime?> finishedAt = const Value.absent(),
     RoundStatus? status,
+    Value<String?> note = const Value.absent(),
   }) => Round(
     id: id ?? this.id,
     farmId: farmId ?? this.farmId,
@@ -5718,6 +5752,7 @@ class Round extends DataClass implements Insertable<Round> {
     startedAt: startedAt ?? this.startedAt,
     finishedAt: finishedAt.present ? finishedAt.value : this.finishedAt,
     status: status ?? this.status,
+    note: note.present ? note.value : this.note,
   );
   Round copyWithCompanion(RoundsCompanion data) {
     return Round(
@@ -5742,6 +5777,7 @@ class Round extends DataClass implements Insertable<Round> {
           ? data.finishedAt.value
           : this.finishedAt,
       status: data.status.present ? data.status.value : this.status,
+      note: data.note.present ? data.note.value : this.note,
     );
   }
 
@@ -5762,7 +5798,8 @@ class Round extends DataClass implements Insertable<Round> {
           ..write('doneBy: $doneBy, ')
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('note: $note')
           ..write(')'))
         .toString();
   }
@@ -5784,6 +5821,7 @@ class Round extends DataClass implements Insertable<Round> {
     startedAt,
     finishedAt,
     status,
+    note,
   );
   @override
   bool operator ==(Object other) =>
@@ -5803,7 +5841,8 @@ class Round extends DataClass implements Insertable<Round> {
           other.doneBy == this.doneBy &&
           other.startedAt == this.startedAt &&
           other.finishedAt == this.finishedAt &&
-          other.status == this.status);
+          other.status == this.status &&
+          other.note == this.note);
 }
 
 class RoundsCompanion extends UpdateCompanion<Round> {
@@ -5822,6 +5861,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
   final Value<DateTime> startedAt;
   final Value<DateTime?> finishedAt;
   final Value<RoundStatus> status;
+  final Value<String?> note;
   final Value<int> rowid;
   const RoundsCompanion({
     this.id = const Value.absent(),
@@ -5839,6 +5879,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
     this.startedAt = const Value.absent(),
     this.finishedAt = const Value.absent(),
     this.status = const Value.absent(),
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RoundsCompanion.insert({
@@ -5857,6 +5898,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
     required DateTime startedAt,
     this.finishedAt = const Value.absent(),
     required RoundStatus status,
+    this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : farmId = Value(farmId),
        batchId = Value(batchId),
@@ -5880,6 +5922,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
     Expression<DateTime>? startedAt,
     Expression<DateTime>? finishedAt,
     Expression<String>? status,
+    Expression<String>? note,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5898,6 +5941,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
       if (startedAt != null) 'started_at': startedAt,
       if (finishedAt != null) 'finished_at': finishedAt,
       if (status != null) 'status': status,
+      if (note != null) 'note': note,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5918,6 +5962,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
     Value<DateTime>? startedAt,
     Value<DateTime?>? finishedAt,
     Value<RoundStatus>? status,
+    Value<String?>? note,
     Value<int>? rowid,
   }) {
     return RoundsCompanion(
@@ -5936,6 +5981,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
       startedAt: startedAt ?? this.startedAt,
       finishedAt: finishedAt ?? this.finishedAt,
       status: status ?? this.status,
+      note: note ?? this.note,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5992,6 +6038,9 @@ class RoundsCompanion extends UpdateCompanion<Round> {
         $RoundsTable.$converterstatus.toSql(status.value),
       );
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6016,6 +6065,7 @@ class RoundsCompanion extends UpdateCompanion<Round> {
           ..write('startedAt: $startedAt, ')
           ..write('finishedAt: $finishedAt, ')
           ..write('status: $status, ')
+          ..write('note: $note, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -12936,7 +12986,7 @@ typedef $$EnterprisesTableProcessedTableManager =
     >;
 typedef $$ConsentsTableCreateCompanionBuilder = ConsentsCompanion Function({
   Value<String> id,
-  required String farmId,
+  Value<String?> farmId,
   Value<int?> serverVersion,
   Value<int?> baseVersion,
   Value<DateTime> createdAt,
@@ -12944,7 +12994,7 @@ typedef $$ConsentsTableCreateCompanionBuilder = ConsentsCompanion Function({
   Value<DateTime?> deletedAt,
   Value<String?> updatedBy,
   Value<String?> deviceId,
-  required String userId,
+  Value<String?> userId,
   required DocType docType,
   required String docVersion,
   required DateTime acceptedAt,
@@ -12953,7 +13003,7 @@ typedef $$ConsentsTableCreateCompanionBuilder = ConsentsCompanion Function({
 });
 typedef $$ConsentsTableUpdateCompanionBuilder = ConsentsCompanion Function({
   Value<String> id,
-  Value<String> farmId,
+  Value<String?> farmId,
   Value<int?> serverVersion,
   Value<int?> baseVersion,
   Value<DateTime> createdAt,
@@ -12961,7 +13011,7 @@ typedef $$ConsentsTableUpdateCompanionBuilder = ConsentsCompanion Function({
   Value<DateTime?> deletedAt,
   Value<String?> updatedBy,
   Value<String?> deviceId,
-  Value<String> userId,
+  Value<String?> userId,
   Value<DocType> docType,
   Value<String> docVersion,
   Value<DateTime> acceptedAt,
@@ -13221,7 +13271,7 @@ class $$ConsentsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> farmId = const Value.absent(),
+                Value<String?> farmId = const Value.absent(),
                 Value<int?> serverVersion = const Value.absent(),
                 Value<int?> baseVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -13229,7 +13279,7 @@ class $$ConsentsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<String?> updatedBy = const Value.absent(),
                 Value<String?> deviceId = const Value.absent(),
-                Value<String> userId = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
                 Value<DocType> docType = const Value.absent(),
                 Value<String> docVersion = const Value.absent(),
                 Value<DateTime> acceptedAt = const Value.absent(),
@@ -13255,7 +13305,7 @@ class $$ConsentsTableTableManager
           createCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                required String farmId,
+                Value<String?> farmId = const Value.absent(),
                 Value<int?> serverVersion = const Value.absent(),
                 Value<int?> baseVersion = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -13263,7 +13313,7 @@ class $$ConsentsTableTableManager
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<String?> updatedBy = const Value.absent(),
                 Value<String?> deviceId = const Value.absent(),
-                required String userId,
+                Value<String?> userId = const Value.absent(),
                 required DocType docType,
                 required String docVersion,
                 required DateTime acceptedAt,
@@ -15049,6 +15099,7 @@ typedef $$RoundsTableCreateCompanionBuilder = RoundsCompanion Function({
   required DateTime startedAt,
   Value<DateTime?> finishedAt,
   required RoundStatus status,
+  Value<String?> note,
   Value<int> rowid,
 });
 typedef $$RoundsTableUpdateCompanionBuilder = RoundsCompanion Function({
@@ -15067,6 +15118,7 @@ typedef $$RoundsTableUpdateCompanionBuilder = RoundsCompanion Function({
   Value<DateTime> startedAt,
   Value<DateTime?> finishedAt,
   Value<RoundStatus> status,
+  Value<String?> note,
   Value<int> rowid,
 });
 
@@ -15221,6 +15273,11 @@ class $$RoundsTableFilterComposer
         column: $table.status,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$BatchesTableFilterComposer get batchId {
     final $$BatchesTableFilterComposer composer = $composerBuilder(
@@ -15393,6 +15450,11 @@ class $$RoundsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$BatchesTableOrderingComposer get batchId {
     final $$BatchesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -15493,6 +15555,9 @@ class $$RoundsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<RoundStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 
   $$BatchesTableAnnotationComposer get batchId {
     final $$BatchesTableAnnotationComposer composer = $composerBuilder(
@@ -15639,6 +15704,7 @@ class $$RoundsTableTableManager
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime?> finishedAt = const Value.absent(),
                 Value<RoundStatus> status = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RoundsCompanion(
                 id: id,
@@ -15656,6 +15722,7 @@ class $$RoundsTableTableManager
                 startedAt: startedAt,
                 finishedAt: finishedAt,
                 status: status,
+                note: note,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -15675,6 +15742,7 @@ class $$RoundsTableTableManager
                 required DateTime startedAt,
                 Value<DateTime?> finishedAt = const Value.absent(),
                 required RoundStatus status,
+                Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RoundsCompanion.insert(
                 id: id,
@@ -15692,6 +15760,7 @@ class $$RoundsTableTableManager
                 startedAt: startedAt,
                 finishedAt: finishedAt,
                 status: status,
+                note: note,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
