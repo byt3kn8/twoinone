@@ -504,4 +504,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get padClear => 'Clear';
+
+  @override
+  String roundBatchDay(String batch, int day) {
+    return '$batch · Day $day';
+  }
 }

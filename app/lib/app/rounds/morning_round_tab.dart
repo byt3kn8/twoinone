@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/batch_day.dart';
 import '../../data/tables.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers.dart';
@@ -28,6 +29,8 @@ class MorningRoundTab extends ConsumerWidget {
       padding: const EdgeInsets.all(24),
       children: [
         Text(l.morningRoundTitle, style: text.headlineMedium?.copyWith(color: FarmColors.leaf)),
+        const SizedBox(height: 4),
+        Text(l.roundBatchDay(batch.name, batchDay(batch.startDate, DateTime.now())), style: text.titleMedium),
         const SizedBox(height: 16),
         if (done)
           Card(

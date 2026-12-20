@@ -993,6 +993,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear'**
   String get padClear;
+
+  /// Under the round heading. The chicks' arrival day is Day 1.
+  ///
+  /// In en, this message translates to:
+  /// **'{batch} · Day {day}'**
+  String roundBatchDay(String batch, int day);
 }
 
 class _AppLocalizationsDelegate

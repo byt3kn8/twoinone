@@ -342,5 +342,7 @@
   "padDelete": "Delete",
   "@padDelete": {"description": "Number pad key that removes the last digit (screen readers)."},
   "padClear": "Clear",
-  "@padClear": {"description": "Number pad key that sets the number to 0 (screen readers)."}
+  "@padClear": {"description": "Number pad key that sets the number to 0 (screen readers)."},
+  "roundBatchDay": "{batch} · Day {day}",
+  "@roundBatchDay": {"description": "Under the round heading. The chicks' arrival day is Day 1.", "placeholders": {"batch": {"type": "String"}, "day": {"type": "int"}}}
 }

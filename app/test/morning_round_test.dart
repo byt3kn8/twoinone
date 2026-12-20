@@ -7,6 +7,7 @@ import 'package:twoinone/app/providers.dart';
 import 'package:twoinone/app/rounds/morning_draft.dart';
 import 'package:twoinone/app/rounds/morning_round_screen.dart';
 import 'package:twoinone/app/rounds/number_pad.dart';
+import 'package:twoinone/data/batch_day.dart';
 import 'package:twoinone/data/database.dart';
 import 'package:twoinone/data/repos/batch_repo.dart';
 import 'package:twoinone/data/repos/farm_repo.dart';
@@ -24,6 +25,13 @@ Future<void> settle(WidgetTester tester) async {
 
 void main() {
   group('helpers', () {
+    test('arrival day is Day 1', () {
+      final arrived = DateTime(2027, 4, 1, 16, 30); // chicks came in the afternoon
+      expect(batchDay(arrived, DateTime(2027, 4, 1, 6)), 1);
+      expect(batchDay(arrived, DateTime(2027, 4, 2, 6)), 2);
+      expect(batchDay(arrived, DateTime(2027, 5, 5)), 35);
+    });
+
     test('bags read the way people say them', () {
       expect([0.5, 1.0, 1.5, 2.0].map(bagsLabel), ['½', '1', '1½', '2']);
     });
