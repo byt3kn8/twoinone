@@ -82,7 +82,7 @@ class BatchCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(s.batch.name, style: text.titleLarge?.copyWith(color: FarmColors.leaf)),
-                      Text(l.batchDayOf(s.shownDay, kMarketDay), style: text.bodyMedium),
+                      Text(l.batchDayOf(s.day, kMarketDay), style: text.bodyMedium),
                     ],
                   ),
                 ),
@@ -109,10 +109,12 @@ class BatchCard extends StatelessWidget {
                   child: Text(
                     v == null
                         ? l.vaccinePlanDone
-                        : v.dayOfAge == s.day
+                        : s.dayOf(v) == s.day
                         ? l.vaccineDueToday(v.vaccine)
-                        : l.vaccineNext(farmDay(v.dayOfAge), v.vaccine),
-                    style: text.bodyMedium?.copyWith(fontWeight: v?.dayOfAge == s.day ? FontWeight.w600 : null),
+                        : l.vaccineNext(s.dayOf(v), v.vaccine),
+                    style: text.bodyMedium?.copyWith(
+                      fontWeight: v != null && s.dayOf(v) == s.day ? FontWeight.w600 : null,
+                    ),
                   ),
                 ),
               ],
@@ -162,7 +164,7 @@ class RoundButton extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label),
-                Text(done ? l.roundDoneToday : l.roundNotDone, style: text.bodySmall),
+                Text(done ? l.roundButtonDone : l.roundButtonNotDone, style: text.bodySmall),
               ],
             ),
           ),

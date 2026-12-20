@@ -64,7 +64,7 @@ class _FlockBody extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final stats = [
-      (l.statDay, l.batchDayOf(s.shownDay, kMarketDay)),
+      (l.statDay, l.batchDayOf(s.day, kMarketDay)),
       (l.statChicksIn, '${s.batch.chicksIn}'),
       (l.birdsAliveLabel, '${s.birdsAlive}'),
       (l.statDeathsTotal, '${s.deathsTotal}'),
@@ -104,7 +104,9 @@ class _FlockBody extends StatelessWidget {
           Text(l.vaccinePlanEmpty)
         else
           Card(
-            child: Column(children: [for (final v in s.plan) _VaccineRow(v, today: s.day)]),
+            child: Column(
+              children: [for (final v in s.plan) _VaccineRow(v, day: s.dayOf(v), today: s.day)],
+            ),
           ),
       ],
     );
@@ -112,23 +114,26 @@ class _FlockBody extends StatelessWidget {
 }
 
 class _VaccineRow extends StatelessWidget {
-  const _VaccineRow(this.v, {required this.today});
+  const _VaccineRow(this.v, {required this.day, required this.today});
 
   final VaccinePlan v;
+
+  /// The batch day this vaccine is due.
+  final int day;
   final int today;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final isToday = v.dayOfAge == today;
-    final isPast = v.dayOfAge < today;
+    final isToday = day == today;
+    final isPast = day < today;
     final route = v.route;
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: isToday ? FarmColors.maize : FarmColors.leaf.withValues(alpha: isPast ? 0.1 : 0.15),
         foregroundColor: FarmColors.ink,
-        child: Text(farmDay(v.dayOfAge).toString(), style: text.labelLarge),
+        child: Text(day.toString(), style: text.labelLarge),
       ),
       title: Text(
         v.vaccine,
@@ -139,7 +144,7 @@ class _VaccineRow extends StatelessWidget {
           ? Text(l.vaccineToday, style: text.labelLarge?.copyWith(color: FarmColors.alertDark))
           : isPast
           ? Text(l.vaccinePast, style: text.labelMedium)
-          : Text(l.vaccineDayLabel(farmDay(v.dayOfAge)), style: text.labelMedium),
+          : Text(l.vaccineDayLabel(day), style: text.labelMedium),
     );
   }
 }

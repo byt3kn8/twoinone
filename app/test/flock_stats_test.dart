@@ -10,25 +10,6 @@ import 'package:twoinone/data/sync_writer.dart';
 import 'package:twoinone/data/tables.dart';
 
 void main() {
-  group('dayOfAge', () {
-    test('arrival day is day 0, next day is day 1', () {
-      final start = DateTime(2027, 4, 1, 18); // chicks arrive at 6 PM
-      expect(dayOfAge(start, DateTime(2027, 4, 1, 23)), 0);
-      expect(dayOfAge(start, DateTime(2027, 4, 2, 6)), 1);
-      expect(dayOfAge(start, DateTime(2027, 5, 13)), 42);
-    });
-
-    test('counts calendar days across months and never goes negative', () {
-      expect(dayOfAge(DateTime(2027, 1, 30), DateTime(2027, 3, 1)), 30);
-      expect(dayOfAge(DateTime(2027, 4, 10), DateTime(2027, 4, 1)), 0);
-    });
-  });
-
-  test('farmDay: arrival day is Day 1', () {
-    expect(farmDay(0), 1);
-    expect(farmDay(41), 42);
-  });
-
   group('birdsAlive', () {
     test('is chicks in minus deaths minus sold', () {
       expect(birdsAlive(chicksIn: 500, deaths: [2, 1], sold: [100]), 397);
@@ -88,14 +69,13 @@ void main() {
     }
 
     test('deaths today, yesterday, correction and status', () async {
-      final day4 = DateTime(2027, 4, 5, 7);
-      final day5 = DateTime(2027, 4, 6, 7);
-      await morningDeaths(day4, 1);
-      final today = await morningDeaths(day5, 3);
+      final day5 = DateTime(2027, 4, 5, 7);
+      final day6 = DateTime(2027, 4, 6, 7);
+      await morningDeaths(day5, 1);
+      final today = await morningDeaths(day6, 3);
 
       var s = await summary(DateTime(2027, 4, 6, 9));
-      expect(s.day, 5);
-      expect(s.shownDay, 6, reason: 'farmers call arrival day Day 1');
+      expect(s.day, 6, reason: 'arrived 1 April, so 6 April is Day 6');
       expect(s.deathsToday, 3);
       expect(s.deathsYesterday, 1);
       expect(s.birdsAlive, 496);
@@ -122,13 +102,14 @@ void main() {
     });
 
     test('next vaccine, placeholder flag and days to market', () async {
-      var s = await summary(DateTime(2027, 4, 4)); // day of age 3 = Day 4
+      var s = await summary(DateTime(2027, 4, 4)); // Day 4
       expect(s.nextVaccine?.dayOfAge, 10);
+      expect(s.dayOf(s.nextVaccine!), 11);
       expect(s.placeholderPlan, isTrue, reason: 'seeded plan is not vet signed');
-      expect(s.shownDay, 4);
+      expect(s.day, 4);
       expect(s.daysToMarket, 38);
 
-      s = await summary(DateTime(2027, 4, 11)); // day of age 10 = Day 11: due today
+      s = await summary(DateTime(2027, 4, 11)); // Day 11: booster (dayOfAge 10) due today
       expect(s.nextVaccine?.dayOfAge, 10);
 
       s = await summary(DateTime(2027, 4, 25)); // Day 25: plan done

@@ -31,10 +31,10 @@ templates, not new tables.
 | `farm` | id, name, county, created_at | county defaults to Nakuru. No GPS or address. farmId = id. |
 | `farm_member` | id, farm_id, user_id, display_name, role, active | role: owner / supervisor / worker. user_id links to Entra later. |
 | `enterprise` | id, farm_id, type, name, active | type: broilers (only one in v0.1). |
-| `consent` | id, user_id, doc_type, doc_version, accepted_at, withdrawn_at | doc_type: terms / privacy. Wording needs a lawyer before real users. |
+| `consent` | id, user_id, doc_type, doc_version, accepted_at, withdrawn_at | doc_type: terms / privacy. Wording needs a lawyer before real users. Owner accepts before the farm exists, so farm_id and user_id are null (pending, not synced) until farm setup claims the rows. |
 | `batch` | id, enterprise_id, name, start_date, chicks_in, breed, chick_cost_cents, currency, price_unit, target_price_cents, alert_deaths_day, status, ended_at | price_unit: per_kg / per_bird. alert_deaths_day placeholder 3 until the vet sets it. status: active / sold / closed. |
 | `checklist_template` | id, enterprise_id, round_type, label, answer_type, sort_order, active | The morning and evening checklists as data, so the owner can edit them and a milking round is just new rows. |
-| `round` | id, batch_id, type, done_by, started_at, finished_at, status | type: morning / evening. done_by → farm_member. status: done / paused / missed. |
+| `round` | id, batch_id, type, done_by, started_at, finished_at, status, note | type: morning / evening. done_by → farm_member. status: done / paused / missed. |
 | `round_check` | id, round_id, template_item_id, answer, note | One answer per checklist item. |
 | `event` | id, batch_id, type, quantity, unit, round_id, recorded_by, occurred_at, note | type: death / sick / feed_used / vaccine_given / weight. round_id optional (a weekly weigh-in has none). |
 | `vaccine_plan` | id, batch_id, day_of_age, vaccine, route, vet_signed_off | Copied into each new batch from the placeholder plan. vet_signed_off = false until the vet signs. |
@@ -108,7 +108,8 @@ erDiagram
         text done_by FK
         datetime started_at
         datetime finished_at
-        text status }
+        text status
+        text note }
     round_check { text id PK
         text round_id FK
         text template_item_id FK

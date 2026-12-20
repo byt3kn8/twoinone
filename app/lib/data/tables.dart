@@ -105,8 +105,17 @@ class Enterprises extends Table with SyncColumns {
 
 /// A user accepting the terms or privacy notice. Never edited: withdrawing
 /// sets withdrawnAt, and a new version is a new row.
+///
+/// The owner accepts on first run, before the farm or their member row
+/// exists. Those rows are saved "pending" (farmId and userId null, not
+/// queued for sync) and copied into proper rows once the farm is set up.
+/// See ConsentRepo.
 class Consents extends Table with SyncColumns {
-  TextColumn get userId => text()();
+  @override
+  TextColumn get farmId => text().nullable()();
+
+  /// The farm_member.id who accepted. Null while pending.
+  TextColumn get userId => text().nullable()();
   TextColumn get docType => textEnum<DocType>()();
   TextColumn get docVersion => text().withLength(min: 1, max: 20)();
   DateTimeColumn get acceptedAt => dateTime()();
@@ -157,6 +166,9 @@ class Rounds extends Table with SyncColumns {
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get finishedAt => dateTime().nullable()();
   TextColumn get status => textEnum<RoundStatus>()();
+
+  /// Optional note from the worker to the owner, for example "Feed is low".
+  TextColumn get note => text().withLength(max: 280).nullable()();
 }
 
 /// One answer to one checklist item in a round.

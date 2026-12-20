@@ -1,3 +1,4 @@
+import 'batch_day.dart';
 import 'database.dart';
 import 'tables.dart';
 
@@ -9,10 +10,6 @@ const kMarketDay = 42;
 /// after these hours of the day. PLACEHOLDER.
 const kMorningDueHour = 10;
 const kEveningDueHour = 20;
-
-/// The day number a farmer says: arrival day is Day 1. Use this for every
-/// day shown on screen, vaccine rows included, so they always agree.
-int farmDay(int dayOfAge) => dayOfAge + 1;
 
 /// The word and colour on the Home batch card.
 enum FlockStatus {
@@ -30,19 +27,11 @@ enum FlockStatus {
 /// calendar day give the same value.
 DateTime dateOnly(DateTime t) => DateTime(t.year, t.month, t.day);
 
-/// Days since the chicks arrived (arrival = 0). This is the count stored
-/// in vaccine_plans.dayOfAge. Screens never show it raw: they show
-/// [farmDay], because farmers call arrival day "Day 1".
-///
-/// Counts calendar days, not 24 hour blocks: chicks that arrive at 6 PM
-/// are on day 1 the next morning.
-int dayOfAge(DateTime startDate, DateTime now) {
-  // Build both dates at noon in UTC so a daylight saving change can never
-  // make a "day" 23 hours long and round down.
-  DateTime noon(DateTime t) => DateTime.utc(t.year, t.month, t.day, 12);
-  final days = noon(now).difference(noon(startDate)).inDays;
-  return days < 0 ? 0 : days;
-}
+/// The batch day a vaccine is due. Due date = startDate + dayOfAge (see
+/// tables.dart), turned into a batch day by [batchDay], so dayOfAge 0 is
+/// Day 1.
+int vaccineBatchDay(DateTime startDate, VaccinePlan v) =>
+    batchDay(startDate, DateTime(startDate.year, startDate.month, startDate.day + v.dayOfAge));
 
 /// Birds alive = chicks in - deaths - sold.
 ///
@@ -91,11 +80,13 @@ class FlockSummary {
 
   final Batch batch;
 
-  /// Day of age (arrival = 0). Show [shownDay] on screen instead.
+  /// Batch day today, from [batchDay] (arrival day = Day 1).
   final int day;
 
-  /// The day shown to farmers (arrival = Day 1).
-  int get shownDay => farmDay(day);
+  /// The batch day vaccine [v] is due. The plan stores days after arrival
+  /// (0 = arrival), so its due date goes through [batchDay] too and the
+  /// card and the plan always agree.
+  int dayOf(VaccinePlan v) => vaccineBatchDay(batch.startDate, v);
   final int birdsAlive;
   final int deathsTotal;
   final int soldTotal;
@@ -115,7 +106,7 @@ class FlockSummary {
 
   /// "About N days to market", counting to Day [kMarketDay]. Zero once
   /// the market day is reached.
-  int get daysToMarket => shownDay >= kMarketDay ? 0 : kMarketDay - shownDay;
+  int get daysToMarket => day >= kMarketDay ? 0 : kMarketDay - day;
 
   /// True until the vet signs off every row of the plan. The 3/day alert
   /// level is a placeholder too, and has no sign-off column yet, so the
@@ -139,7 +130,7 @@ FlockSummary summarize({
   final deaths = deathEvents.where((e) => e.type == EventType.death).toList();
   final today = dateOnly(now);
   final yesterday = DateTime(today.year, today.month, today.day - 1);
-  final day = dayOfAge(batch.startDate, now);
+  final day = batchDay(batch.startDate, now);
 
   final deathsToday = deathsOn(deaths, today);
   final morningDone = roundDoneOn(rounds, RoundType.morning, today);
@@ -153,7 +144,7 @@ FlockSummary summarize({
       : FlockStatus.ok;
 
   final sorted = [...plan]..sort((a, b) => a.dayOfAge.compareTo(b.dayOfAge));
-  final next = sorted.where((v) => v.dayOfAge >= day).firstOrNull;
+  final next = sorted.where((v) => vaccineBatchDay(batch.startDate, v) >= day).firstOrNull;
 
   return FlockSummary(
     batch: batch,

@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:twoinone/app/flock_providers.dart';
 import 'package:twoinone/app/providers.dart';
 import 'package:twoinone/data/database.dart';
+import 'package:twoinone/data/repos/batch_repo.dart';
+import 'package:twoinone/data/repos/consent_repo.dart';
+import 'package:twoinone/data/repos/farm_repo.dart';
 import 'package:twoinone/data/repos/round_repo.dart';
 import 'package:twoinone/data/sync_writer.dart';
 import 'package:twoinone/data/tables.dart';
@@ -21,7 +24,32 @@ void main() {
   late AppDatabase db;
   late DateTime now;
 
-  setUp(() => db = AppDatabase(NativeDatabase.memory()));
+  // Farm, owner, worker, both consents and a batch that arrived today,
+  // saved straight through the repos. The first-run screens have their
+  // own tests; here we only care about Home and My Flock.
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    final f = await FarmRepo(db, deviceId: 'test-phone').createFarm(
+      farmName: 'Test farm',
+      ownerName: 'Test owner',
+      workers: [(name: 'Test worker', role: MemberRole.worker)],
+    );
+    for (final m in [f.owner, ...f.workers]) {
+      await ConsentRepo(db, deviceId: 'test-phone').acceptAll(
+        by: Actor(memberId: m.id, deviceId: 'test-phone'),
+        farmId: f.farm.id,
+      );
+    }
+    await BatchRepo(db, Actor(memberId: f.owner.id, deviceId: 'test-phone')).createBatch(
+      BatchesCompanion.insert(
+        farmId: f.farm.id,
+        enterpriseId: f.enterprise.id,
+        name: 'Test batch',
+        startDate: DateTime.now(),
+        chicksIn: 500,
+      ),
+    );
+  });
 
   Future<void> startApp(WidgetTester tester) async {
     // A tall phone so the whole Home list is built.
@@ -51,17 +79,14 @@ void main() {
     await settle(tester);
   }
 
-  /// Debug first run, then switch to the worker app.
+  /// Switch from the owner app to the worker app.
   Future<void> toWorkerHome(WidgetTester tester) async {
-    await tapAndSettle(tester, find.text('Skip for now (debug)'));
-    await tapAndSettle(tester, find.text('Fill with test data (debug)'));
-    await tapAndSettle(tester, find.text('Fill with test data (debug)'));
     await tapAndSettle(tester, find.byKey(const Key('debugMemberSwitch')));
     await tapAndSettle(tester, find.text('Test worker (Worker)'));
   }
 
   testWidgets('Home shows the batch card, then reacts to a morning round with deaths', (tester) async {
-    // The debug batch starts "now", so today is Day 1. 9 AM: nothing late yet.
+    // The batch arrived today, so today is Day 1. 9 AM: nothing late yet.
     final t = DateTime.now();
     now = DateTime(t.year, t.month, t.day, 9);
     await startApp(tester);
@@ -95,9 +120,9 @@ void main() {
     expect(find.byKey(const Key('roundTick-morning-done')), findsOneWidget);
     expect(find.byKey(const Key('roundTick-evening-open')), findsOneWidget);
 
-    // The round button opens the Round tab.
+    // The round button opens the Round tab (#17), which says it is done.
     await tapAndSettle(tester, find.byKey(const Key('roundButton-morning')));
-    expect(find.text('Coming soon'), findsOneWidget);
+    expect(find.textContaining('Morning round done at'), findsOneWidget);
   });
 
   testWidgets('My Flock shows stats, the vaccine plan tag and greyed tabs', (tester) async {

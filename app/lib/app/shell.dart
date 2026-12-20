@@ -6,6 +6,7 @@ import '../data/tables.dart';
 import '../l10n/app_localizations.dart';
 import 'providers.dart';
 import 'my_flock.dart';
+import 'rounds/morning_round_tab.dart';
 import 'theme.dart';
 import 'worker_home.dart';
 
@@ -23,7 +24,7 @@ class WorkerShell extends StatelessWidget {
       tabs: [
         (icon: Icons.home_outlined, label: l.navHome, page: const WorkerHome()),
         (icon: Icons.egg_outlined, label: l.navFlock, page: const MyFlockScreen()),
-        (icon: Icons.wb_sunny_outlined, label: l.navRound, page: _ComingSoon(title: l.navRound)),
+        (icon: Icons.wb_sunny_outlined, label: l.navRound, page: const MorningRoundTab()),
         (icon: Icons.nightlight_outlined, label: l.navEvening, page: _ComingSoon(title: l.navEvening)),
       ],
     );
