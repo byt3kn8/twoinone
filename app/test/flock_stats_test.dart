@@ -54,6 +54,7 @@ void main() {
       soldBirds: const [],
       rounds: await db.select(db.rounds).get(),
       plan: await db.select(db.vaccinePlans).get(),
+      weightEvents: await (db.select(db.events)..where((e) => e.type.equalsValue(EventType.weight))).get(),
       now: now,
     );
 
@@ -115,6 +116,34 @@ void main() {
       s = await summary(DateTime(2027, 4, 25)); // Day 25: plan done
       expect(s.nextVaccine, isNull);
       expect((await summary(DateTime(2027, 6, 1))).daysToMarket, 0);
+    });
+
+    test('weigh-in: latest sample, and the nudge after 7 days', () async {
+      // No weigh-in yet: quiet in the first week (Day 1 to 7), nudge from Day 8.
+      var s = await summary(DateTime(2027, 4, 7, 9)); // Day 7
+      expect(s.latestWeight, isNull);
+      expect(s.weighDue(DateTime(2027, 4, 7, 9)), isFalse);
+      final day8 = DateTime(2027, 4, 8, 9);
+      expect((await summary(day8)).weighDue(day8), isTrue);
+
+      final repo = EventRepo(db, owner);
+      await repo.recordWeight(
+        batch: batch,
+        averageGrams: 180,
+        weighedAt: DateTime(2027, 4, 8, 8),
+        note: '10 birds weighed',
+      );
+      await repo.recordWeight(batch: batch, averageGrams: 450, weighedAt: DateTime(2027, 4, 15, 8));
+      // Saved late, but weighed earlier: it is not the latest.
+      await repo.recordWeight(batch: batch, averageGrams: 300, weighedAt: DateTime(2027, 4, 12, 8));
+
+      final day21 = DateTime(2027, 4, 21, 9); // 6 days after the 450 g sample
+      s = await summary(day21);
+      expect(s.latestWeight?.quantity, 450);
+      expect(s.latestWeight?.unit, 'g');
+      expect(s.weighDue(day21), isFalse);
+      final day22 = DateTime(2027, 4, 22, 9); // 7 days after
+      expect((await summary(day22)).weighDue(day22), isTrue);
     });
   });
 }

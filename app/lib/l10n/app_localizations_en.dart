@@ -691,4 +691,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String roundBatchDay(String batch, int day) {
     return '$batch · Day $day';
   }
+
+  @override
+  String get weighBirds => 'Weigh birds';
+
+  @override
+  String get weighTitle => 'Weigh birds';
+
+  @override
+  String get weighHint =>
+      'Catch birds from different corners of the house, weigh each one, then enter the average.';
+
+  @override
+  String get weighBirdsCountLabel => 'Birds weighed';
+
+  @override
+  String get weighBirdsCountError =>
+      'Enter how many birds you weighed (1 or more).';
+
+  @override
+  String get weighAverageLabel => 'Average weight';
+
+  @override
+  String get weighAverageHint => 'e.g. 1450';
+
+  @override
+  String get gramsSuffix => 'g';
+
+  @override
+  String get weighAverageError =>
+      'Enter the average weight in grams (more than 0).';
+
+  @override
+  String get weighSave => 'Save weigh-in';
+
+  @override
+  String get weighSaved => 'Weigh-in saved. Asante!';
+
+  @override
+  String weighNote(int birds) {
+    return '$birds birds weighed';
+  }
+
+  @override
+  String get statAvgWeight => 'Avg weight';
+
+  @override
+  String avgWeightValue(String grams, String date) {
+    return '$grams g · $date';
+  }
+
+  @override
+  String get avgWeightNone => 'Not weighed yet';
+
+  @override
+  String get weighPromptFirst =>
+      'Time to weigh a few birds. No weigh-in yet this batch.';
+
+  @override
+  String weighPromptDays(int days) {
+    return 'Time to weigh a few birds. Last weigh-in was $days days ago.';
+  }
 }
