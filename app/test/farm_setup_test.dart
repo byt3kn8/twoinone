@@ -1,10 +1,11 @@
 import 'package:drift/native.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:twoinone/app/providers.dart';
 import 'package:twoinone/data/database.dart';
 import 'package:twoinone/data/repos/farm_repo.dart';
+import 'package:twoinone/data/round_times.dart';
 import 'package:twoinone/data/tables.dart';
 import 'package:twoinone/main.dart';
 
@@ -100,6 +101,32 @@ void main() {
     );
   });
 
+  testWidgets('round times: evening before morning shows an error and saves nothing', (tester) async {
+    await openFarmSetup(tester);
+    expect(find.text('10:00 AM'), findsOneWidget);
+    expect(find.text('8:00 PM'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('farmName')), 'Shamba');
+    await tester.enterText(find.byKey(const Key('ownerName')), 'Mama');
+
+    // Set the evening time to 9:00 AM with the picker's keyboard mode.
+    await tap(tester, find.byKey(const Key('eveningDue')));
+    await tap(tester, find.byIcon(Icons.keyboard_outlined));
+    final fields = find.descendant(of: find.byType(Dialog), matching: find.byType(TextField));
+    await tester.enterText(fields.at(0), '9');
+    await tester.enterText(fields.at(1), '00');
+    await tap(tester, find.text('AM'));
+    await tap(tester, find.text('OK'));
+
+    expect(find.text('9:00 AM'), findsOneWidget);
+    expect(find.text('The morning time must be before the evening time.'), findsOneWidget);
+
+    await tap(tester, find.byKey(const Key('saveFarm')));
+    expect(find.text('Set up your farm'), findsOneWidget);
+    final farms = await tester.runAsync(() => db.select(db.farms).get());
+    expect(farms, isEmpty);
+  });
+
   test('createFarm saves workers in the same transaction, stamped by the owner', () async {
     final f = await FarmRepo(db, deviceId: 'phone-1').createFarm(
       farmName: 'Shamba',
@@ -111,6 +138,43 @@ void main() {
     expect(f.workers.single.displayName, 'Juma');
     expect(f.workers.single.updatedBy, f.owner.id);
     expect(f.workers.single.farmId, f.farm.id);
+    await db.close();
+  });
+
+  test('createFarm saves the round times, and uses 10 AM and 8 PM by default', () async {
+    final repo = FarmRepo(db, deviceId: 'phone-1');
+    final set = await repo.createFarm(
+      farmName: 'Shamba',
+      ownerName: 'Mama',
+      roundTimes: const RoundTimes(morning: 7 * 60, evening: 18 * 60 + 30),
+    );
+    expect(set.farm.morningDueMinute, 420);
+    expect(set.farm.eveningDueMinute, 1110);
+
+    final plain = await repo.createFarm(farmName: 'Shamba 2', ownerName: 'Baba');
+    expect(RoundTimes.of(plain.farm).morning, RoundTimes.defaults.morning);
+    expect(plain.farm.eveningDueMinute, 1200);
+    await db.close();
+  });
+
+  test('the database refuses round times out of range or the wrong way round', () async {
+    final repo = FarmRepo(db, deviceId: 'phone-1');
+    for (final bad in const [
+      RoundTimes(morning: 18 * 60, evening: 7 * 60), // evening before morning
+      RoundTimes(morning: 600, evening: 600), // same time
+      RoundTimes(morning: -1, evening: 600),
+      RoundTimes(morning: 600, evening: 24 * 60),
+    ]) {
+      expect(bad.isValid, isFalse);
+      await expectLater(
+        repo.createFarm(farmName: 'Shamba', ownerName: 'Mama', roundTimes: bad),
+        throwsA(anything),
+        reason: '${bad.morning} / ${bad.evening}',
+      );
+    }
+    // The transaction rolled back each time: no half-made farm.
+    expect(await db.select(db.farms).get(), isEmpty);
+    expect(await db.select(db.farmMembers).get(), isEmpty);
     await db.close();
   });
 }

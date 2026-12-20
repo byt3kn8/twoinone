@@ -75,6 +75,18 @@ enum ExpenseCategory { feed, chicks, vaccine, medicine, transport, labour, equip
 class Farms extends Table with SyncColumns {
   TextColumn get name => text().withLength(min: 1, max: 80)();
   TextColumn get county => text().withLength(max: 40).withDefault(const Constant('Nakuru'))();
+
+  /// When the morning and evening rounds should be done by, as minutes after
+  /// midnight in phone time (600 = 10:00 AM). After this, Home shows "Check"
+  /// if the round is not done. Defaults live in data/round_times.dart.
+  IntColumn get morningDueMinute =>
+      integer().withDefault(const Constant(600)).check(morningDueMinute.isBetweenValues(0, 1439))();
+  IntColumn get eveningDueMinute =>
+      integer().withDefault(const Constant(1200)).check(eveningDueMinute.isBetweenValues(0, 1439))();
+
+  /// Morning must come before evening, or "late" makes no sense.
+  @override
+  List<String> get customConstraints => ['CHECK (morning_due_minute < evening_due_minute)'];
 }
 
 /// A person on a farm and their role. No email or phone here: the email

@@ -880,6 +880,36 @@ abstract class AppLocalizations {
   /// **'{name} (coming later)'**
   String comingLater(String name);
 
+  /// Farm setup: section heading for when rounds should be done.
+  ///
+  /// In en, this message translates to:
+  /// **'Round times'**
+  String get roundTimesLabel;
+
+  /// Farm setup: under the round times heading.
+  ///
+  /// In en, this message translates to:
+  /// **'If a round is not done by this time, Home shows Check.'**
+  String get roundTimesHelp;
+
+  /// Farm setup: button that opens a time picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning round done by'**
+  String get morningDueLabel;
+
+  /// Farm setup: button that opens a time picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening round done by'**
+  String get eveningDueLabel;
+
+  /// Farm setup error when the round times are the wrong way round.
+  ///
+  /// In en, this message translates to:
+  /// **'The morning time must be before the evening time.'**
+  String get roundTimesOrder;
+
   /// Farm setup: workers section.
   ///
   /// In en, this message translates to:
