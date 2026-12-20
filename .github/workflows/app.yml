@@ -77,7 +77,9 @@ jobs:
 
       - name: Build APK
         if: env.RUN_APP == 'true'
-        run: flutter build apk --release
+        # PERSON_SWITCH keeps the "switch person" menu in this test APK, so
+        # worker rounds can be tried on a real phone before sign-in exists.
+        run: flutter build apk --release --dart-define=PERSON_SWITCH=true
 
       - name: Upload APK
         if: env.RUN_APP == 'true'

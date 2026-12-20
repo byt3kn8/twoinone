@@ -93,10 +93,17 @@ final dbStatusProvider = FutureProvider<({String? cipher, int batches})>((ref) a
   return (cipher: cipher, batches: batches);
 });
 
-// ---- Debug-only helpers. Removed when sign-in (Sprint 4) lands.
-// Release builds ignore them. ----
+// ---- Test-build helpers. Removed when sign-in (Sprint 4) lands. ----
 
-/// DEBUG ONLY: the member picked in the "switch person" menu.
+/// Can the "switch person" menu change who is using the app?
+///
+/// On in debug builds. Off in release builds, unless the build passes
+/// `--dart-define=PERSON_SWITCH=true`. CI does that for the test APK, so
+/// test day (#19) can do worker rounds on a real phone. A farmer's release
+/// build leaves it out, so it stays off there.
+const kPersonSwitch = bool.fromEnvironment('PERSON_SWITCH', defaultValue: kDebugMode);
+
+/// TEST BUILDS ONLY: the member picked in the "switch person" menu.
 final debugMemberIdProvider = NotifierProvider<_DebugMemberId, String?>(_DebugMemberId.new);
 
 class _DebugMemberId extends Notifier<String?> {
@@ -104,6 +111,6 @@ class _DebugMemberId extends Notifier<String?> {
   String? build() => null;
 
   void pick(String memberId) {
-    if (kDebugMode) state = memberId;
+    if (kPersonSwitch) state = memberId;
   }
 }
