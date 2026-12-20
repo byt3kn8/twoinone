@@ -8,13 +8,14 @@ import '../data/repos/farm_repo.dart';
 import '../data/sync_writer.dart';
 import '../data/tables.dart';
 import '../l10n/app_localizations.dart';
+import 'consent_screen.dart';
 import 'providers.dart';
 import 'shell.dart';
 import 'theme.dart';
 
 /// Decides the first screen from what is saved on the phone:
 ///
-///   no consent  -> Consent (#26)
+///   no consent  -> Consent (#26), asked again for a new doc version
 ///   no farm     -> Farm setup (#15)
 ///   no batch    -> New batch (#16)
 ///   otherwise   -> the owner or worker app
@@ -30,6 +31,8 @@ class StartGate extends ConsumerWidget {
     final farm = ref.watch(farmProvider);
     final batch = ref.watch(activeBatchProvider);
     final member = ref.watch(currentMemberProvider);
+    // Links first-run consent to the owner once the farm exists.
+    ref.watch(consentClaimProvider);
 
     for (final step in [consent, farm, batch, member]) {
       if (step.hasError) return const _OpenError();
@@ -99,21 +102,6 @@ class _PlaceholderStep extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class ConsentStep extends ConsumerWidget {
-  const ConsentStep({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    return _PlaceholderStep(
-      title: l.consentTitle,
-      ticket: 26,
-      debugLabel: l.debugSkipStep,
-      onDebug: () async => ref.read(debugConsentSkippedProvider.notifier).skip(),
     );
   }
 }

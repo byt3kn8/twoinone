@@ -117,6 +117,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get consentTitle => 'Before we start';
 
   @override
+  String get consentDraftBanner =>
+      'DRAFT: this text is a placeholder. A lawyer in Kenya must check it before real farm records are kept.';
+
+  @override
+  String get consentIntro =>
+      'Please read this short note. It says what the app keeps about your farm and what we ask of you.';
+
+  @override
+  String get consentTermsHeading => 'Terms of use';
+
+  @override
+  String get consentTermsDuties => 'Your part';
+
+  @override
+  String get consentDutyPhone =>
+      'Keep your phone and PIN safe. Do not share your PIN.';
+
+  @override
+  String get consentDutyHonest =>
+      'Record honestly: count deaths, feed and costs as they really are.';
+
+  @override
+  String get consentDutyVet =>
+      'The app gives reminders and tips, not a vet\'s diagnosis. Call your vet when birds are sick.';
+
+  @override
+  String get consentPrivacyHeading => 'Privacy notice';
+
+  @override
+  String get consentPrivacyKept =>
+      'We keep your farm records: rounds, deaths, feed, vaccines, costs and sales, plus the names and county you type in.';
+
+  @override
+  String get consentPrivacyWhere =>
+      'Records are locked (encrypted) on this phone. Later they will also be backed up to the Twoinone server.';
+
+  @override
+  String get consentPrivacyWho =>
+      'Only people on your farm see your records. Workers do not see money. We do not sell your data.';
+
+  @override
+  String get consentPrivacyRights =>
+      'You can ask to see, fix or delete your records at any time.';
+
+  @override
+  String get consentAgreeTerms => 'I agree to the terms of use';
+
+  @override
+  String get consentAgreePrivacy => 'I have read the privacy notice and agree';
+
+  @override
+  String get consentContinue => 'Continue';
+
+  @override
+  String consentVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get consentSaveError => 'Could not save. Please try again.';
+
+  @override
   String get farmSetupTitle => 'Set up your farm';
 
   @override
@@ -140,9 +202,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String memberWithRole(String name, String role) {
     return '$name ($role)';
   }
-
-  @override
-  String get debugSkipStep => 'Skip for now (debug)';
 
   @override
   String get debugFillTestData => 'Fill with test data (debug)';
