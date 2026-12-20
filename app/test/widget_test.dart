@@ -50,11 +50,18 @@ void main() {
     await tapAndSettle(tester, find.byKey(const Key('consentContinue')));
   }
 
-  /// Accepts consent, then uses the debug buttons for farm and batch.
+  /// Fills the New batch form with the least it needs and saves.
+  Future<void> saveNewBatch(WidgetTester tester) async {
+    await tester.enterText(find.byKey(const Key('batchChicks')), '500');
+    await tester.ensureVisible(find.byKey(const Key('saveBatch')));
+    await tapAndSettle(tester, find.byKey(const Key('saveBatch')));
+  }
+
+  /// Accepts consent, fills the farm with the debug button, then saves a batch.
   Future<void> finishFirstRun(WidgetTester tester) async {
     await acceptConsent(tester);
     await tapAndSettle(tester, find.text('Fill with test data (debug)')); // farm
-    await tapAndSettle(tester, find.text('Fill with test data (debug)')); // batch
+    await saveNewBatch(tester);
   }
 
   testWidgets('a fresh install opens on consent', (tester) async {
@@ -90,7 +97,7 @@ void main() {
     await tapAndSettle(tester, find.text('Fill with test data (debug)'));
     expect(find.text('Add your first batch'), findsOneWidget);
 
-    await tapAndSettle(tester, find.text('Fill with test data (debug)'));
+    await saveNewBatch(tester);
     // The person who set up the farm is the owner, so they get the owner app.
     for (final tab in ['Today', 'Dashboard', 'Rounds', 'Money']) {
       expect(find.text(tab), findsWidgets, reason: tab);
