@@ -1269,6 +1269,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{batch} · Day {day}'**
   String roundBatchDay(String batch, int day);
+
+  /// Button on My Flock and Home that opens the weigh-in form.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh birds'**
+  String get weighBirds;
+
+  /// Weigh-in screen heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh birds'**
+  String get weighTitle;
+
+  /// Help text on the weigh-in screen: how to take a fair sample.
+  ///
+  /// In en, this message translates to:
+  /// **'Catch birds from different corners of the house, weigh each one, then enter the average.'**
+  String get weighHint;
+
+  /// Weigh-in field: how many birds were in the sample.
+  ///
+  /// In en, this message translates to:
+  /// **'Birds weighed'**
+  String get weighBirdsCountLabel;
+
+  /// Weigh-in error when the bird count is empty or 0.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many birds you weighed (1 or more).'**
+  String get weighBirdsCountError;
+
+  /// Weigh-in field: average weight per bird, in grams.
+  ///
+  /// In en, this message translates to:
+  /// **'Average weight'**
+  String get weighAverageLabel;
+
+  /// Example average weight in grams.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1450'**
+  String get weighAverageHint;
+
+  /// Unit shown after a weight in grams.
+  ///
+  /// In en, this message translates to:
+  /// **'g'**
+  String get gramsSuffix;
+
+  /// Weigh-in error when the average is empty or 0 g.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the average weight in grams (more than 0).'**
+  String get weighAverageError;
+
+  /// Saves the weigh-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Save weigh-in'**
+  String get weighSave;
+
+  /// Shown after a weigh-in is saved. Asante = thank you.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh-in saved. Asante!'**
+  String get weighSaved;
+
+  /// Saved as the weigh-in note: the sample size.
+  ///
+  /// In en, this message translates to:
+  /// **'{birds} birds weighed'**
+  String weighNote(int birds);
+
+  /// My Flock row: average bird weight from the latest weigh-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg weight'**
+  String get statAvgWeight;
+
+  /// Latest average weight and the date it was taken, e.g. 1450 g · 12 Dec 2026.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g · {date}'**
+  String avgWeightValue(String grams, String date);
+
+  /// My Flock Avg weight row before the first weigh-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Not weighed yet'**
+  String get avgWeightNone;
+
+  /// Gentle Home prompt when the batch is a week old and has never been weighed.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to weigh a few birds. No weigh-in yet this batch.'**
+  String get weighPromptFirst;
+
+  /// Gentle Home prompt when the last weigh-in is 7 or more days old.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to weigh a few birds. Last weigh-in was {days} days ago.'**
+  String weighPromptDays(int days);
 }
 
 class _AppLocalizationsDelegate

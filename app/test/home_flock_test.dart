@@ -140,4 +140,68 @@ void main() {
     expect(find.text('0.0%'), findsOneWidget);
     expect(find.textContaining('NCD + IB booster'), findsOneWidget);
   });
+
+  group('weigh birds (#28)', () {
+    Future<List<Event>> weights() => (db.select(db.events)..where((e) => e.type.equalsValue(EventType.weight))).get();
+
+    testWidgets('0 g is rejected; a good weigh-in is saved and shown on My Flock', (tester) async {
+      final t = DateTime.now();
+      now = DateTime(t.year, t.month, t.day, 9);
+      await startApp(tester);
+      await toWorkerHome(tester);
+      await tapAndSettle(tester, find.text('Flock'));
+      expect(find.text('Not weighed yet'), findsOneWidget);
+
+      await tapAndSettle(tester, find.byKey(const Key('weighBirdsButton')));
+      // The sample size starts at 10.
+      expect(find.descendant(of: find.byKey(const Key('weighBirdsCount')), matching: find.text('10')), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('weighAverageGrams')), '0');
+      await tapAndSettle(tester, find.byKey(const Key('saveWeighIn')));
+      expect(find.text('Enter the average weight in grams (more than 0).'), findsOneWidget);
+      expect(await tester.runAsync(weights), isEmpty, reason: '0 g must not be saved');
+
+      await tester.enterText(find.byKey(const Key('weighAverageGrams')), '1450');
+      await tapAndSettle(tester, find.byKey(const Key('saveWeighIn')));
+
+      final saved = (await tester.runAsync(weights))!;
+      expect(saved, hasLength(1));
+      expect(saved.single.quantity, 1450);
+      expect(saved.single.unit, 'g');
+      expect(saved.single.note, '10 birds weighed');
+      expect(saved.single.roundId, isNull);
+
+      // Back on My Flock, the Avg weight row shows the sample.
+      expect(find.byKey(const Key('weighBirdsButton')), findsOneWidget);
+      expect(find.textContaining('1450 g ·'), findsOneWidget);
+    });
+
+    testWidgets('Home nudges after a week with no weigh-in, and stops once weighed', (tester) async {
+      // The batch arrived today; jump to Day 8.
+      final t = DateTime.now();
+      now = DateTime(t.year, t.month, t.day + 7, 9);
+      await startApp(tester);
+      await toWorkerHome(tester);
+      expect(find.text('Day 8 of 42'), findsOneWidget);
+      expect(find.text('Time to weigh a few birds. No weigh-in yet this batch.'), findsOneWidget);
+
+      await tapAndSettle(
+        tester,
+        find.descendant(of: find.byKey(const Key('weighPrompt')), matching: find.text('Weigh birds')),
+      );
+      await tester.enterText(find.byKey(const Key('weighAverageGrams')), '190');
+      await tapAndSettle(tester, find.byKey(const Key('saveWeighIn')));
+
+      expect(find.byKey(const Key('weighPrompt')), findsNothing);
+    });
+
+    testWidgets('no nudge in the first week', (tester) async {
+      final t = DateTime.now();
+      now = DateTime(t.year, t.month, t.day + 6, 9); // Day 7
+      await startApp(tester);
+      await toWorkerHome(tester);
+      expect(find.text('Day 7 of 42'), findsOneWidget);
+      expect(find.byKey(const Key('weighPrompt')), findsNothing);
+    });
+  });
 }

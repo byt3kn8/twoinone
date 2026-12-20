@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import 'batch_card.dart';
 import 'flock_providers.dart';
 import 'theme.dart';
+import 'weigh_birds_screen.dart';
 
 /// My Flock: numbers for the batch and its vaccine plan. Broilers only in
 /// v0.1; Layers and Kienyeji are shown greyed so farmers see what's coming.
@@ -63,6 +64,7 @@ class _FlockBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final w = s.latestWeight;
     final stats = [
       (l.statDay, l.batchDayOf(s.day, kMarketDay)),
       (l.statChicksIn, '${s.batch.chicksIn}'),
@@ -70,6 +72,15 @@ class _FlockBody extends StatelessWidget {
       (l.statDeathsTotal, '${s.deathsTotal}'),
       (l.statMortality, l.percentValue(s.mortalityPercent.toStringAsFixed(1))),
       (l.statSold, '${s.soldTotal}'),
+      (
+        l.statAvgWeight,
+        w == null
+            ? l.avgWeightNone
+            : l.avgWeightValue(
+                w.quantity.toStringAsFixed(0),
+                MaterialLocalizations.of(context).formatMediumDate(w.occurredAt),
+              ),
+      ),
     ];
 
     return Column(
@@ -91,6 +102,13 @@ class _FlockBody extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.tonalIcon(
+          key: const Key('weighBirdsButton'),
+          icon: const Icon(Icons.scale_outlined),
+          onPressed: () => WeighBirdsScreen.open(context, s.batch),
+          label: Text(l.weighBirds),
         ),
         const SizedBox(height: 24),
         Row(

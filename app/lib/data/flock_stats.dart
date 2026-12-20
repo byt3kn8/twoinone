@@ -11,6 +11,12 @@ const kMarketDay = 42;
 const kMorningDueHour = 10;
 const kEveningDueHour = 20;
 
+/// Weigh a sample of birds at least this often. Home nudges after that.
+const kWeighEveryDays = 7;
+
+/// Birds in a normal weigh-in sample (#28).
+const kWeighSampleBirds = 10;
+
 /// The word and colour on the Home batch card.
 enum FlockStatus {
   /// Rounds done, deaths under the alert level.
@@ -61,6 +67,21 @@ bool roundDoneOn(Iterable<Round> rounds, RoundType type, DateTime day) {
   return rounds.any((r) => r.type == type && r.status == RoundStatus.done && dateOnly(r.startedAt) == d);
 }
 
+/// The newest weigh-in by [Event.occurredAt]. Saved at the same moment,
+/// the one created last wins. Null when there are none.
+Event? latestWeight(Iterable<Event> events) {
+  Event? best;
+  for (final e in events.where((e) => e.type == EventType.weight)) {
+    if (best == null) {
+      best = e;
+      continue;
+    }
+    final c = e.occurredAt.compareTo(best.occurredAt);
+    if (c > 0 || (c == 0 && e.createdAt.isAfter(best.createdAt))) best = e;
+  }
+  return best;
+}
+
 /// Everything the Home batch card and My Flock show, worked out once.
 class FlockSummary {
   const FlockSummary({
@@ -76,6 +97,7 @@ class FlockSummary {
     required this.status,
     required this.nextVaccine,
     required this.plan,
+    this.latestWeight,
   });
 
   final Batch batch;
@@ -102,6 +124,19 @@ class FlockSummary {
   /// The whole plan, by day.
   final List<VaccinePlan> plan;
 
+  /// The newest weigh-in (quantity = average grams), or null if the batch
+  /// has never been weighed.
+  final Event? latestWeight;
+
+  /// True when nobody has weighed a sample for [kWeighEveryDays] days.
+  /// Counts from arrival when there is no weigh-in yet, so a new batch is
+  /// not nagged in its first week.
+  bool weighDue(DateTime now) {
+    final w = latestWeight;
+    final daysSince = w == null ? day - 1 : batchDay(w.occurredAt, now) - 1;
+    return daysSince >= kWeighEveryDays;
+  }
+
   int get alertLevel => batch.alertDeathsDay;
 
   /// "About N days to market", counting to Day [kMarketDay]. Zero once
@@ -126,6 +161,7 @@ FlockSummary summarize({
   required List<Round> rounds,
   required List<VaccinePlan> plan,
   required DateTime now,
+  List<Event> weightEvents = const [],
 }) {
   final deaths = deathEvents.where((e) => e.type == EventType.death).toList();
   final today = dateOnly(now);
@@ -147,6 +183,7 @@ FlockSummary summarize({
   final next = sorted.where((v) => vaccineBatchDay(batch.startDate, v) >= day).firstOrNull;
 
   return FlockSummary(
+    latestWeight: latestWeight(weightEvents),
     batch: batch,
     day: day,
     birdsAlive: birdsAlive(chicksIn: batch.chicksIn, deaths: deaths.map((e) => e.quantity), sold: soldBirds),
