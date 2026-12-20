@@ -100,10 +100,11 @@ class _ConsentStepState extends ConsumerState<ConsentStep> {
                     onChanged: _saving ? null : (v) => setState(() => _privacy = v),
                   ),
                   const SizedBox(height: 8),
-                  FilledButton(
+                  FilledButton.icon(
                     key: const Key('consentContinue'),
                     onPressed: _canContinue ? _accept : null,
-                    child: Text(l.consentContinue),
+                    icon: const Icon(Icons.check),
+                    label: Text(l.consentContinue),
                   ),
                 ],
               ),

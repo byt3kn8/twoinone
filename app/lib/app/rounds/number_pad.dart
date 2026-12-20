@@ -68,6 +68,7 @@ class _Key extends StatelessWidget {
     };
     return SizedBox(
       height: kTapHeight + 8,
+      // icon-rule: a number key's digit is its label.
       child: OutlinedButton(
         key: Key('pad-$keyName'),
         onPressed: onTap,

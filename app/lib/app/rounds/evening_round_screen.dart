@@ -168,7 +168,11 @@ class _EveningFormState extends ConsumerState<_EveningForm> {
           _DeathsTodayLine(deathsToday: deathsToday),
           if (alert) ...[const SizedBox(height: 16), _VetAlert(level: widget.batch.alertDeathsDay)],
           const SizedBox(height: 24),
-          OutlinedButton(onPressed: _startAgain, child: Text(l.eveningStartAgain)),
+          OutlinedButton.icon(
+            onPressed: _startAgain,
+            icon: const Icon(Icons.refresh),
+            label: Text(l.eveningStartAgain),
+          ),
         ],
       );
     }
@@ -218,7 +222,12 @@ class _EveningFormState extends ConsumerState<_EveningForm> {
               }),
             ),
           const SizedBox(height: 24),
-          FilledButton(key: const Key('saveEvening'), onPressed: _saving ? null : _save, child: Text(l.eveningSave)),
+          FilledButton.icon(
+            key: const Key('saveEvening'),
+            onPressed: _saving ? null : _save,
+            icon: const Icon(Icons.check),
+            label: Text(l.eveningSave),
+          ),
           if (_ticked.length < jobs.length) ...[
             const SizedBox(height: 8),
             Text(l.eveningUnticked, style: text.bodySmall, textAlign: TextAlign.center),

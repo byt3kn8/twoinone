@@ -228,7 +228,12 @@ class _NewBatchStepState extends ConsumerState<NewBatchStep> {
                 const SizedBox(height: 24),
                 const _VaccinePlanCard(),
                 const SizedBox(height: 24),
-                FilledButton(key: const Key('saveBatch'), onPressed: _saving ? null : _save, child: Text(l.saveBatch)),
+                FilledButton.icon(
+                  key: const Key('saveBatch'),
+                  onPressed: _saving ? null : _save,
+                  icon: const Icon(Icons.check),
+                  label: Text(l.saveBatch),
+                ),
               ],
             ),
           ),
