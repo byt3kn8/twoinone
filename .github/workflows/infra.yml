@@ -66,7 +66,7 @@ jobs:
         run: terraform validate
       - name: Checkov
         if: steps.diff.outputs.changed == 'true'
-        uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12
+        uses: bridgecrewio/checkov-action@e6dcf77fb15653b65b78419c571f77580f2471d1 # v12
         with:
           directory: infra
           framework: terraform
